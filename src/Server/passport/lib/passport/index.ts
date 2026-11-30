@@ -1,9 +1,12 @@
 import passport from "passport"
-import AppleStrategy from "passport-apple"
 import { Strategy as FacebookStrategy } from "passport-facebook"
 import { Strategy as GoogleStrategy } from "passport-google-oauth20"
 import { GoogleOneTapStrategy } from "passport-google-one-tap"
 import opts from "../options"
+import {
+  AppleOAuthStateStore,
+  AppleStrategyWithStateStore,
+} from "./appleStrategy"
 import { apple, facebook, google, googleOneTap, local } from "./callbacks"
 import { deserialize, serialize } from "./serializers"
 
@@ -77,8 +80,10 @@ const setupPassport = () => {
     opts.APPLE_PRIVATE_KEY_BASE64
   ) {
     passport.use(
-      new AppleStrategy(
+      new AppleStrategyWithStateStore(
         {
+          state: true,
+          store: new AppleOAuthStateStore(),
           clientID: opts.APPLE_CLIENT_ID,
           teamID: opts.APPLE_TEAM_ID,
           keyID: opts.APPLE_KEY_ID,

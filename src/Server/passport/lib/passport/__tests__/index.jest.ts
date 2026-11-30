@@ -154,6 +154,11 @@ describe("passport setup", () => {
         passReqToCallback: true,
         privateKeyString: "apple-private-key", // pragma: allowlist secret
         scope: ["name", "email"],
+        state: true,
+        store: expect.objectContaining({
+          store: expect.any(Function),
+          verify: expect.any(Function),
+        }),
         teamID: "apple-team-id",
       },
       callbacks.apple,
