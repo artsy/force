@@ -81,6 +81,11 @@ export function createRelaySSREnvironment(config: Config = {}) {
 
   relaySSRMiddleware.debug = false
 
+  // Safari and Firefox replace the browser's User-Agent with this header, so in
+  // the browser append to the real one instead of overwriting it.
+  const realUserAgent =
+    userAgent ?? (!isServer ? globalThis.navigator?.userAgent : undefined)
+
   const headers = {
     "Content-Type": "application/json",
     /**
@@ -90,7 +95,9 @@ export function createRelaySSREnvironment(config: Config = {}) {
      *
      * See https://bugs.chromium.org/p/chromium/issues/detail?id=571722
      */
-    "User-Agent": userAgent ? `${userAgent}; ${USER_AGENT}` : USER_AGENT,
+    "User-Agent": realUserAgent
+      ? `${realUserAgent}; ${USER_AGENT}`
+      : USER_AGENT,
     "x-original-session-id": getENV("SESSION_ID"),
     "x-xapp-token": getENV("ARTSY_XAPP_TOKEN"),
   }
