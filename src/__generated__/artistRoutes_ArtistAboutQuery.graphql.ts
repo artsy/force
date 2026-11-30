@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<56cf5513040097875c129a8d02eb0ab5>>
+ * @generated SignedSource<<23ff50d713365052b2b494715ae1f6af>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -37,6 +37,53 @@ v1 = [
     "name": "id",
     "variableName": "artistID"
   }
+],
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "__typename",
+  "storageKey": null
+},
+v3 = {
+  "kind": "Literal",
+  "name": "first",
+  "value": 0
+},
+v4 = {
+  "kind": "Literal",
+  "name": "isReference",
+  "value": true
+},
+v5 = {
+  "kind": "Literal",
+  "name": "visibleToPublic",
+  "value": false
+},
+v6 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "totalCount",
+    "storageKey": null
+  }
+],
+v7 = {
+  "kind": "Literal",
+  "name": "first",
+  "value": 1
+},
+v8 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v9 = [
+  (v2/*: any*/),
+  (v8/*: any*/)
 ];
 return {
   "fragment": {
@@ -96,22 +143,208 @@ return {
           {
             "alias": null,
             "args": null,
-            "kind": "ScalarField",
-            "name": "id",
+            "concreteType": "ArtistStatuses",
+            "kind": "LinkedField",
+            "name": "statuses",
+            "plural": false,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "auctionLots",
+                "storageKey": null
+              }
+            ],
             "storageKey": null
-          }
+          },
+          {
+            "alias": null,
+            "args": [
+              {
+                "kind": "Literal",
+                "name": "excludeBlanks",
+                "value": true
+              }
+            ],
+            "concreteType": "ArtistInsight",
+            "kind": "LinkedField",
+            "name": "insights",
+            "plural": true,
+            "selections": [
+              (v2/*: any*/)
+            ],
+            "storageKey": "insights(excludeBlanks:true)"
+          },
+          {
+            "alias": "soloShows",
+            "args": [
+              {
+                "kind": "Literal",
+                "name": "atAFair",
+                "value": false
+              },
+              (v3/*: any*/),
+              (v4/*: any*/),
+              {
+                "kind": "Literal",
+                "name": "soloShow",
+                "value": true
+              },
+              (v5/*: any*/)
+            ],
+            "concreteType": "ShowConnection",
+            "kind": "LinkedField",
+            "name": "showsConnection",
+            "plural": false,
+            "selections": (v6/*: any*/),
+            "storageKey": "showsConnection(atAFair:false,first:0,isReference:true,soloShow:true,visibleToPublic:false)"
+          },
+          {
+            "alias": "fairBooths",
+            "args": [
+              {
+                "kind": "Literal",
+                "name": "atAFair",
+                "value": true
+              },
+              (v3/*: any*/),
+              (v4/*: any*/),
+              (v5/*: any*/)
+            ],
+            "concreteType": "ShowConnection",
+            "kind": "LinkedField",
+            "name": "showsConnection",
+            "plural": false,
+            "selections": (v6/*: any*/),
+            "storageKey": "showsConnection(atAFair:true,first:0,isReference:true,visibleToPublic:false)"
+          },
+          {
+            "alias": "artistSeries",
+            "args": [
+              (v3/*: any*/)
+            ],
+            "concreteType": "ArtistSeriesConnection",
+            "kind": "LinkedField",
+            "name": "artistSeriesConnection",
+            "plural": false,
+            "selections": (v6/*: any*/),
+            "storageKey": "artistSeriesConnection(first:0)"
+          },
+          {
+            "alias": "currentShows",
+            "args": [
+              (v3/*: any*/),
+              {
+                "kind": "Literal",
+                "name": "status",
+                "value": "running"
+              }
+            ],
+            "concreteType": "ShowConnection",
+            "kind": "LinkedField",
+            "name": "showsConnection",
+            "plural": false,
+            "selections": (v6/*: any*/),
+            "storageKey": "showsConnection(first:0,status:\"running\")"
+          },
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "ArtistRelatedData",
+            "kind": "LinkedField",
+            "name": "related",
+            "plural": false,
+            "selections": [
+              {
+                "alias": null,
+                "args": [
+                  (v7/*: any*/),
+                  {
+                    "kind": "Literal",
+                    "name": "kind",
+                    "value": "MAIN"
+                  }
+                ],
+                "concreteType": "ArtistConnection",
+                "kind": "LinkedField",
+                "name": "artistsConnection",
+                "plural": false,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "ArtistEdge",
+                    "kind": "LinkedField",
+                    "name": "edges",
+                    "plural": true,
+                    "selections": [
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "Artist",
+                        "kind": "LinkedField",
+                        "name": "node",
+                        "plural": false,
+                        "selections": (v9/*: any*/),
+                        "storageKey": null
+                      }
+                    ],
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": "artistsConnection(first:1,kind:\"MAIN\")"
+              },
+              {
+                "alias": null,
+                "args": [
+                  (v7/*: any*/)
+                ],
+                "concreteType": "GeneConnection",
+                "kind": "LinkedField",
+                "name": "genes",
+                "plural": false,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "GeneEdge",
+                    "kind": "LinkedField",
+                    "name": "edges",
+                    "plural": true,
+                    "selections": [
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "Gene",
+                        "kind": "LinkedField",
+                        "name": "node",
+                        "plural": false,
+                        "selections": (v9/*: any*/),
+                        "storageKey": null
+                      }
+                    ],
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": "genes(first:1)"
+              }
+            ],
+            "storageKey": null
+          },
+          (v8/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "72c2b819df4d1a5c7d009ef72b678034",
+    "cacheID": "c80fb10e842b04d416829389b05587ea",
     "id": null,
     "metadata": {},
     "name": "artistRoutes_ArtistAboutQuery",
     "operationKind": "query",
-    "text": "query artistRoutes_ArtistAboutQuery(\n  $artistID: String!\n) @cacheable {\n  artist(id: $artistID) @principalField {\n    ...ArtistCombinedRoute_artist\n    id\n  }\n}\n\nfragment ArtistCombinedRoute_artist on Artist {\n  internalID\n  instagramHandle\n}\n"
+    "text": "query artistRoutes_ArtistAboutQuery(\n  $artistID: String!\n) @cacheable {\n  artist(id: $artistID) @principalField {\n    ...ArtistCombinedRoute_artist\n    id\n  }\n}\n\nfragment ArtistCombinedRoute_artist on Artist {\n  internalID\n  instagramHandle\n  statuses {\n    auctionLots\n  }\n  insights(excludeBlanks: true) {\n    __typename\n  }\n  soloShows: showsConnection(first: 0, atAFair: false, soloShow: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  fairBooths: showsConnection(first: 0, atAFair: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  artistSeries: artistSeriesConnection(first: 0) {\n    totalCount\n  }\n  currentShows: showsConnection(first: 0, status: \"running\") {\n    totalCount\n  }\n  related {\n    artistsConnection(kind: MAIN, first: 1) {\n      edges {\n        node {\n          __typename\n          id\n        }\n      }\n    }\n    genes(first: 1) {\n      edges {\n        node {\n          __typename\n          id\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();

@@ -16,6 +16,7 @@ interface ArtistCombinedNavProps {
   waitUntil: (section: string) => Promise<void>
   navigating: Record<string, boolean>
   hasSocial: boolean
+  hasAuctionResults: boolean
 }
 
 const ARTIST_COMBINED_NAV_ITEMS = [
@@ -55,10 +56,15 @@ export const ArtistCombinedNav = ({
   waitUntil,
   navigating,
   hasSocial,
+  hasAuctionResults,
 }: ArtistCombinedNavProps) => {
   const visibleNavItems = ARTIST_COMBINED_NAV_ITEMS.filter(item => {
     if (item.section === "social") {
       return hasSocial
+    }
+
+    if (item.section === "auction") {
+      return hasAuctionResults
     }
 
     return true

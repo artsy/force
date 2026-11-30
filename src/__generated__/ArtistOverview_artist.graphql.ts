@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2cd2eaac9428864dcff1a2a4766e112f>>
+ * @generated SignedSource<<0239a467290f008650a81ac5ec1612ba>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -20,8 +20,8 @@ export type ArtistOverview_artist$data = {
   readonly counts: {
     readonly relatedArtists: number | null | undefined;
   } | null | undefined;
-  readonly featuredStory: {
-    readonly internalID: string;
+  readonly fairBooths: {
+    readonly totalCount: number | null | undefined;
   } | null | undefined;
   readonly href: string | null | undefined;
   readonly insights: ReadonlyArray<{
@@ -41,7 +41,9 @@ export type ArtistOverview_artist$data = {
   readonly showsConnection: {
     readonly totalCount: number | null | undefined;
   } | null | undefined;
-  readonly " $fragmentSpreads": FragmentRefs<"ArtistStoryAbout_artist">;
+  readonly soloShows: {
+    readonly totalCount: number | null | undefined;
+  } | null | undefined;
   readonly " $fragmentType": "ArtistOverview_artist";
 };
 export type ArtistOverview_artist$key = {
@@ -50,14 +52,7 @@ export type ArtistOverview_artist$key = {
 };
 
 const node: ReaderFragment = (function(){
-var v0 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "internalID",
-  "storageKey": null
-},
-v1 = [
+var v0 = [
   {
     "alias": null,
     "args": null,
@@ -66,14 +61,22 @@ v1 = [
     "storageKey": null
   }
 ],
-v2 = [
-  {
-    "kind": "Literal",
-    "name": "first",
-    "value": 1
-  }
-],
-v3 = [
+v1 = {
+  "kind": "Literal",
+  "name": "first",
+  "value": 0
+},
+v2 = {
+  "kind": "Literal",
+  "name": "isReference",
+  "value": true
+},
+v3 = {
+  "kind": "Literal",
+  "name": "visibleToPublic",
+  "value": false
+},
+v4 = [
   {
     "alias": null,
     "args": null,
@@ -82,18 +85,26 @@ v3 = [
     "storageKey": null
   }
 ],
-v4 = {
-  "kind": "Literal",
-  "name": "first",
-  "value": 0
-};
+v5 = [
+  {
+    "kind": "Literal",
+    "name": "first",
+    "value": 1
+  }
+];
 return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
   "name": "ArtistOverview_artist",
   "selections": [
-    (v0/*: any*/),
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "internalID",
+      "storageKey": null
+    },
     {
       "alias": null,
       "args": null,
@@ -110,23 +121,6 @@ return {
     },
     {
       "alias": null,
-      "args": null,
-      "concreteType": "ArtistStory",
-      "kind": "LinkedField",
-      "name": "featuredStory",
-      "plural": false,
-      "selections": [
-        (v0/*: any*/)
-      ],
-      "storageKey": null
-    },
-    {
-      "args": null,
-      "kind": "FragmentSpread",
-      "name": "ArtistStoryAbout_artist"
-    },
-    {
-      "alias": null,
       "args": [
         {
           "kind": "Literal",
@@ -138,35 +132,78 @@ return {
       "kind": "LinkedField",
       "name": "insights",
       "plural": true,
-      "selections": (v1/*: any*/),
+      "selections": (v0/*: any*/),
       "storageKey": "insights(excludeBlanks:true)"
     },
     {
+      "alias": "soloShows",
+      "args": [
+        {
+          "kind": "Literal",
+          "name": "atAFair",
+          "value": false
+        },
+        (v1/*: any*/),
+        (v2/*: any*/),
+        {
+          "kind": "Literal",
+          "name": "soloShow",
+          "value": true
+        },
+        (v3/*: any*/)
+      ],
+      "concreteType": "ShowConnection",
+      "kind": "LinkedField",
+      "name": "showsConnection",
+      "plural": false,
+      "selections": (v4/*: any*/),
+      "storageKey": "showsConnection(atAFair:false,first:0,isReference:true,soloShow:true,visibleToPublic:false)"
+    },
+    {
+      "alias": "fairBooths",
+      "args": [
+        {
+          "kind": "Literal",
+          "name": "atAFair",
+          "value": true
+        },
+        (v1/*: any*/),
+        (v2/*: any*/),
+        (v3/*: any*/)
+      ],
+      "concreteType": "ShowConnection",
+      "kind": "LinkedField",
+      "name": "showsConnection",
+      "plural": false,
+      "selections": (v4/*: any*/),
+      "storageKey": "showsConnection(atAFair:true,first:0,isReference:true,visibleToPublic:false)"
+    },
+    {
       "alias": null,
-      "args": (v2/*: any*/),
+      "args": (v5/*: any*/),
       "concreteType": "ArticleConnection",
       "kind": "LinkedField",
       "name": "articlesConnection",
       "plural": false,
-      "selections": (v3/*: any*/),
+      "selections": (v4/*: any*/),
       "storageKey": "articlesConnection(first:1)"
     },
     {
       "alias": null,
       "args": [
-        (v4/*: any*/)
+        (v1/*: any*/)
       ],
       "concreteType": "ArtistSeriesConnection",
       "kind": "LinkedField",
       "name": "artistSeriesConnection",
       "plural": false,
-      "selections": (v3/*: any*/),
+      "selections": (v4/*: any*/),
       "storageKey": "artistSeriesConnection(first:0)"
     },
     {
       "alias": null,
       "args": [
-        (v4/*: any*/),
+        (v1/*: any*/),
         {
           "kind": "Literal",
           "name": "status",
@@ -177,7 +214,7 @@ return {
       "kind": "LinkedField",
       "name": "showsConnection",
       "plural": false,
-      "selections": (v3/*: any*/),
+      "selections": (v4/*: any*/),
       "storageKey": "showsConnection(first:0,status:\"running\")"
     },
     {
@@ -208,7 +245,7 @@ return {
       "selections": [
         {
           "alias": null,
-          "args": (v2/*: any*/),
+          "args": (v5/*: any*/),
           "concreteType": "GeneConnection",
           "kind": "LinkedField",
           "name": "genes",
@@ -229,7 +266,7 @@ return {
                   "kind": "LinkedField",
                   "name": "node",
                   "plural": false,
-                  "selections": (v1/*: any*/),
+                  "selections": (v0/*: any*/),
                   "storageKey": null
                 }
               ],
@@ -247,6 +284,6 @@ return {
 };
 })();
 
-(node as any).hash = "05bc25abc5bac3168ece2cd7d4daeef3";
+(node as any).hash = "d437cad6ee84ae2326c52e3af17bbc02";
 
 export default node;
