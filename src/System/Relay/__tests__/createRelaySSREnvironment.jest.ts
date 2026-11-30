@@ -90,3 +90,76 @@ describe("#createRelaySSREnvironment", () => {
     expect(typeof options.beforeRetry).toBe("function")
   })
 })
+
+describe("#createRelaySSREnvironment User-Agent header", () => {
+  const originalFetch = global.fetch
+  const browserUserAgent =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1"
+
+  const sentUserAgent = async (config: { userAgent?: string } = {}) => {
+    const fetchMock = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Headers({ "content-type": "application/json" }),
+      json: async () => ({ data: {} }),
+      text: async () => JSON.stringify({ data: {} }),
+    })
+    global.fetch = fetchMock as unknown as typeof fetch
+
+    const {
+      createRelaySSREnvironment,
+    } = require("System/Relay/createRelaySSREnvironment")
+    const environment = createRelaySSREnvironment(config)
+
+    await new Promise<void>(resolve => {
+      environment
+        .getNetwork()
+        .execute(
+          {
+            id: null,
+            text: "query UserAgentTestQuery { me { id } }",
+            name: "UserAgentTestQuery",
+            operationKind: "query",
+            metadata: {},
+            params: {},
+          } as any,
+          {},
+          {},
+        )
+        .subscribe({ complete: resolve, error: resolve })
+    })
+
+    return fetchMock.mock.calls[0][1].headers["User-Agent"]
+  }
+
+  beforeEach(() => {
+    jest.resetModules()
+  })
+
+  afterEach(() => {
+    global.fetch = originalFetch
+    jest.restoreAllMocks()
+  })
+
+  it("appends the label to the real browser User-Agent instead of replacing it", async () => {
+    jest
+      .spyOn(window.navigator, "userAgent", "get")
+      .mockReturnValue(browserUserAgent)
+
+    expect(await sentUserAgent()).toBe(
+      `${browserUserAgent}; Reaction/Migration`,
+    )
+  })
+
+  it("prefers an explicitly passed userAgent (server-forwarded)", async () => {
+    expect(await sentUserAgent({ userAgent: "Forwarded/1.0" })).toBe(
+      "Forwarded/1.0; Reaction/Migration",
+    )
+  })
+
+  it("falls back to the bare label when no User-Agent is available", async () => {
+    jest.spyOn(window.navigator, "userAgent", "get").mockReturnValue("")
+
+    expect(await sentUserAgent()).toBe("Reaction/Migration")
+  })
+})
