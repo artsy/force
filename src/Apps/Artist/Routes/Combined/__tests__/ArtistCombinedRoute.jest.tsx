@@ -74,6 +74,7 @@ const artist = {
   internalID: "artist-id",
   instagramHandle: null,
   statuses: { auctionLots: false },
+  auctionResultsConnection: { edges: [] },
   related: {
     artistsConnection: { edges: [{ node: { __typename: "Artist" } }] },
     genes: { edges: [{ node: { __typename: "Gene" } }] },
@@ -187,16 +188,20 @@ describe("ArtistCombinedRoute", () => {
   })
 
   describe("Auction Results", () => {
+    const auctionLots = {
+      statuses: { auctionLots: true },
+      auctionResultsConnection: {
+        edges: [{ node: { __typename: "AuctionResult" } }],
+      },
+    }
+
     it("shows the section when the artist has auction results", () => {
       enableArtistStoryFlag()
       setLocation({ hash: "" })
 
       render(
         <ArtistCombinedRouteFragmentContainer
-          artist={{
-            ...artist,
-            statuses: { auctionLots: true },
-          }}
+          artist={{ ...artist, ...auctionLots }}
         />,
       )
 
@@ -204,11 +209,18 @@ describe("ArtistCombinedRoute", () => {
       expect(mockMarkReady).not.toHaveBeenCalledWith("auction")
     })
 
-    it("hides the section when the artist has no auction results", () => {
+    it.each([
+      ["auctionLots is false", { statuses: { auctionLots: false } }],
+      ["there are no lots", { auctionResultsConnection: { edges: [] } }],
+    ])("hides the section when %s", (_, data) => {
       enableArtistStoryFlag()
       setLocation({ hash: "" })
 
-      render(<ArtistCombinedRouteFragmentContainer artist={artist} />)
+      render(
+        <ArtistCombinedRouteFragmentContainer
+          artist={{ ...artist, ...auctionLots, ...data }}
+        />,
+      )
 
       expect(
         screen.queryByText("Auction results section"),
@@ -252,16 +264,6 @@ describe("ArtistCombinedRoute", () => {
   })
 
   describe("Related section", () => {
-    it("shows the related rails when the flag is on", () => {
-      enableArtistStoryFlag()
-      setLocation({ hash: "" })
-
-      render(<ArtistCombinedRouteFragmentContainer artist={artist} />)
-
-      expect(screen.getByText("Related artists rail")).toBeInTheDocument()
-      expect(screen.getByText("Related categories rail")).toBeInTheDocument()
-    })
-
     it.each([
       ["artistsConnection", "Related artists rail", "Related categories rail"],
       ["genes", "Related categories rail", "Related artists rail"],

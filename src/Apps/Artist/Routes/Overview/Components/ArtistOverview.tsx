@@ -86,8 +86,8 @@ export const ArtistOverview: React.FC<
   const hasCareerHighlights =
     Array.isArray(artist.insights) &&
     artist.insights.length > getArtistHeaderNumberOfInsights({ hasEditorial })
-  const hasArtistSeries = (artist.artistSeriesConnection?.totalCount ?? 0) > 0
-  const hasCurrentShows = (artist.showsConnection?.totalCount ?? 0) > 0
+  const hasArtistSeries = (artist.artistSeries?.totalCount ?? 0) > 0
+  const hasCurrentShows = (artist.currentShows?.totalCount ?? 0) > 0
   const hasRelatedArtists = (artist.counts?.relatedArtists ?? 0) > 0
   const hasRelatedCategories =
     Array.isArray(artist.related?.genes?.edges) &&
@@ -108,13 +108,7 @@ export const ArtistOverview: React.FC<
 
   // With the flag on, the combined route renders the related rails below Editorial
   if (isArtistStoryEnabled) {
-    const content = getArtistAboutContent({
-      insights: artist.insights?.length ?? 0,
-      soloShows: artist.soloShows?.totalCount ?? 0,
-      fairBooths: artist.fairBooths?.totalCount ?? 0,
-      artistSeries: artist.artistSeriesConnection?.totalCount ?? 0,
-      currentShows: artist.showsConnection?.totalCount ?? 0,
-    })
+    const content = getArtistAboutContent(artist)
 
     if (!content.hasAbout) {
       return null
@@ -220,10 +214,10 @@ export const ArtistOverviewFragmentContainer = createFragmentContainer(
         articlesConnection(first: 1) {
           totalCount
         }
-        artistSeriesConnection(first: 0) {
+        artistSeries: artistSeriesConnection(first: 0) {
           totalCount
         }
-        showsConnection(first: 0, status: "running") {
+        currentShows: showsConnection(first: 0, status: "running") {
           totalCount
         }
         counts {

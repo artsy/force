@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bf84f4bcfada2f972b5c36af8cb8518e>>
+ * @generated SignedSource<<d5e9bc5e211518fbbf016ec547d8ff8c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,6 +13,13 @@ import { FragmentRefs } from "relay-runtime";
 export type ArtistCombinedRoute_artist$data = {
   readonly artistSeries: {
     readonly totalCount: number;
+  } | null | undefined;
+  readonly auctionResultsConnection: {
+    readonly edges: ReadonlyArray<{
+      readonly node: {
+        readonly __typename: "AuctionResult";
+      } | null | undefined;
+    } | null | undefined> | null | undefined;
   } | null | undefined;
   readonly currentShows: {
     readonly totalCount: number | null | undefined;
@@ -55,7 +62,15 @@ export type ArtistCombinedRoute_artist$key = {
 };
 
 const node: ReaderFragment = (function(){
-var v0 = [
+var v0 = {
+  "kind": "Literal",
+  "name": "first",
+  "value": 1
+},
+v1 = [
+  (v0/*: any*/)
+],
+v2 = [
   {
     "alias": null,
     "args": null,
@@ -64,22 +79,22 @@ var v0 = [
     "storageKey": null
   }
 ],
-v1 = {
+v3 = {
   "kind": "Literal",
   "name": "first",
   "value": 0
 },
-v2 = {
+v4 = {
   "kind": "Literal",
   "name": "isReference",
   "value": true
 },
-v3 = {
+v5 = {
   "kind": "Literal",
   "name": "visibleToPublic",
   "value": false
 },
-v4 = [
+v6 = [
   {
     "alias": null,
     "args": null,
@@ -87,12 +102,7 @@ v4 = [
     "name": "totalCount",
     "storageKey": null
   }
-],
-v5 = {
-  "kind": "Literal",
-  "name": "first",
-  "value": 1
-};
+];
 return {
   "argumentDefinitions": [],
   "kind": "Fragment",
@@ -133,6 +143,38 @@ return {
     },
     {
       "alias": null,
+      "args": (v1/*: any*/),
+      "concreteType": "AuctionResultConnection",
+      "kind": "LinkedField",
+      "name": "auctionResultsConnection",
+      "plural": false,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "AuctionResultEdge",
+          "kind": "LinkedField",
+          "name": "edges",
+          "plural": true,
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "AuctionResult",
+              "kind": "LinkedField",
+              "name": "node",
+              "plural": false,
+              "selections": (v2/*: any*/),
+              "storageKey": null
+            }
+          ],
+          "storageKey": null
+        }
+      ],
+      "storageKey": "auctionResultsConnection(first:1)"
+    },
+    {
+      "alias": null,
       "args": [
         {
           "kind": "Literal",
@@ -144,7 +186,7 @@ return {
       "kind": "LinkedField",
       "name": "insights",
       "plural": true,
-      "selections": (v0/*: any*/),
+      "selections": (v2/*: any*/),
       "storageKey": "insights(excludeBlanks:true)"
     },
     {
@@ -155,20 +197,20 @@ return {
           "name": "atAFair",
           "value": false
         },
-        (v1/*: any*/),
-        (v2/*: any*/),
+        (v3/*: any*/),
+        (v4/*: any*/),
         {
           "kind": "Literal",
           "name": "soloShow",
           "value": true
         },
-        (v3/*: any*/)
+        (v5/*: any*/)
       ],
       "concreteType": "ShowConnection",
       "kind": "LinkedField",
       "name": "showsConnection",
       "plural": false,
-      "selections": (v4/*: any*/),
+      "selections": (v6/*: any*/),
       "storageKey": "showsConnection(atAFair:false,first:0,isReference:true,soloShow:true,visibleToPublic:false)"
     },
     {
@@ -179,33 +221,33 @@ return {
           "name": "atAFair",
           "value": true
         },
-        (v1/*: any*/),
-        (v2/*: any*/),
-        (v3/*: any*/)
+        (v3/*: any*/),
+        (v4/*: any*/),
+        (v5/*: any*/)
       ],
       "concreteType": "ShowConnection",
       "kind": "LinkedField",
       "name": "showsConnection",
       "plural": false,
-      "selections": (v4/*: any*/),
+      "selections": (v6/*: any*/),
       "storageKey": "showsConnection(atAFair:true,first:0,isReference:true,visibleToPublic:false)"
     },
     {
       "alias": "artistSeries",
       "args": [
-        (v1/*: any*/)
+        (v3/*: any*/)
       ],
       "concreteType": "ArtistSeriesConnection",
       "kind": "LinkedField",
       "name": "artistSeriesConnection",
       "plural": false,
-      "selections": (v4/*: any*/),
+      "selections": (v6/*: any*/),
       "storageKey": "artistSeriesConnection(first:0)"
     },
     {
       "alias": "currentShows",
       "args": [
-        (v1/*: any*/),
+        (v3/*: any*/),
         {
           "kind": "Literal",
           "name": "status",
@@ -216,7 +258,7 @@ return {
       "kind": "LinkedField",
       "name": "showsConnection",
       "plural": false,
-      "selections": (v4/*: any*/),
+      "selections": (v6/*: any*/),
       "storageKey": "showsConnection(first:0,status:\"running\")"
     },
     {
@@ -230,7 +272,7 @@ return {
         {
           "alias": null,
           "args": [
-            (v5/*: any*/),
+            (v0/*: any*/),
             {
               "kind": "Literal",
               "name": "kind",
@@ -257,7 +299,7 @@ return {
                   "kind": "LinkedField",
                   "name": "node",
                   "plural": false,
-                  "selections": (v0/*: any*/),
+                  "selections": (v2/*: any*/),
                   "storageKey": null
                 }
               ],
@@ -268,9 +310,7 @@ return {
         },
         {
           "alias": null,
-          "args": [
-            (v5/*: any*/)
-          ],
+          "args": (v1/*: any*/),
           "concreteType": "GeneConnection",
           "kind": "LinkedField",
           "name": "genes",
@@ -291,7 +331,7 @@ return {
                   "kind": "LinkedField",
                   "name": "node",
                   "plural": false,
-                  "selections": (v0/*: any*/),
+                  "selections": (v2/*: any*/),
                   "storageKey": null
                 }
               ],
@@ -309,6 +349,6 @@ return {
 };
 })();
 
-(node as any).hash = "291d4f047ab34011a318f6c08cb06a83";
+(node as any).hash = "0c6772dbc9bd3922927c3b9c68824e3b";
 
 export default node;

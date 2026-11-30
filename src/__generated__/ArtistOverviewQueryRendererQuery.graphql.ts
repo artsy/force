@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c240d1b6e5d99f3f3aedac21e7dfacf9>>
+ * @generated SignedSource<<5c60af0036d11e8868064694a6a8d8f6>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -217,7 +217,7 @@ return {
             "storageKey": "articlesConnection(first:1)"
           },
           {
-            "alias": null,
+            "alias": "artistSeries",
             "args": [
               (v3/*: any*/)
             ],
@@ -229,7 +229,7 @@ return {
             "storageKey": "artistSeriesConnection(first:0)"
           },
           {
-            "alias": null,
+            "alias": "currentShows",
             "args": [
               (v3/*: any*/),
               {
@@ -316,12 +316,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "49c8aba89db6b71cef329fd920acde78",
+    "cacheID": "99f190bd0980a2dc32b5ddfc4fee4124",
     "id": null,
     "metadata": {},
     "name": "ArtistOverviewQueryRendererQuery",
     "operationKind": "query",
-    "text": "query ArtistOverviewQueryRendererQuery(\n  $artistID: String!\n) @cacheable {\n  artist(id: $artistID) {\n    ...ArtistOverview_artist\n    id\n  }\n}\n\nfragment ArtistOverview_artist on Artist {\n  internalID\n  href\n  name\n  insights(excludeBlanks: true) {\n    __typename\n  }\n  soloShows: showsConnection(first: 0, atAFair: false, soloShow: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  fairBooths: showsConnection(first: 0, atAFair: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  articlesConnection(first: 1) {\n    totalCount\n  }\n  artistSeriesConnection(first: 0) {\n    totalCount\n  }\n  showsConnection(first: 0, status: \"running\") {\n    totalCount\n  }\n  counts {\n    relatedArtists\n  }\n  related {\n    genes(first: 1) {\n      edges {\n        node {\n          __typename\n          id\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query ArtistOverviewQueryRendererQuery(\n  $artistID: String!\n) @cacheable {\n  artist(id: $artistID) {\n    ...ArtistOverview_artist\n    id\n  }\n}\n\nfragment ArtistOverview_artist on Artist {\n  internalID\n  href\n  name\n  insights(excludeBlanks: true) {\n    __typename\n  }\n  soloShows: showsConnection(first: 0, atAFair: false, soloShow: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  fairBooths: showsConnection(first: 0, atAFair: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  articlesConnection(first: 1) {\n    totalCount\n  }\n  artistSeries: artistSeriesConnection(first: 0) {\n    totalCount\n  }\n  currentShows: showsConnection(first: 0, status: \"running\") {\n    totalCount\n  }\n  counts {\n    relatedArtists\n  }\n  related {\n    genes(first: 1) {\n      edges {\n        node {\n          __typename\n          id\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();

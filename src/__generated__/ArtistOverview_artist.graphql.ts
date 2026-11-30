@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0239a467290f008650a81ac5ec1612ba>>
+ * @generated SignedSource<<d3c73039d7ee6da722a6c89bc415b664>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,11 +14,14 @@ export type ArtistOverview_artist$data = {
   readonly articlesConnection: {
     readonly totalCount: number | null | undefined;
   } | null | undefined;
-  readonly artistSeriesConnection: {
+  readonly artistSeries: {
     readonly totalCount: number;
   } | null | undefined;
   readonly counts: {
     readonly relatedArtists: number | null | undefined;
+  } | null | undefined;
+  readonly currentShows: {
+    readonly totalCount: number | null | undefined;
   } | null | undefined;
   readonly fairBooths: {
     readonly totalCount: number | null | undefined;
@@ -37,9 +40,6 @@ export type ArtistOverview_artist$data = {
         } | null | undefined;
       } | null | undefined> | null | undefined;
     } | null | undefined;
-  } | null | undefined;
-  readonly showsConnection: {
-    readonly totalCount: number | null | undefined;
   } | null | undefined;
   readonly soloShows: {
     readonly totalCount: number | null | undefined;
@@ -189,7 +189,7 @@ return {
       "storageKey": "articlesConnection(first:1)"
     },
     {
-      "alias": null,
+      "alias": "artistSeries",
       "args": [
         (v1/*: any*/)
       ],
@@ -201,7 +201,7 @@ return {
       "storageKey": "artistSeriesConnection(first:0)"
     },
     {
-      "alias": null,
+      "alias": "currentShows",
       "args": [
         (v1/*: any*/),
         {
@@ -284,6 +284,6 @@ return {
 };
 })();
 
-(node as any).hash = "d437cad6ee84ae2326c52e3af17bbc02";
+(node as any).hash = "f6dc6483a51d7b7bb85e197ec0170e0b";
 
 export default node;

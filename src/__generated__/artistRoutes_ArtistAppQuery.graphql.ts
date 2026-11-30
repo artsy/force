@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<08bbb3cc879394aeef1f6529bf74725b>>
+ * @generated SignedSource<<2c9db759ae39474fc21367b8e23305d0>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -188,29 +188,32 @@ v23 = [
 v24 = {
   "kind": "Literal",
   "name": "first",
+  "value": 1
+},
+v25 = [
+  (v24/*: any*/)
+],
+v26 = [
+  (v19/*: any*/),
+  (v10/*: any*/)
+],
+v27 = {
+  "kind": "Literal",
+  "name": "first",
   "value": 0
 },
-v25 = {
+v28 = {
   "kind": "Literal",
   "name": "isReference",
   "value": true
 },
-v26 = {
+v29 = {
   "kind": "Literal",
   "name": "visibleToPublic",
   "value": false
 },
-v27 = [
+v30 = [
   (v20/*: any*/)
-],
-v28 = {
-  "kind": "Literal",
-  "name": "first",
-  "value": 1
-},
-v29 = [
-  (v19/*: any*/),
-  (v10/*: any*/)
 ];
 return {
   "fragment": {
@@ -1043,6 +1046,38 @@ return {
             "storageKey": null
           },
           {
+            "alias": null,
+            "args": (v25/*: any*/),
+            "concreteType": "AuctionResultConnection",
+            "kind": "LinkedField",
+            "name": "auctionResultsConnection",
+            "plural": false,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "AuctionResultEdge",
+                "kind": "LinkedField",
+                "name": "edges",
+                "plural": true,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "AuctionResult",
+                    "kind": "LinkedField",
+                    "name": "node",
+                    "plural": false,
+                    "selections": (v26/*: any*/),
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              }
+            ],
+            "storageKey": "auctionResultsConnection(first:1)"
+          },
+          {
             "alias": "soloShows",
             "args": [
               {
@@ -1050,20 +1085,20 @@ return {
                 "name": "atAFair",
                 "value": false
               },
-              (v24/*: any*/),
-              (v25/*: any*/),
+              (v27/*: any*/),
+              (v28/*: any*/),
               {
                 "kind": "Literal",
                 "name": "soloShow",
                 "value": true
               },
-              (v26/*: any*/)
+              (v29/*: any*/)
             ],
             "concreteType": "ShowConnection",
             "kind": "LinkedField",
             "name": "showsConnection",
             "plural": false,
-            "selections": (v27/*: any*/),
+            "selections": (v30/*: any*/),
             "storageKey": "showsConnection(atAFair:false,first:0,isReference:true,soloShow:true,visibleToPublic:false)"
           },
           {
@@ -1074,33 +1109,33 @@ return {
                 "name": "atAFair",
                 "value": true
               },
-              (v24/*: any*/),
-              (v25/*: any*/),
-              (v26/*: any*/)
+              (v27/*: any*/),
+              (v28/*: any*/),
+              (v29/*: any*/)
             ],
             "concreteType": "ShowConnection",
             "kind": "LinkedField",
             "name": "showsConnection",
             "plural": false,
-            "selections": (v27/*: any*/),
+            "selections": (v30/*: any*/),
             "storageKey": "showsConnection(atAFair:true,first:0,isReference:true,visibleToPublic:false)"
           },
           {
             "alias": "artistSeries",
             "args": [
-              (v24/*: any*/)
+              (v27/*: any*/)
             ],
             "concreteType": "ArtistSeriesConnection",
             "kind": "LinkedField",
             "name": "artistSeriesConnection",
             "plural": false,
-            "selections": (v27/*: any*/),
+            "selections": (v30/*: any*/),
             "storageKey": "artistSeriesConnection(first:0)"
           },
           {
             "alias": "currentShows",
             "args": [
-              (v24/*: any*/),
+              (v27/*: any*/),
               {
                 "kind": "Literal",
                 "name": "status",
@@ -1111,7 +1146,7 @@ return {
             "kind": "LinkedField",
             "name": "showsConnection",
             "plural": false,
-            "selections": (v27/*: any*/),
+            "selections": (v30/*: any*/),
             "storageKey": "showsConnection(first:0,status:\"running\")"
           },
           {
@@ -1125,7 +1160,7 @@ return {
               {
                 "alias": null,
                 "args": [
-                  (v28/*: any*/),
+                  (v24/*: any*/),
                   {
                     "kind": "Literal",
                     "name": "kind",
@@ -1152,7 +1187,7 @@ return {
                         "kind": "LinkedField",
                         "name": "node",
                         "plural": false,
-                        "selections": (v29/*: any*/),
+                        "selections": (v26/*: any*/),
                         "storageKey": null
                       }
                     ],
@@ -1163,9 +1198,7 @@ return {
               },
               {
                 "alias": null,
-                "args": [
-                  (v28/*: any*/)
-                ],
+                "args": (v25/*: any*/),
                 "concreteType": "GeneConnection",
                 "kind": "LinkedField",
                 "name": "genes",
@@ -1186,7 +1219,7 @@ return {
                         "kind": "LinkedField",
                         "name": "node",
                         "plural": false,
-                        "selections": (v29/*: any*/),
+                        "selections": (v26/*: any*/),
                         "storageKey": null
                       }
                     ],
@@ -1205,12 +1238,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "4d575c787997c7954eb5864dc58688d1",
+    "cacheID": "42696ae85fc4c2c9ef6b0657d7bc3271",
     "id": null,
     "metadata": {},
     "name": "artistRoutes_ArtistAppQuery",
     "operationKind": "query",
-    "text": "query artistRoutes_ArtistAppQuery(\n  $artistID: String!\n) @cacheable {\n  artist(id: $artistID) @principalField {\n    slug\n    ...ArtistApp_artist\n    ...ArtistCombinedRoute_artist\n    id\n  }\n}\n\nfragment ArtistApp_artist on Artist {\n  ...ArtistMeta_artist\n  ...ArtistHeader_artist\n  ...ArtistStoryHeader_artist\n  ...ArtistStoryHeaderImage_artist\n  internalID\n  name\n}\n\nfragment ArtistCareerHighlight_insight on ArtistInsight {\n  kind\n  label\n  entities\n  description(format: HTML)\n}\n\nfragment ArtistCombinedRoute_artist on Artist {\n  internalID\n  instagramHandle\n  statuses {\n    auctionLots\n  }\n  insights(excludeBlanks: true) {\n    __typename\n  }\n  soloShows: showsConnection(first: 0, atAFair: false, soloShow: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  fairBooths: showsConnection(first: 0, atAFair: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  artistSeries: artistSeriesConnection(first: 0) {\n    totalCount\n  }\n  currentShows: showsConnection(first: 0, status: \"running\") {\n    totalCount\n  }\n  related {\n    artistsConnection(kind: MAIN, first: 1) {\n      edges {\n        node {\n          __typename\n          id\n        }\n      }\n    }\n    genes(first: 1) {\n      edges {\n        node {\n          __typename\n          id\n        }\n      }\n    }\n  }\n}\n\nfragment ArtistGenesRow_genes on Gene {\n  internalID\n  name\n  slug\n}\n\nfragment ArtistHeaderEditorialItem_article on Article {\n  internalID\n  slug\n  href\n  byline\n  title\n  publishedAt(format: \"MMM D, YYYY\")\n  thumbnailImage {\n    small: cropped(width: 100, height: 100) {\n      src\n      srcSet\n    }\n  }\n}\n\nfragment ArtistHeaderEditorial_artist on Artist {\n  internalID\n  slug\n  name\n  href\n  articlesConnection(first: 3, sort: PUBLISHED_AT_DESC) {\n    totalCount\n    edges {\n      node {\n        ...ArtistHeaderEditorialItem_article\n        internalID\n        id\n      }\n    }\n  }\n}\n\nfragment ArtistHeaderImage_artwork on Artwork {\n  imageTitle\n  image {\n    src: url(version: [\"larger\", \"larger\"])\n    width\n    height\n  }\n  fallbackArtist: artist {\n    name\n    id\n  }\n}\n\nfragment ArtistHeaderSeriesItem_artistSeries on ArtistSeries {\n  slug\n  title\n  forSaleArtworksCount\n  image {\n    cropped(width: 280, height: 210, version: [\"larger\", \"large\"]) {\n      src\n      srcSet\n    }\n  }\n}\n\nfragment ArtistHeaderSeries_artist on Artist {\n  name\n  href\n  artistSeriesConnection(first: 10) {\n    edges {\n      node {\n        ...ArtistHeaderSeriesItem_artistSeries\n        internalID\n        slug\n        featured\n        forSaleArtworksCount\n        id\n      }\n    }\n  }\n}\n\nfragment ArtistHeader_artist on Artist {\n  internalID\n  slug\n  name\n  instagramHandle\n  formattedNationalityAndBirthday\n  counts {\n    follows\n  }\n  biographyBlurb(format: HTML) {\n    text\n    credit\n  }\n  insights(excludeBlanks: true) {\n    kind\n    entities\n    description(format: HTML)\n    ...ArtistCareerHighlight_insight\n  }\n  articlesConnection(first: 3, sort: PUBLISHED_AT_DESC) {\n    totalCount\n  }\n  ...ArtistHeaderEditorial_artist\n  ...ArtistHeaderSeries_artist\n  ...ArtistStylesAndTechniques_artist\n  verifiedRepresentatives {\n    partner {\n      internalID\n      name\n      href\n      profile {\n        icon {\n          src1x: cropped(width: 30, height: 30) {\n            src\n          }\n          src2x: cropped(width: 60, height: 60) {\n            src\n          }\n        }\n        id\n      }\n      id\n    }\n    id\n  }\n  coverArtwork {\n    internalID\n    slug\n    href\n    title\n    date\n    image {\n      src: url(version: [\"larger\", \"larger\"])\n      width\n      height\n    }\n    ...ArtistHeaderImage_artwork\n    id\n  }\n}\n\nfragment ArtistMeta_artist on Artist {\n  ...ArtistStructuredData_artist\n  name\n  nationality\n  birthday\n  deathday\n  alternateNames\n  biographyBlurbPlain: biographyBlurb(format: PLAIN) {\n    text\n  }\n  coverArtwork {\n    image {\n      large: url(version: \"large\")\n    }\n    id\n  }\n}\n\nfragment ArtistStoryBiography_artist on Artist {\n  biographyBlurb(format: HTML) {\n    text\n    credit\n  }\n}\n\nfragment ArtistStoryHeaderImage_artist on Artist {\n  name\n  featuredStory {\n    headerImage {\n      altText\n      credit\n      image {\n        resized(width: 1600, version: [\"main\", \"normalized\", \"larger\", \"large\"]) {\n          src\n          srcSet\n        }\n      }\n    }\n    id\n  }\n  coverArtwork {\n    imageTitle\n    image {\n      src: url(version: [\"larger\", \"larger\"])\n      width\n      height\n    }\n    id\n  }\n}\n\nfragment ArtistStoryHeaderMedia_artist on Artist {\n  featuredStory {\n    headerVideo {\n      video {\n        playerUrl\n        aspectRatio\n        title\n        id\n      }\n      id\n    }\n    headerImage {\n      image {\n        resized(width: 1600, version: [\"main\", \"normalized\", \"larger\", \"large\"]) {\n          src\n        }\n      }\n    }\n    id\n  }\n  ...ArtistStoryHeaderImage_artist\n}\n\nfragment ArtistStoryHeader_artist on Artist {\n  featuredStory {\n    headerVideo {\n      internalID\n      id\n    }\n    id\n  }\n  ...ArtistStoryMobileHeader_artist\n  ...ArtistStorySplitHeader_artist\n  ...ArtistStoryVideoHeader_artist\n  ...ArtistStoryIntro_artist\n  ...ArtistHeaderEditorial_artist\n}\n\nfragment ArtistStoryIntro_artist on Artist {\n  slug\n  ...ArtistStoryPullQuote_artist\n  ...ArtistStoryBiography_artist\n  ...ArtistStylesAndTechniques_artist\n  ...ArtistStoryRepresentation_artist\n}\n\nfragment ArtistStoryMobileHeader_artist on Artist {\n  internalID\n  name\n  formattedNationalityAndBirthday\n  vanguardYear\n  instagramHandle\n  counts {\n    follows\n  }\n  ...ArtistStoryHeaderImage_artist\n  ...ArtistStoryVanguardBadge_artist\n}\n\nfragment ArtistStoryPullQuote_artist on Artist {\n  featuredStory {\n    pullQuote {\n      text\n      attribution\n    }\n    id\n  }\n}\n\nfragment ArtistStoryRepresentation_artist on Artist {\n  verifiedRepresentatives {\n    partner {\n      internalID\n      name\n      href\n      profile {\n        icon {\n          src1x: cropped(width: 30, height: 30) {\n            src\n          }\n          src2x: cropped(width: 60, height: 60) {\n            src\n          }\n        }\n        id\n      }\n      id\n    }\n    id\n  }\n}\n\nfragment ArtistStorySplitHeader_artist on Artist {\n  internalID\n  slug\n  name\n  formattedNationalityAndBirthday\n  vanguardYear\n  instagramHandle\n  counts {\n    follows\n  }\n  ...ArtistStoryHeaderImage_artist\n  ...ArtistStoryVanguardBadge_artist\n  ...ArtistStoryPullQuote_artist\n  ...ArtistStoryBiography_artist\n  ...ArtistStylesAndTechniques_artist\n  ...ArtistStoryRepresentation_artist\n}\n\nfragment ArtistStoryVanguardBadge_artist on Artist {\n  vanguardYear\n  vanguardArticle {\n    slug\n    href\n    id\n  }\n}\n\nfragment ArtistStoryVideoHeader_artist on Artist {\n  internalID\n  name\n  formattedNationalityAndBirthday\n  vanguardYear\n  instagramHandle\n  counts {\n    follows\n  }\n  ...ArtistStoryHeaderMedia_artist\n  ...ArtistStoryVanguardBadge_artist\n}\n\nfragment ArtistStructuredData_artist on Artist {\n  slug\n  name\n  alternateNames\n  awards\n  birthday\n  deathday\n  gender\n  hometown\n  nationality\n  instagramHandle\n  href\n  biographyBlurbPlain: biographyBlurb(format: PLAIN) {\n    text\n  }\n  coverArtwork {\n    image {\n      cropped(width: 1200, height: 900, version: [\"larger\", \"large\"]) {\n        src\n        width\n        height\n      }\n    }\n    id\n  }\n  verifiedRepresentatives {\n    partner {\n      name\n      href\n      id\n    }\n    id\n  }\n  notableArtworks(size: 3) {\n    title\n    href\n    date\n    id\n  }\n  genes(size: 10) {\n    name\n    id\n  }\n}\n\nfragment ArtistStylesAndTechniques_artist on Artist {\n  movementGenes: genes(geneFamilyID: \"styles-and-movements\", minValue: 50, size: 3) {\n    ...ArtistGenesRow_genes\n    id\n  }\n  mediumGenes: genes(geneFamilyID: \"medium-and-techniques\", minValue: 50, size: 3) {\n    ...ArtistGenesRow_genes\n    id\n  }\n}\n"
+    "text": "query artistRoutes_ArtistAppQuery(\n  $artistID: String!\n) @cacheable {\n  artist(id: $artistID) @principalField {\n    slug\n    ...ArtistApp_artist\n    ...ArtistCombinedRoute_artist\n    id\n  }\n}\n\nfragment ArtistApp_artist on Artist {\n  ...ArtistMeta_artist\n  ...ArtistHeader_artist\n  ...ArtistStoryHeader_artist\n  ...ArtistStoryHeaderImage_artist\n  internalID\n  name\n}\n\nfragment ArtistCareerHighlight_insight on ArtistInsight {\n  kind\n  label\n  entities\n  description(format: HTML)\n}\n\nfragment ArtistCombinedRoute_artist on Artist {\n  internalID\n  instagramHandle\n  statuses {\n    auctionLots\n  }\n  auctionResultsConnection(first: 1) {\n    edges {\n      node {\n        __typename\n        id\n      }\n    }\n  }\n  insights(excludeBlanks: true) {\n    __typename\n  }\n  soloShows: showsConnection(first: 0, atAFair: false, soloShow: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  fairBooths: showsConnection(first: 0, atAFair: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  artistSeries: artistSeriesConnection(first: 0) {\n    totalCount\n  }\n  currentShows: showsConnection(first: 0, status: \"running\") {\n    totalCount\n  }\n  related {\n    artistsConnection(kind: MAIN, first: 1) {\n      edges {\n        node {\n          __typename\n          id\n        }\n      }\n    }\n    genes(first: 1) {\n      edges {\n        node {\n          __typename\n          id\n        }\n      }\n    }\n  }\n}\n\nfragment ArtistGenesRow_genes on Gene {\n  internalID\n  name\n  slug\n}\n\nfragment ArtistHeaderEditorialItem_article on Article {\n  internalID\n  slug\n  href\n  byline\n  title\n  publishedAt(format: \"MMM D, YYYY\")\n  thumbnailImage {\n    small: cropped(width: 100, height: 100) {\n      src\n      srcSet\n    }\n  }\n}\n\nfragment ArtistHeaderEditorial_artist on Artist {\n  internalID\n  slug\n  name\n  href\n  articlesConnection(first: 3, sort: PUBLISHED_AT_DESC) {\n    totalCount\n    edges {\n      node {\n        ...ArtistHeaderEditorialItem_article\n        internalID\n        id\n      }\n    }\n  }\n}\n\nfragment ArtistHeaderImage_artwork on Artwork {\n  imageTitle\n  image {\n    src: url(version: [\"larger\", \"larger\"])\n    width\n    height\n  }\n  fallbackArtist: artist {\n    name\n    id\n  }\n}\n\nfragment ArtistHeaderSeriesItem_artistSeries on ArtistSeries {\n  slug\n  title\n  forSaleArtworksCount\n  image {\n    cropped(width: 280, height: 210, version: [\"larger\", \"large\"]) {\n      src\n      srcSet\n    }\n  }\n}\n\nfragment ArtistHeaderSeries_artist on Artist {\n  name\n  href\n  artistSeriesConnection(first: 10) {\n    edges {\n      node {\n        ...ArtistHeaderSeriesItem_artistSeries\n        internalID\n        slug\n        featured\n        forSaleArtworksCount\n        id\n      }\n    }\n  }\n}\n\nfragment ArtistHeader_artist on Artist {\n  internalID\n  slug\n  name\n  instagramHandle\n  formattedNationalityAndBirthday\n  counts {\n    follows\n  }\n  biographyBlurb(format: HTML) {\n    text\n    credit\n  }\n  insights(excludeBlanks: true) {\n    kind\n    entities\n    description(format: HTML)\n    ...ArtistCareerHighlight_insight\n  }\n  articlesConnection(first: 3, sort: PUBLISHED_AT_DESC) {\n    totalCount\n  }\n  ...ArtistHeaderEditorial_artist\n  ...ArtistHeaderSeries_artist\n  ...ArtistStylesAndTechniques_artist\n  verifiedRepresentatives {\n    partner {\n      internalID\n      name\n      href\n      profile {\n        icon {\n          src1x: cropped(width: 30, height: 30) {\n            src\n          }\n          src2x: cropped(width: 60, height: 60) {\n            src\n          }\n        }\n        id\n      }\n      id\n    }\n    id\n  }\n  coverArtwork {\n    internalID\n    slug\n    href\n    title\n    date\n    image {\n      src: url(version: [\"larger\", \"larger\"])\n      width\n      height\n    }\n    ...ArtistHeaderImage_artwork\n    id\n  }\n}\n\nfragment ArtistMeta_artist on Artist {\n  ...ArtistStructuredData_artist\n  name\n  nationality\n  birthday\n  deathday\n  alternateNames\n  biographyBlurbPlain: biographyBlurb(format: PLAIN) {\n    text\n  }\n  coverArtwork {\n    image {\n      large: url(version: \"large\")\n    }\n    id\n  }\n}\n\nfragment ArtistStoryBiography_artist on Artist {\n  biographyBlurb(format: HTML) {\n    text\n    credit\n  }\n}\n\nfragment ArtistStoryHeaderImage_artist on Artist {\n  name\n  featuredStory {\n    headerImage {\n      altText\n      credit\n      image {\n        resized(width: 1600, version: [\"main\", \"normalized\", \"larger\", \"large\"]) {\n          src\n          srcSet\n        }\n      }\n    }\n    id\n  }\n  coverArtwork {\n    imageTitle\n    image {\n      src: url(version: [\"larger\", \"larger\"])\n      width\n      height\n    }\n    id\n  }\n}\n\nfragment ArtistStoryHeaderMedia_artist on Artist {\n  featuredStory {\n    headerVideo {\n      video {\n        playerUrl\n        aspectRatio\n        title\n        id\n      }\n      id\n    }\n    headerImage {\n      image {\n        resized(width: 1600, version: [\"main\", \"normalized\", \"larger\", \"large\"]) {\n          src\n        }\n      }\n    }\n    id\n  }\n  ...ArtistStoryHeaderImage_artist\n}\n\nfragment ArtistStoryHeader_artist on Artist {\n  featuredStory {\n    headerVideo {\n      internalID\n      id\n    }\n    id\n  }\n  ...ArtistStoryMobileHeader_artist\n  ...ArtistStorySplitHeader_artist\n  ...ArtistStoryVideoHeader_artist\n  ...ArtistStoryIntro_artist\n  ...ArtistHeaderEditorial_artist\n}\n\nfragment ArtistStoryIntro_artist on Artist {\n  slug\n  ...ArtistStoryPullQuote_artist\n  ...ArtistStoryBiography_artist\n  ...ArtistStylesAndTechniques_artist\n  ...ArtistStoryRepresentation_artist\n}\n\nfragment ArtistStoryMobileHeader_artist on Artist {\n  internalID\n  name\n  formattedNationalityAndBirthday\n  vanguardYear\n  instagramHandle\n  counts {\n    follows\n  }\n  ...ArtistStoryHeaderImage_artist\n  ...ArtistStoryVanguardBadge_artist\n}\n\nfragment ArtistStoryPullQuote_artist on Artist {\n  featuredStory {\n    pullQuote {\n      text\n      attribution\n    }\n    id\n  }\n}\n\nfragment ArtistStoryRepresentation_artist on Artist {\n  verifiedRepresentatives {\n    partner {\n      internalID\n      name\n      href\n      profile {\n        icon {\n          src1x: cropped(width: 30, height: 30) {\n            src\n          }\n          src2x: cropped(width: 60, height: 60) {\n            src\n          }\n        }\n        id\n      }\n      id\n    }\n    id\n  }\n}\n\nfragment ArtistStorySplitHeader_artist on Artist {\n  internalID\n  slug\n  name\n  formattedNationalityAndBirthday\n  vanguardYear\n  instagramHandle\n  counts {\n    follows\n  }\n  ...ArtistStoryHeaderImage_artist\n  ...ArtistStoryVanguardBadge_artist\n  ...ArtistStoryPullQuote_artist\n  ...ArtistStoryBiography_artist\n  ...ArtistStylesAndTechniques_artist\n  ...ArtistStoryRepresentation_artist\n}\n\nfragment ArtistStoryVanguardBadge_artist on Artist {\n  vanguardYear\n  vanguardArticle {\n    slug\n    href\n    id\n  }\n}\n\nfragment ArtistStoryVideoHeader_artist on Artist {\n  internalID\n  name\n  formattedNationalityAndBirthday\n  vanguardYear\n  instagramHandle\n  counts {\n    follows\n  }\n  ...ArtistStoryHeaderMedia_artist\n  ...ArtistStoryVanguardBadge_artist\n}\n\nfragment ArtistStructuredData_artist on Artist {\n  slug\n  name\n  alternateNames\n  awards\n  birthday\n  deathday\n  gender\n  hometown\n  nationality\n  instagramHandle\n  href\n  biographyBlurbPlain: biographyBlurb(format: PLAIN) {\n    text\n  }\n  coverArtwork {\n    image {\n      cropped(width: 1200, height: 900, version: [\"larger\", \"large\"]) {\n        src\n        width\n        height\n      }\n    }\n    id\n  }\n  verifiedRepresentatives {\n    partner {\n      name\n      href\n      id\n    }\n    id\n  }\n  notableArtworks(size: 3) {\n    title\n    href\n    date\n    id\n  }\n  genes(size: 10) {\n    name\n    id\n  }\n}\n\nfragment ArtistStylesAndTechniques_artist on Artist {\n  movementGenes: genes(geneFamilyID: \"styles-and-movements\", minValue: 50, size: 3) {\n    ...ArtistGenesRow_genes\n    id\n  }\n  mediumGenes: genes(geneFamilyID: \"medium-and-techniques\", minValue: 50, size: 3) {\n    ...ArtistGenesRow_genes\n    id\n  }\n}\n"
   }
 };
 })();

@@ -57,8 +57,8 @@ describe("ArtistOverview", () => {
     soloShows: { totalCount: 0 },
     fairBooths: { totalCount: 0 },
     articlesConnection: { totalCount: 0 },
-    artistSeriesConnection: { totalCount: 0 },
-    showsConnection: { totalCount: 0 },
+    artistSeries: { totalCount: 0 },
+    currentShows: { totalCount: 0 },
     counts: { relatedArtists: 0 },
     related: { genes: { edges: [] } },
   }
@@ -105,18 +105,6 @@ describe("ArtistOverview", () => {
     })
 
     expect(container).toBeEmptyDOMElement()
-  })
-
-  it("keeps the empty state when the flag is off", () => {
-    ;(useFlag as jest.Mock).mockReturnValue(false)
-
-    renderWithRelay({ Artist: () => ({ ...artist, insights: [] }) })
-
-    expect(
-      screen.getByText(
-        "We’ll update this area when more information is available.",
-      ),
-    ).toBeInTheDocument()
   })
 
   it("keeps today's section when the flag is off", () => {

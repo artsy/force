@@ -50,19 +50,14 @@ const ArtistCombinedRoute: React.FC<
 
   const hasSocial = isInstagramFeedEnabled && !!artist.instagramHandle
 
+  // Hidden whenever the section would only show one of its empty states
   const hasAuctionResults =
-    !isArtistStoryEnabled || !!artist.statuses?.auctionLots
+    !isArtistStoryEnabled ||
+    (!!artist.statuses?.auctionLots &&
+      extractNodes(artist.auctionResultsConnection).length > 0)
 
   // Separators live here, outside each Section, so jumps land on the content.
-  // With the flag on, About and Related can be empty, so the route checks
-  // their data before drawing the line above them.
-  const { hasAbout } = getArtistAboutContent({
-    insights: artist.insights?.length ?? 0,
-    soloShows: artist.soloShows?.totalCount ?? 0,
-    fairBooths: artist.fairBooths?.totalCount ?? 0,
-    artistSeries: artist.artistSeries?.totalCount ?? 0,
-    currentShows: artist.currentShows?.totalCount ?? 0,
-  })
+  const { hasAbout } = getArtistAboutContent(artist)
   const hasRelatedArtists = !!extractNodes(artist.related?.artistsConnection)
     .length
   const hasRelatedCategories = !!extractNodes(artist.related?.genes).length
@@ -271,6 +266,13 @@ export const ArtistCombinedRouteFragmentContainer = createFragmentContainer(
         instagramHandle
         statuses {
           auctionLots
+        }
+        auctionResultsConnection(first: 1) {
+          edges {
+            node {
+              __typename
+            }
+          }
         }
         insights(excludeBlanks: true) {
           __typename

@@ -1,10 +1,4 @@
-export interface ArtistAboutCounts {
-  insights: number
-  soloShows: number
-  fairBooths: number
-  artistSeries: number
-  currentShows: number
-}
+import type { ArtistCombinedRoute_artist$data } from "__generated__/ArtistCombinedRoute_artist.graphql"
 
 export interface ArtistAboutContent {
   hasAchievements: boolean
@@ -14,12 +8,17 @@ export interface ArtistAboutContent {
 }
 
 export const getArtistAboutContent = (
-  counts: ArtistAboutCounts,
+  artist: Pick<
+    ArtistCombinedRoute_artist$data,
+    "insights" | "soloShows" | "fairBooths" | "artistSeries" | "currentShows"
+  >,
 ): ArtistAboutContent => {
   const hasAchievements =
-    counts.insights > 0 || counts.soloShows > 0 || counts.fairBooths > 0
-  const hasArtistSeries = counts.artistSeries > 0
-  const hasCurrentShows = counts.currentShows > 0
+    (artist.insights?.length ?? 0) > 0 ||
+    (artist.soloShows?.totalCount ?? 0) > 0 ||
+    (artist.fairBooths?.totalCount ?? 0) > 0
+  const hasArtistSeries = (artist.artistSeries?.totalCount ?? 0) > 0
+  const hasCurrentShows = (artist.currentShows?.totalCount ?? 0) > 0
 
   return {
     hasAchievements,

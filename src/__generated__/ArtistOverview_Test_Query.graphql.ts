@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<303aa9f62fc9cdccd6ca94f89b1d871b>>
+ * @generated SignedSource<<36d84fec63ffeebf0d0a92b5f00ea948>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -238,7 +238,7 @@ return {
             "storageKey": "articlesConnection(first:1)"
           },
           {
-            "alias": null,
+            "alias": "artistSeries",
             "args": [
               (v2/*: any*/)
             ],
@@ -250,7 +250,7 @@ return {
             "storageKey": "artistSeriesConnection(first:0)"
           },
           {
-            "alias": null,
+            "alias": "currentShows",
             "args": [
               (v2/*: any*/),
               {
@@ -337,7 +337,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "bf22ffccbf4e66eafe4d1681cf447405",
+    "cacheID": "9b12d3d002f89fa2b7b7f073cb7f839e",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -354,13 +354,13 @@ return {
           "type": "ArticleConnection"
         },
         "artist.articlesConnection.totalCount": (v8/*: any*/),
-        "artist.artistSeriesConnection": {
+        "artist.artistSeries": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "ArtistSeriesConnection"
         },
-        "artist.artistSeriesConnection.totalCount": {
+        "artist.artistSeries.totalCount": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
@@ -373,6 +373,8 @@ return {
           "type": "ArtistCounts"
         },
         "artist.counts.relatedArtists": (v8/*: any*/),
+        "artist.currentShows": (v9/*: any*/),
+        "artist.currentShows.totalCount": (v8/*: any*/),
         "artist.fairBooths": (v9/*: any*/),
         "artist.fairBooths.totalCount": (v8/*: any*/),
         "artist.href": (v10/*: any*/),
@@ -412,15 +414,13 @@ return {
         },
         "artist.related.genes.edges.node.__typename": (v12/*: any*/),
         "artist.related.genes.edges.node.id": (v11/*: any*/),
-        "artist.showsConnection": (v9/*: any*/),
-        "artist.showsConnection.totalCount": (v8/*: any*/),
         "artist.soloShows": (v9/*: any*/),
         "artist.soloShows.totalCount": (v8/*: any*/)
       }
     },
     "name": "ArtistOverview_Test_Query",
     "operationKind": "query",
-    "text": "query ArtistOverview_Test_Query {\n  artist(id: \"example\") {\n    ...ArtistOverview_artist\n    id\n  }\n}\n\nfragment ArtistOverview_artist on Artist {\n  internalID\n  href\n  name\n  insights(excludeBlanks: true) {\n    __typename\n  }\n  soloShows: showsConnection(first: 0, atAFair: false, soloShow: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  fairBooths: showsConnection(first: 0, atAFair: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  articlesConnection(first: 1) {\n    totalCount\n  }\n  artistSeriesConnection(first: 0) {\n    totalCount\n  }\n  showsConnection(first: 0, status: \"running\") {\n    totalCount\n  }\n  counts {\n    relatedArtists\n  }\n  related {\n    genes(first: 1) {\n      edges {\n        node {\n          __typename\n          id\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query ArtistOverview_Test_Query {\n  artist(id: \"example\") {\n    ...ArtistOverview_artist\n    id\n  }\n}\n\nfragment ArtistOverview_artist on Artist {\n  internalID\n  href\n  name\n  insights(excludeBlanks: true) {\n    __typename\n  }\n  soloShows: showsConnection(first: 0, atAFair: false, soloShow: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  fairBooths: showsConnection(first: 0, atAFair: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  articlesConnection(first: 1) {\n    totalCount\n  }\n  artistSeries: artistSeriesConnection(first: 0) {\n    totalCount\n  }\n  currentShows: showsConnection(first: 0, status: \"running\") {\n    totalCount\n  }\n  counts {\n    relatedArtists\n  }\n  related {\n    genes(first: 1) {\n      edges {\n        node {\n          __typename\n          id\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();

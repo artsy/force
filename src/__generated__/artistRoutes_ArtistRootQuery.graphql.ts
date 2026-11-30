@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<fc0a505fa31d5c6519ff27764fe85937>>
+ * @generated SignedSource<<fbf17a34fbad9708c2adbcbe1e0fc800>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -39,28 +39,47 @@ v1 = [
   }
 ],
 v2 = {
+  "kind": "Literal",
+  "name": "first",
+  "value": 1
+},
+v3 = [
+  (v2/*: any*/)
+],
+v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "__typename",
   "storageKey": null
 },
-v3 = {
+v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v6 = [
+  (v4/*: any*/),
+  (v5/*: any*/)
+],
+v7 = {
   "kind": "Literal",
   "name": "first",
   "value": 0
 },
-v4 = {
+v8 = {
   "kind": "Literal",
   "name": "isReference",
   "value": true
 },
-v5 = {
+v9 = {
   "kind": "Literal",
   "name": "visibleToPublic",
   "value": false
 },
-v6 = [
+v10 = [
   {
     "alias": null,
     "args": null,
@@ -68,22 +87,6 @@ v6 = [
     "name": "totalCount",
     "storageKey": null
   }
-],
-v7 = {
-  "kind": "Literal",
-  "name": "first",
-  "value": 1
-},
-v8 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
-},
-v9 = [
-  (v2/*: any*/),
-  (v8/*: any*/)
 ];
 return {
   "fragment": {
@@ -160,6 +163,38 @@ return {
           },
           {
             "alias": null,
+            "args": (v3/*: any*/),
+            "concreteType": "AuctionResultConnection",
+            "kind": "LinkedField",
+            "name": "auctionResultsConnection",
+            "plural": false,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "AuctionResultEdge",
+                "kind": "LinkedField",
+                "name": "edges",
+                "plural": true,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "AuctionResult",
+                    "kind": "LinkedField",
+                    "name": "node",
+                    "plural": false,
+                    "selections": (v6/*: any*/),
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": null
+              }
+            ],
+            "storageKey": "auctionResultsConnection(first:1)"
+          },
+          {
+            "alias": null,
             "args": [
               {
                 "kind": "Literal",
@@ -172,7 +207,7 @@ return {
             "name": "insights",
             "plural": true,
             "selections": [
-              (v2/*: any*/)
+              (v4/*: any*/)
             ],
             "storageKey": "insights(excludeBlanks:true)"
           },
@@ -184,20 +219,20 @@ return {
                 "name": "atAFair",
                 "value": false
               },
-              (v3/*: any*/),
-              (v4/*: any*/),
+              (v7/*: any*/),
+              (v8/*: any*/),
               {
                 "kind": "Literal",
                 "name": "soloShow",
                 "value": true
               },
-              (v5/*: any*/)
+              (v9/*: any*/)
             ],
             "concreteType": "ShowConnection",
             "kind": "LinkedField",
             "name": "showsConnection",
             "plural": false,
-            "selections": (v6/*: any*/),
+            "selections": (v10/*: any*/),
             "storageKey": "showsConnection(atAFair:false,first:0,isReference:true,soloShow:true,visibleToPublic:false)"
           },
           {
@@ -208,33 +243,33 @@ return {
                 "name": "atAFair",
                 "value": true
               },
-              (v3/*: any*/),
-              (v4/*: any*/),
-              (v5/*: any*/)
+              (v7/*: any*/),
+              (v8/*: any*/),
+              (v9/*: any*/)
             ],
             "concreteType": "ShowConnection",
             "kind": "LinkedField",
             "name": "showsConnection",
             "plural": false,
-            "selections": (v6/*: any*/),
+            "selections": (v10/*: any*/),
             "storageKey": "showsConnection(atAFair:true,first:0,isReference:true,visibleToPublic:false)"
           },
           {
             "alias": "artistSeries",
             "args": [
-              (v3/*: any*/)
+              (v7/*: any*/)
             ],
             "concreteType": "ArtistSeriesConnection",
             "kind": "LinkedField",
             "name": "artistSeriesConnection",
             "plural": false,
-            "selections": (v6/*: any*/),
+            "selections": (v10/*: any*/),
             "storageKey": "artistSeriesConnection(first:0)"
           },
           {
             "alias": "currentShows",
             "args": [
-              (v3/*: any*/),
+              (v7/*: any*/),
               {
                 "kind": "Literal",
                 "name": "status",
@@ -245,7 +280,7 @@ return {
             "kind": "LinkedField",
             "name": "showsConnection",
             "plural": false,
-            "selections": (v6/*: any*/),
+            "selections": (v10/*: any*/),
             "storageKey": "showsConnection(first:0,status:\"running\")"
           },
           {
@@ -259,7 +294,7 @@ return {
               {
                 "alias": null,
                 "args": [
-                  (v7/*: any*/),
+                  (v2/*: any*/),
                   {
                     "kind": "Literal",
                     "name": "kind",
@@ -286,7 +321,7 @@ return {
                         "kind": "LinkedField",
                         "name": "node",
                         "plural": false,
-                        "selections": (v9/*: any*/),
+                        "selections": (v6/*: any*/),
                         "storageKey": null
                       }
                     ],
@@ -297,9 +332,7 @@ return {
               },
               {
                 "alias": null,
-                "args": [
-                  (v7/*: any*/)
-                ],
+                "args": (v3/*: any*/),
                 "concreteType": "GeneConnection",
                 "kind": "LinkedField",
                 "name": "genes",
@@ -320,7 +353,7 @@ return {
                         "kind": "LinkedField",
                         "name": "node",
                         "plural": false,
-                        "selections": (v9/*: any*/),
+                        "selections": (v6/*: any*/),
                         "storageKey": null
                       }
                     ],
@@ -332,19 +365,19 @@ return {
             ],
             "storageKey": null
           },
-          (v8/*: any*/)
+          (v5/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "1c7bb0a33f244fcc02c51eeb405127fb",
+    "cacheID": "398a4575e462966c554284888b142249",
     "id": null,
     "metadata": {},
     "name": "artistRoutes_ArtistRootQuery",
     "operationKind": "query",
-    "text": "query artistRoutes_ArtistRootQuery(\n  $artistID: String!\n) @cacheable {\n  artist(id: $artistID) @principalField {\n    ...ArtistCombinedRoute_artist\n    id\n  }\n}\n\nfragment ArtistCombinedRoute_artist on Artist {\n  internalID\n  instagramHandle\n  statuses {\n    auctionLots\n  }\n  insights(excludeBlanks: true) {\n    __typename\n  }\n  soloShows: showsConnection(first: 0, atAFair: false, soloShow: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  fairBooths: showsConnection(first: 0, atAFair: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  artistSeries: artistSeriesConnection(first: 0) {\n    totalCount\n  }\n  currentShows: showsConnection(first: 0, status: \"running\") {\n    totalCount\n  }\n  related {\n    artistsConnection(kind: MAIN, first: 1) {\n      edges {\n        node {\n          __typename\n          id\n        }\n      }\n    }\n    genes(first: 1) {\n      edges {\n        node {\n          __typename\n          id\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query artistRoutes_ArtistRootQuery(\n  $artistID: String!\n) @cacheable {\n  artist(id: $artistID) @principalField {\n    ...ArtistCombinedRoute_artist\n    id\n  }\n}\n\nfragment ArtistCombinedRoute_artist on Artist {\n  internalID\n  instagramHandle\n  statuses {\n    auctionLots\n  }\n  auctionResultsConnection(first: 1) {\n    edges {\n      node {\n        __typename\n        id\n      }\n    }\n  }\n  insights(excludeBlanks: true) {\n    __typename\n  }\n  soloShows: showsConnection(first: 0, atAFair: false, soloShow: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  fairBooths: showsConnection(first: 0, atAFair: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  artistSeries: artistSeriesConnection(first: 0) {\n    totalCount\n  }\n  currentShows: showsConnection(first: 0, status: \"running\") {\n    totalCount\n  }\n  related {\n    artistsConnection(kind: MAIN, first: 1) {\n      edges {\n        node {\n          __typename\n          id\n        }\n      }\n    }\n    genes(first: 1) {\n      edges {\n        node {\n          __typename\n          id\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
