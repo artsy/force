@@ -6,6 +6,7 @@ import isEmpty from "lodash/isEmpty"
 import omit from "lodash/omit"
 import { requestGravity } from "../http"
 import forwardedFor from "./forwarded_for"
+import { sanitizeRedirect } from "Utils/sanitizeRedirect"
 
 import opts from "../options"
 
@@ -74,7 +75,7 @@ export const trustTokenLogin = async (
         path += `?${qs.stringify(params)}`
       }
 
-      res.redirect(path)
+      res.redirect(sanitizeRedirect(path))
     })
   } catch {
     return next()

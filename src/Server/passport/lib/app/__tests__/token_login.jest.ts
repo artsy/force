@@ -121,6 +121,40 @@ a url sans trust_token param`, async () => {
       )
     })
 
+    describe("off-site paths", () => {
+      const redirectFor = async (url: string, query: object) => {
+        const req = {
+          connection: { remoteAddress: "99.99.99.99" },
+          headers: {},
+          login: jest.fn((user, cb) => cb(null)),
+          query: { trust_token: "xxxx", ...query },
+          url,
+        }
+        const res = { redirect: jest.fn() }
+        mockRequestGravity.mockResolvedValue({
+          body: { access_token: "yyy" },
+          ok: true,
+        })
+        await trustTokenLogin(req as any, res as any, jest.fn())
+        return res.redirect.mock.calls[0][0]
+      }
+
+      it.each([
+        ["//evil.example/landing?trust_token=xxxx", {}],
+        ["/\\evil.example/landing?trust_token=xxxx", {}],
+        ["///evil.example/x?trust_token=xxxx", {}],
+        ["//evil.example/landing?foo=bar&trust_token=xxxx", { foo: "bar" }],
+      ])("does not redirect off-site for %s", async (url, query) => {
+        expect(await redirectFor(url, query)).toEqual("/")
+      })
+
+      it("keeps allowlisted scheme-relative artsy.net targets", async () => {
+        expect(await redirectFor("//artsy.net/x?trust_token=xxxx", {})).toEqual(
+          "//artsy.net/x",
+        )
+      })
+    })
+
     it("nexts on failed code response", async () => {
       const req = {
         connection: { remoteAddress: "99.99.99.99" },
