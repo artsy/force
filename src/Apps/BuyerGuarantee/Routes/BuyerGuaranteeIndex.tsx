@@ -15,6 +15,7 @@ import {
   ResponsiveBox,
   Spacer,
   Text,
+  useTheme,
 } from "@artsy/palette"
 import {
   BuyerGuaranteeTableDesktop,
@@ -35,6 +36,7 @@ const SUPPORT_ARTICLE_URL =
 
 export const BuyerGuaranteeIndex: FC<React.PropsWithChildren<unknown>> = () => {
   const { jumpTo } = useJump({ behavior: "smooth" })
+  const { theme } = useTheme()
 
   return (
     <>
@@ -64,7 +66,8 @@ export const BuyerGuaranteeIndex: FC<React.PropsWithChildren<unknown>> = () => {
           <Text
             variant={["xl", "xxl"]}
             as="h1"
-            color="mono0"
+            // Always sits on the header image, so it shouldn't flip with the theme
+            color="white"
             textAlign={["center", "left"]}
           >
             The Artsy Guarantee
@@ -320,6 +323,8 @@ export const BuyerGuaranteeIndex: FC<React.PropsWithChildren<unknown>> = () => {
             width={150}
             height={34}
             loading="lazy"
+            // The SVG is black on transparent, so invert it on dark backgrounds
+            style={theme.name === "dark" ? { filter: "invert(1)" } : undefined}
           />
         </Column>
       </GridColumns>
