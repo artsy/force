@@ -2,6 +2,7 @@ import { Spacer } from "@artsy/palette"
 import { useFlag } from "@unleash/proxy-client-react"
 import { ArtistHeaderFragmentContainer } from "Apps/Artist/Components/ArtistHeader/ArtistHeader"
 import { ArtistStoryHeader } from "Apps/Artist/Components/ArtistStoryHeader/ArtistStoryHeader"
+import { useHasArtistStoryBiography } from "Apps/Artist/Components/ArtistStoryHeader/ArtistStoryBiography"
 import { useHasArtistStoryHeaderImage } from "Apps/Artist/Components/ArtistStoryHeader/ArtistStoryHeaderImage"
 import { Analytics } from "System/Contexts/AnalyticsContext"
 import { Jump } from "Utils/Hooks/useJump"
@@ -21,6 +22,9 @@ export const ArtistApp: React.FC<React.PropsWithChildren<ArtistAppProps>> = ({
   const artist = useFragment(artistAppLayoutFragment, artistRef)
   const isArtistStoryEnabled = useFlag("fireworksq4_artist-story")
   const hasStoryHeaderImage = useHasArtistStoryHeaderImage(artist)
+  const hasStoryBiography = useHasArtistStoryBiography(artist)
+  const shouldShowStoryHeader =
+    isArtistStoryEnabled && hasStoryHeaderImage && hasStoryBiography
 
   useScrollToOpenArtistAuthModal({ name: artist.name })
 
@@ -29,7 +33,7 @@ export const ArtistApp: React.FC<React.PropsWithChildren<ArtistAppProps>> = ({
       <ArtistMetaFragmentContainer artist={artist} />
 
       <Analytics contextPageOwnerId={artist.internalID}>
-        {isArtistStoryEnabled && hasStoryHeaderImage ? (
+        {shouldShowStoryHeader ? (
           <ArtistStoryHeader artist={artist} />
         ) : (
           <>
@@ -54,6 +58,7 @@ const artistAppLayoutFragment = graphql`
     ...ArtistHeader_artist
     ...ArtistStoryHeader_artist
     ...ArtistStoryHeaderImage_artist
+    ...ArtistStoryBiography_artist
     internalID
     name
   }

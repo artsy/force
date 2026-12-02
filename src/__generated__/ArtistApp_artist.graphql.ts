@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<cf226b35a03e10be169c06f6c4c47be5>>
+ * @generated SignedSource<<5f413182d2d1bba8de3b2d4d3a42958f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,7 +13,7 @@ import { FragmentRefs } from "relay-runtime";
 export type ArtistApp_artist$data = {
   readonly internalID: string;
   readonly name: string | null | undefined;
-  readonly " $fragmentSpreads": FragmentRefs<"ArtistHeader_artist" | "ArtistMeta_artist" | "ArtistStoryHeaderImage_artist" | "ArtistStoryHeader_artist">;
+  readonly " $fragmentSpreads": FragmentRefs<"ArtistHeader_artist" | "ArtistMeta_artist" | "ArtistStoryBiography_artist" | "ArtistStoryHeaderImage_artist" | "ArtistStoryHeader_artist">;
   readonly " $fragmentType": "ArtistApp_artist";
 };
 export type ArtistApp_artist$key = {
@@ -48,6 +48,11 @@ const node: ReaderFragment = {
       "name": "ArtistStoryHeaderImage_artist"
     },
     {
+      "args": null,
+      "kind": "FragmentSpread",
+      "name": "ArtistStoryBiography_artist"
+    },
+    {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
@@ -66,6 +71,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "a924fde40d27955fc512b29267cb52bc";
+(node as any).hash = "3cf1b32ab9da140d062dd856424f7fc4";
 
 export default node;
