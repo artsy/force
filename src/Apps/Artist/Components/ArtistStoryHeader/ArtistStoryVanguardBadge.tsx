@@ -68,6 +68,8 @@ export const ArtistStoryVanguardBadge: React.FC<
     <Box
       as={RouterLink}
       to={articleHref}
+      target="_blank"
+      rel="noopener noreferrer"
       textDecoration="none"
       onClick={handleClick}
       {...BADGE_PROPS}
