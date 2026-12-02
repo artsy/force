@@ -17,6 +17,7 @@ interface ArtistCombinedNavProps {
   navigating: Record<string, boolean>
   hasSocial: boolean
   hasAuctionResults: boolean
+  hasAbout: boolean
 }
 
 const ARTIST_COMBINED_NAV_ITEMS = [
@@ -57,6 +58,7 @@ export const ArtistCombinedNav = ({
   navigating,
   hasSocial,
   hasAuctionResults,
+  hasAbout,
 }: ArtistCombinedNavProps) => {
   const visibleNavItems = ARTIST_COMBINED_NAV_ITEMS.filter(item => {
     if (item.section === "social") {
@@ -65,6 +67,10 @@ export const ArtistCombinedNav = ({
 
     if (item.section === "auction") {
       return hasAuctionResults
+    }
+
+    if (item.section === "about") {
+      return hasAbout
     }
 
     return true

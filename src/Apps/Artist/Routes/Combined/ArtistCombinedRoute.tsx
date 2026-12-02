@@ -56,8 +56,8 @@ const ArtistCombinedRoute: React.FC<
     (!!artist.statuses?.auctionLots &&
       extractNodes(artist.auctionResultsConnection).length > 0)
 
-  // Separators live here, outside each Section, so jumps land on the content.
-  const { hasAbout } = getArtistAboutContent(artist)
+  const hasAbout =
+    !isArtistStoryEnabled || getArtistAboutContent(artist).hasAbout
   const hasRelatedArtists = !!extractNodes(artist.related?.artistsConnection)
     .length
   const hasRelatedCategories = !!extractNodes(artist.related?.genes).length
@@ -108,8 +108,10 @@ const ArtistCombinedRoute: React.FC<
         window.history.replaceState({}, "", newPath)
       } else if (location.hash === "#JUMP--artistAboutTop") {
         handledLocationKey.current = location.key
-        await waitUntil("about")
-        jumpTo("artistAboutTop", { offset: 40 })
+        if (hasAbout) {
+          await waitUntil("about")
+          jumpTo("artistAboutTop", { offset: 40 })
+        }
         // Remove the hash from the URL
         const newPath = location.pathname + location.search
         window.history.replaceState({}, "", newPath)
@@ -117,7 +119,7 @@ const ArtistCombinedRoute: React.FC<
     }
 
     scrollToSectionFromHash()
-  }, [location, jumpTo, waitUntil, hasAuctionResults])
+  }, [location, jumpTo, waitUntil, hasAuctionResults, hasAbout])
 
   useEffect(() => {
     if (hasAuctionResults) return
@@ -125,6 +127,12 @@ const ArtistCombinedRoute: React.FC<
     markReady("market")
     markReady("auction")
   }, [hasAuctionResults, markReady])
+
+  useEffect(() => {
+    if (hasAbout) return
+
+    markReady("about")
+  }, [hasAbout, markReady])
 
   return (
     <SectionNavProvider>
@@ -151,6 +159,7 @@ const ArtistCombinedRoute: React.FC<
         navigating={navigating}
         hasSocial={hasSocial}
         hasAuctionResults={hasAuctionResults}
+        hasAbout={hasAbout}
       />
 
       <Spacer y={2} />
@@ -199,15 +208,19 @@ const ArtistCombinedRoute: React.FC<
         </>
       )}
 
-      {(!isArtistStoryEnabled || hasAbout) && <Separator my={4} />}
+      {hasAbout && (
+        <>
+          <Separator my={4} />
 
-      <Section id="artistAboutTop">
-        <ArtistOverviewQueryRenderer
-          id={artist.internalID}
-          lazyLoad={lazy.about}
-          onReady={() => markReady("about")}
-        />
-      </Section>
+          <Section id="artistAboutTop">
+            <ArtistOverviewQueryRenderer
+              id={artist.internalID}
+              lazyLoad={lazy.about}
+              onReady={() => markReady("about")}
+            />
+          </Section>
+        </>
+      )}
 
       <Separator my={4} />
 

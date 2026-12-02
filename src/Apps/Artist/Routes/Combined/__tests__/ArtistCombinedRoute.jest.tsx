@@ -41,7 +41,7 @@ jest.mock(
   () => ({ ArtistEditorialNewsGridQueryRenderer: () => null }),
 )
 jest.mock("Apps/Artist/Routes/Overview/Components/ArtistOverview", () => ({
-  ArtistOverviewQueryRenderer: () => null,
+  ArtistOverviewQueryRenderer: () => <div>About section</div>,
 }))
 jest.mock(
   "Apps/Artist/Routes/Overview/Components/ArtistRelatedArtistsRail",
@@ -257,6 +257,57 @@ describe("ArtistCombinedRoute", () => {
       })
 
       expect(mockWaitUntil).not.toHaveBeenCalledWith("auction")
+      expect(jumpTo).not.toHaveBeenCalled()
+
+      replaceState.mockRestore()
+    })
+  })
+
+  describe("About", () => {
+    it("shows the section when the artist has something for it", () => {
+      enableArtistStoryFlag()
+      setLocation({ hash: "" })
+
+      render(
+        <ArtistCombinedRouteFragmentContainer
+          artist={{ ...artist, insights: [{ __typename: "ArtistInsight" }] }}
+        />,
+      )
+
+      expect(screen.getByText("About section")).toBeInTheDocument()
+      expect(mockMarkReady).not.toHaveBeenCalledWith("about")
+    })
+
+    it("hides the section and marks it ready when it has nothing to show", () => {
+      enableArtistStoryFlag()
+      setLocation({ hash: "" })
+
+      render(<ArtistCombinedRouteFragmentContainer artist={artist} />)
+
+      expect(screen.queryByText("About section")).not.toBeInTheDocument()
+      expect(mockMarkReady).toHaveBeenCalledWith("about")
+    })
+
+    it("keeps the empty section when the flag is off", () => {
+      setLocation({ hash: "" })
+
+      render(<ArtistCombinedRouteFragmentContainer artist={artist} />)
+
+      expect(screen.getByText("About section")).toBeInTheDocument()
+    })
+
+    it("skips the jump and still cleans the URL for the about hash when the section is hidden", async () => {
+      enableArtistStoryFlag()
+      const replaceState = jest.spyOn(window.history, "replaceState")
+      setLocation({ hash: "#JUMP--artistAboutTop", key: "first" })
+
+      render(<ArtistCombinedRouteFragmentContainer artist={artist} />)
+
+      await waitFor(() => {
+        expect(replaceState).toHaveBeenCalledWith({}, "", "/artist/example")
+      })
+
+      expect(mockWaitUntil).not.toHaveBeenCalledWith("about")
       expect(jumpTo).not.toHaveBeenCalled()
 
       replaceState.mockRestore()
