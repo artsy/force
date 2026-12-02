@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d3c73039d7ee6da722a6c89bc415b664>>
+ * @generated SignedSource<<31e6bed230c3be8fd35db33c234c9898>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -23,7 +23,7 @@ export type ArtistOverview_artist$data = {
   readonly currentShows: {
     readonly totalCount: number | null | undefined;
   } | null | undefined;
-  readonly fairBooths: {
+  readonly fairBooths?: {
     readonly totalCount: number | null | undefined;
   } | null | undefined;
   readonly href: string | null | undefined;
@@ -41,7 +41,7 @@ export type ArtistOverview_artist$data = {
       } | null | undefined> | null | undefined;
     } | null | undefined;
   } | null | undefined;
-  readonly soloShows: {
+  readonly soloShows?: {
     readonly totalCount: number | null | undefined;
   } | null | undefined;
   readonly " $fragmentType": "ArtistOverview_artist";
@@ -93,7 +93,13 @@ v5 = [
   }
 ];
 return {
-  "argumentDefinitions": [],
+  "argumentDefinitions": [
+    {
+      "defaultValue": false,
+      "kind": "LocalArgument",
+      "name": "isArtistStoryEnabled"
+    }
+  ],
   "kind": "Fragment",
   "metadata": null,
   "name": "ArtistOverview_artist",
@@ -136,47 +142,54 @@ return {
       "storageKey": "insights(excludeBlanks:true)"
     },
     {
-      "alias": "soloShows",
-      "args": [
+      "condition": "isArtistStoryEnabled",
+      "kind": "Condition",
+      "passingValue": true,
+      "selections": [
         {
-          "kind": "Literal",
-          "name": "atAFair",
-          "value": false
+          "alias": "soloShows",
+          "args": [
+            {
+              "kind": "Literal",
+              "name": "atAFair",
+              "value": false
+            },
+            (v1/*: any*/),
+            (v2/*: any*/),
+            {
+              "kind": "Literal",
+              "name": "soloShow",
+              "value": true
+            },
+            (v3/*: any*/)
+          ],
+          "concreteType": "ShowConnection",
+          "kind": "LinkedField",
+          "name": "showsConnection",
+          "plural": false,
+          "selections": (v4/*: any*/),
+          "storageKey": "showsConnection(atAFair:false,first:0,isReference:true,soloShow:true,visibleToPublic:false)"
         },
-        (v1/*: any*/),
-        (v2/*: any*/),
         {
-          "kind": "Literal",
-          "name": "soloShow",
-          "value": true
-        },
-        (v3/*: any*/)
-      ],
-      "concreteType": "ShowConnection",
-      "kind": "LinkedField",
-      "name": "showsConnection",
-      "plural": false,
-      "selections": (v4/*: any*/),
-      "storageKey": "showsConnection(atAFair:false,first:0,isReference:true,soloShow:true,visibleToPublic:false)"
-    },
-    {
-      "alias": "fairBooths",
-      "args": [
-        {
-          "kind": "Literal",
-          "name": "atAFair",
-          "value": true
-        },
-        (v1/*: any*/),
-        (v2/*: any*/),
-        (v3/*: any*/)
-      ],
-      "concreteType": "ShowConnection",
-      "kind": "LinkedField",
-      "name": "showsConnection",
-      "plural": false,
-      "selections": (v4/*: any*/),
-      "storageKey": "showsConnection(atAFair:true,first:0,isReference:true,visibleToPublic:false)"
+          "alias": "fairBooths",
+          "args": [
+            {
+              "kind": "Literal",
+              "name": "atAFair",
+              "value": true
+            },
+            (v1/*: any*/),
+            (v2/*: any*/),
+            (v3/*: any*/)
+          ],
+          "concreteType": "ShowConnection",
+          "kind": "LinkedField",
+          "name": "showsConnection",
+          "plural": false,
+          "selections": (v4/*: any*/),
+          "storageKey": "showsConnection(atAFair:true,first:0,isReference:true,visibleToPublic:false)"
+        }
+      ]
     },
     {
       "alias": null,
@@ -284,6 +297,6 @@ return {
 };
 })();
 
-(node as any).hash = "f6dc6483a51d7b7bb85e197ec0170e0b";
+(node as any).hash = "0029b19970b8cac12e3aab6e03240a55";
 
 export default node;

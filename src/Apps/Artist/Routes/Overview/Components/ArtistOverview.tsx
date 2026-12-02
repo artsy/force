@@ -36,19 +36,24 @@ export const ArtistOverviewQueryRenderer: React.FC<
   ArtistOverviewQueryRendererProps
 > = ({ id, lazyLoad, onReady }) => {
   const { handleReady } = useSectionReady({ onReady })
+  const isArtistStoryEnabled = useFlag("fireworksq4_artist-story")
 
   return (
     <SystemQueryRenderer<ArtistOverviewQueryRendererQuery>
       lazyLoad={lazyLoad}
       placeholder={<ArtistOverviewPlaceholder />}
       query={graphql`
-        query ArtistOverviewQueryRendererQuery($artistID: String!) @cacheable {
+        query ArtistOverviewQueryRendererQuery(
+          $artistID: String!
+          $isArtistStoryEnabled: Boolean!
+        ) @cacheable {
           artist(id: $artistID) {
             ...ArtistOverview_artist
+              @arguments(isArtistStoryEnabled: $isArtistStoryEnabled)
           }
         }
       `}
-      variables={{ artistID: id }}
+      variables={{ artistID: id, isArtistStoryEnabled }}
       render={({ error, props }) => {
         if (error) {
           handleReady()
@@ -188,7 +193,10 @@ export const ArtistOverviewFragmentContainer = createFragmentContainer(
   ArtistOverview,
   {
     artist: graphql`
-      fragment ArtistOverview_artist on Artist {
+      fragment ArtistOverview_artist on Artist
+      @argumentDefinitions(
+        isArtistStoryEnabled: { type: "Boolean", defaultValue: false }
+      ) {
         internalID
         href
         name
@@ -201,7 +209,7 @@ export const ArtistOverviewFragmentContainer = createFragmentContainer(
           soloShow: true
           isReference: true
           visibleToPublic: false
-        ) {
+        ) @include(if: $isArtistStoryEnabled) {
           totalCount
         }
         fairBooths: showsConnection(
@@ -209,7 +217,7 @@ export const ArtistOverviewFragmentContainer = createFragmentContainer(
           atAFair: true
           isReference: true
           visibleToPublic: false
-        ) {
+        ) @include(if: $isArtistStoryEnabled) {
           totalCount
         }
         articlesConnection(first: 1) {

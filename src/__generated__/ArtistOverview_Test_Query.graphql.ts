@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<36d84fec63ffeebf0d0a92b5f00ea948>>
+ * @generated SignedSource<<280831c82de050730b680139fb80893f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -120,7 +120,13 @@ return {
         "plural": false,
         "selections": [
           {
-            "args": null,
+            "args": [
+              {
+                "kind": "Literal",
+                "name": "isArtistStoryEnabled",
+                "value": true
+              }
+            ],
             "kind": "FragmentSpread",
             "name": "ArtistOverview_artist"
           }
@@ -337,7 +343,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "9b12d3d002f89fa2b7b7f073cb7f839e",
+    "cacheID": "50b70af0035504edd2056f8a419464c5",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -420,11 +426,11 @@ return {
     },
     "name": "ArtistOverview_Test_Query",
     "operationKind": "query",
-    "text": "query ArtistOverview_Test_Query {\n  artist(id: \"example\") {\n    ...ArtistOverview_artist\n    id\n  }\n}\n\nfragment ArtistOverview_artist on Artist {\n  internalID\n  href\n  name\n  insights(excludeBlanks: true) {\n    __typename\n  }\n  soloShows: showsConnection(first: 0, atAFair: false, soloShow: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  fairBooths: showsConnection(first: 0, atAFair: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  articlesConnection(first: 1) {\n    totalCount\n  }\n  artistSeries: artistSeriesConnection(first: 0) {\n    totalCount\n  }\n  currentShows: showsConnection(first: 0, status: \"running\") {\n    totalCount\n  }\n  counts {\n    relatedArtists\n  }\n  related {\n    genes(first: 1) {\n      edges {\n        node {\n          __typename\n          id\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query ArtistOverview_Test_Query {\n  artist(id: \"example\") {\n    ...ArtistOverview_artist_1YNAIj\n    id\n  }\n}\n\nfragment ArtistOverview_artist_1YNAIj on Artist {\n  internalID\n  href\n  name\n  insights(excludeBlanks: true) {\n    __typename\n  }\n  soloShows: showsConnection(first: 0, atAFair: false, soloShow: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  fairBooths: showsConnection(first: 0, atAFair: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  articlesConnection(first: 1) {\n    totalCount\n  }\n  artistSeries: artistSeriesConnection(first: 0) {\n    totalCount\n  }\n  currentShows: showsConnection(first: 0, status: \"running\") {\n    totalCount\n  }\n  counts {\n    relatedArtists\n  }\n  related {\n    genes(first: 1) {\n      edges {\n        node {\n          __typename\n          id\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "7f1fce185738c92829ec2902d2211a17";
+(node as any).hash = "9979bb26b99ec0044d70dea1b77f089e";
 
 export default node;

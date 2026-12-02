@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5c60af0036d11e8868064694a6a8d8f6>>
+ * @generated SignedSource<<9271020fcf3789fcf1bc2ca06cde3878>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,6 +12,7 @@ import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type ArtistOverviewQueryRendererQuery$variables = {
   artistID: string;
+  isArtistStoryEnabled: boolean;
 };
 export type ArtistOverviewQueryRendererQuery$data = {
   readonly artist: {
@@ -29,6 +30,11 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "artistID"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "isArtistStoryEnabled"
   }
 ],
 v1 = [
@@ -99,7 +105,13 @@ return {
         "plural": false,
         "selections": [
           {
-            "args": null,
+            "args": [
+              {
+                "kind": "Variable",
+                "name": "isArtistStoryEnabled",
+                "variableName": "isArtistStoryEnabled"
+              }
+            ],
             "kind": "FragmentSpread",
             "name": "ArtistOverview_artist"
           }
@@ -164,47 +176,54 @@ return {
             "storageKey": "insights(excludeBlanks:true)"
           },
           {
-            "alias": "soloShows",
-            "args": [
+            "condition": "isArtistStoryEnabled",
+            "kind": "Condition",
+            "passingValue": true,
+            "selections": [
               {
-                "kind": "Literal",
-                "name": "atAFair",
-                "value": false
+                "alias": "soloShows",
+                "args": [
+                  {
+                    "kind": "Literal",
+                    "name": "atAFair",
+                    "value": false
+                  },
+                  (v3/*: any*/),
+                  (v4/*: any*/),
+                  {
+                    "kind": "Literal",
+                    "name": "soloShow",
+                    "value": true
+                  },
+                  (v5/*: any*/)
+                ],
+                "concreteType": "ShowConnection",
+                "kind": "LinkedField",
+                "name": "showsConnection",
+                "plural": false,
+                "selections": (v6/*: any*/),
+                "storageKey": "showsConnection(atAFair:false,first:0,isReference:true,soloShow:true,visibleToPublic:false)"
               },
-              (v3/*: any*/),
-              (v4/*: any*/),
               {
-                "kind": "Literal",
-                "name": "soloShow",
-                "value": true
-              },
-              (v5/*: any*/)
-            ],
-            "concreteType": "ShowConnection",
-            "kind": "LinkedField",
-            "name": "showsConnection",
-            "plural": false,
-            "selections": (v6/*: any*/),
-            "storageKey": "showsConnection(atAFair:false,first:0,isReference:true,soloShow:true,visibleToPublic:false)"
-          },
-          {
-            "alias": "fairBooths",
-            "args": [
-              {
-                "kind": "Literal",
-                "name": "atAFair",
-                "value": true
-              },
-              (v3/*: any*/),
-              (v4/*: any*/),
-              (v5/*: any*/)
-            ],
-            "concreteType": "ShowConnection",
-            "kind": "LinkedField",
-            "name": "showsConnection",
-            "plural": false,
-            "selections": (v6/*: any*/),
-            "storageKey": "showsConnection(atAFair:true,first:0,isReference:true,visibleToPublic:false)"
+                "alias": "fairBooths",
+                "args": [
+                  {
+                    "kind": "Literal",
+                    "name": "atAFair",
+                    "value": true
+                  },
+                  (v3/*: any*/),
+                  (v4/*: any*/),
+                  (v5/*: any*/)
+                ],
+                "concreteType": "ShowConnection",
+                "kind": "LinkedField",
+                "name": "showsConnection",
+                "plural": false,
+                "selections": (v6/*: any*/),
+                "storageKey": "showsConnection(atAFair:true,first:0,isReference:true,visibleToPublic:false)"
+              }
+            ]
           },
           {
             "alias": null,
@@ -316,16 +335,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "99f190bd0980a2dc32b5ddfc4fee4124",
+    "cacheID": "9cf1073559a2046415b8ce5ea0dfe28d",
     "id": null,
     "metadata": {},
     "name": "ArtistOverviewQueryRendererQuery",
     "operationKind": "query",
-    "text": "query ArtistOverviewQueryRendererQuery(\n  $artistID: String!\n) @cacheable {\n  artist(id: $artistID) {\n    ...ArtistOverview_artist\n    id\n  }\n}\n\nfragment ArtistOverview_artist on Artist {\n  internalID\n  href\n  name\n  insights(excludeBlanks: true) {\n    __typename\n  }\n  soloShows: showsConnection(first: 0, atAFair: false, soloShow: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  fairBooths: showsConnection(first: 0, atAFair: true, isReference: true, visibleToPublic: false) {\n    totalCount\n  }\n  articlesConnection(first: 1) {\n    totalCount\n  }\n  artistSeries: artistSeriesConnection(first: 0) {\n    totalCount\n  }\n  currentShows: showsConnection(first: 0, status: \"running\") {\n    totalCount\n  }\n  counts {\n    relatedArtists\n  }\n  related {\n    genes(first: 1) {\n      edges {\n        node {\n          __typename\n          id\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query ArtistOverviewQueryRendererQuery(\n  $artistID: String!\n  $isArtistStoryEnabled: Boolean!\n) @cacheable {\n  artist(id: $artistID) {\n    ...ArtistOverview_artist_32NYO1\n    id\n  }\n}\n\nfragment ArtistOverview_artist_32NYO1 on Artist {\n  internalID\n  href\n  name\n  insights(excludeBlanks: true) {\n    __typename\n  }\n  soloShows: showsConnection(first: 0, atAFair: false, soloShow: true, isReference: true, visibleToPublic: false) @include(if: $isArtistStoryEnabled) {\n    totalCount\n  }\n  fairBooths: showsConnection(first: 0, atAFair: true, isReference: true, visibleToPublic: false) @include(if: $isArtistStoryEnabled) {\n    totalCount\n  }\n  articlesConnection(first: 1) {\n    totalCount\n  }\n  artistSeries: artistSeriesConnection(first: 0) {\n    totalCount\n  }\n  currentShows: showsConnection(first: 0, status: \"running\") {\n    totalCount\n  }\n  counts {\n    relatedArtists\n  }\n  related {\n    genes(first: 1) {\n      edges {\n        node {\n          __typename\n          id\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "6b2f703df3e6ecee17f75b5ee14d1e2b";
+(node as any).hash = "58222c8e9e31b9e4ba534bc13394ebe9";
 
 export default node;

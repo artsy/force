@@ -261,20 +261,23 @@ export const ArtistCombinedRouteFragmentContainer = createFragmentContainer(
   ArtistCombinedRoute,
   {
     artist: graphql`
-      fragment ArtistCombinedRoute_artist on Artist {
+      fragment ArtistCombinedRoute_artist on Artist
+      @argumentDefinitions(
+        isArtistStoryEnabled: { type: "Boolean", defaultValue: false }
+      ) {
         internalID
         instagramHandle
-        statuses {
+        statuses @include(if: $isArtistStoryEnabled) {
           auctionLots
         }
-        auctionResultsConnection(first: 1) {
+        auctionResultsConnection(first: 1) @include(if: $isArtistStoryEnabled) {
           edges {
             node {
               __typename
             }
           }
         }
-        insights(excludeBlanks: true) {
+        insights(excludeBlanks: true) @include(if: $isArtistStoryEnabled) {
           __typename
         }
         soloShows: showsConnection(
@@ -283,7 +286,7 @@ export const ArtistCombinedRouteFragmentContainer = createFragmentContainer(
           soloShow: true
           isReference: true
           visibleToPublic: false
-        ) {
+        ) @include(if: $isArtistStoryEnabled) {
           totalCount
         }
         fairBooths: showsConnection(
@@ -291,16 +294,18 @@ export const ArtistCombinedRouteFragmentContainer = createFragmentContainer(
           atAFair: true
           isReference: true
           visibleToPublic: false
-        ) {
+        ) @include(if: $isArtistStoryEnabled) {
           totalCount
         }
-        artistSeries: artistSeriesConnection(first: 0) {
+        artistSeries: artistSeriesConnection(first: 0)
+          @include(if: $isArtistStoryEnabled) {
           totalCount
         }
-        currentShows: showsConnection(first: 0, status: "running") {
+        currentShows: showsConnection(first: 0, status: "running")
+          @include(if: $isArtistStoryEnabled) {
           totalCount
         }
-        related {
+        related @include(if: $isArtistStoryEnabled) {
           artistsConnection(kind: MAIN, first: 1) {
             edges {
               node {

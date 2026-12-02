@@ -40,7 +40,7 @@ const { renderWithRelay } = setupTestWrapperTL({
   query: graphql`
     query ArtistOverview_Test_Query @relay_test_operation {
       artist(id: "example") {
-        ...ArtistOverview_artist
+        ...ArtistOverview_artist @arguments(isArtistStoryEnabled: true)
       }
     }
   `,
