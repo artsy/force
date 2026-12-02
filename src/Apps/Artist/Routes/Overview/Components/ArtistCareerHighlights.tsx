@@ -6,8 +6,15 @@ import {
   GridColumns,
   SkeletonText,
 } from "@artsy/palette"
+import { useFlag } from "@unleash/proxy-client-react"
 import { getArtistHeaderNumberOfInsights } from "Apps/Artist/Components/ArtistHeader/ArtistHeader"
 import { ArtistCareerHighlightFragmentContainer } from "Apps/Artist/Routes/Overview/Components/ArtistCareerHighlight"
+import { ArtistCareerHighlightRecentShows } from "Apps/Artist/Routes/Overview/Components/ArtistCareerHighlightRecentShows"
+import {
+  getInsightRows,
+  getShowRows,
+  type HighlightRow,
+} from "Apps/Artist/Routes/Overview/Utils/getArtistHighlightRows"
 import { RailHeader } from "Components/Rail/RailHeader"
 import { useAnalyticsContext } from "System/Hooks/useAnalyticsContext"
 import { SystemQueryRenderer } from "System/Relay/SystemQueryRenderer"
@@ -29,17 +36,26 @@ const ArtistCareerHighlights: FC<
   const { trackEvent } = useTracking()
   const { contextPageOwnerType, contextPageOwnerId, contextPageOwnerSlug } =
     useAnalyticsContext()
+  const isArtistStoryEnabled = useFlag("fireworksq4_artist-story")
 
-  if (!artist || !artist.insights?.length) {
+  if (!artist) {
     return null
   }
 
   const hasEditorial = (artist.articlesConnection?.totalCount ?? 0) > 0
 
-  const allInsights = artist.insights
-  const insights = allInsights.slice(
-    getArtistHeaderNumberOfInsights({ hasEditorial }),
-  )
+  const showRows = isArtistStoryEnabled ? getShowRows(artist) : []
+  const allInsights = [...getInsightRows(artist.insights ?? []), ...showRows]
+  const insights = isArtistStoryEnabled
+    ? allInsights
+    : allInsights.slice(
+        getArtistHeaderNumberOfInsights({ hasEditorial, isArtistStoryEnabled }),
+      )
+
+  if (allInsights.length === 0) {
+    return null
+  }
+
   const numOfColumns = insights.length > 4 ? 2 : 1
   const mid = Math.ceil(insights.length / 2)
   const columns =
@@ -62,30 +78,27 @@ const ArtistCareerHighlights: FC<
 
   return (
     <>
-      {allInsights.length > 0 && (
-        <Media at="xs">
-          <Box display="flex" gap={4} flexDirection="column">
-            <RailHeader
-              title="Highlights and Achievements"
-              viewAllHref={`${artist.href}/cv`}
-              viewAllLabel="View CV"
-              viewAllOnClick={trackClickedCV}
-            />
+      <Media at="xs">
+        <Box display="flex" gap={4} flexDirection="column">
+          <RailHeader
+            title="Highlights and Achievements"
+            viewAllHref={`${artist.href}/cv`}
+            viewAllLabel="View CV"
+            viewAllOnClick={trackClickedCV}
+          />
 
-            <Box>
-              {allInsights.map((insight, index) => {
-                return (
-                  <ArtistCareerHighlightFragmentContainer
-                    key={insight.kind ?? index}
-                    insight={insight}
-                    contextModule={ContextModule.artistAchievements}
-                  />
-                )
-              })}
-            </Box>
+          <Box>
+            {allInsights.map((row, index) => {
+              return (
+                <ArtistCareerHighlightsRow
+                  key={getRowKey(row, index)}
+                  row={row}
+                />
+              )
+            })}
           </Box>
-        </Media>
-      )}
+        </Box>
+      </Media>
 
       {insights.length > 0 && (
         <Media greaterThan="xs">
@@ -100,12 +113,11 @@ const ArtistCareerHighlights: FC<
               {columns.map((column, index) => {
                 return (
                   <Column span={6} key={index}>
-                    {column.map((insight, index) => {
+                    {column.map((row, index) => {
                       return (
-                        <ArtistCareerHighlightFragmentContainer
-                          key={insight.kind ?? index}
-                          insight={insight}
-                          contextModule={ContextModule.artistAchievements}
+                        <ArtistCareerHighlightsRow
+                          key={getRowKey(row, index)}
+                          row={row}
                         />
                       )
                     })}
@@ -124,7 +136,10 @@ export const ArtistCareerHighlightsFragmentContainer = createFragmentContainer(
   ArtistCareerHighlights,
   {
     artist: graphql`
-      fragment ArtistCareerHighlights_artist on Artist {
+      fragment ArtistCareerHighlights_artist on Artist
+      @argumentDefinitions(
+        isArtistStoryEnabled: { type: "Boolean", defaultValue: false }
+      ) {
         name
         href
         articlesConnection(first: 1) {
@@ -135,6 +150,27 @@ export const ArtistCareerHighlightsFragmentContainer = createFragmentContainer(
           kind
           entities
           description(format: HTML)
+        }
+        soloShows: showsConnection(
+          first: 5
+          sort: START_AT_DESC
+          atAFair: false
+          soloShow: true
+          isReference: true
+          visibleToPublic: false
+        ) @include(if: $isArtistStoryEnabled) {
+          totalCount
+          ...ArtistCareerHighlightRecentShows_shows
+        }
+        fairBooths: showsConnection(
+          first: 5
+          sort: START_AT_DESC
+          atAFair: true
+          isReference: true
+          visibleToPublic: false
+        ) @include(if: $isArtistStoryEnabled) {
+          totalCount
+          ...ArtistCareerHighlightRecentShows_shows
         }
       }
     `,
@@ -192,15 +228,21 @@ export const ArtistCareerHighlightsQueryRenderer: FC<
     id: string
   }>
 > = ({ id }) => {
+  const isArtistStoryEnabled = useFlag("fireworksq4_artist-story")
+
   return (
     <SystemQueryRenderer<ArtistCareerHighlightsQuery>
       lazyLoad
-      variables={{ id }}
+      variables={{ id, isArtistStoryEnabled }}
       placeholder={<ArtistCareerHighlightsPlaceholder />}
       query={graphql`
-        query ArtistCareerHighlightsQuery($id: String!) {
+        query ArtistCareerHighlightsQuery(
+          $id: String!
+          $isArtistStoryEnabled: Boolean!
+        ) {
           artist(id: $id) {
             ...ArtistCareerHighlights_artist
+              @arguments(isArtistStoryEnabled: $isArtistStoryEnabled)
           }
         }
       `}
@@ -222,4 +264,31 @@ export const ArtistCareerHighlightsQueryRenderer: FC<
       }}
     />
   )
+}
+
+const ArtistCareerHighlightsRow: FC<{ row: HighlightRow }> = ({ row }) => {
+  if (row.kind === "insight") {
+    return (
+      <ArtistCareerHighlightFragmentContainer
+        insight={row.insight}
+        contextModule={ContextModule.artistAchievements}
+      />
+    )
+  }
+
+  return (
+    <ArtistCareerHighlightRecentShows
+      kind={row.kind}
+      shows={row.shows}
+      contextModule={ContextModule.artistAchievements}
+    />
+  )
+}
+
+const getRowKey = (row: HighlightRow, index: number) => {
+  if (row.kind === "insight") {
+    return row.insight.kind ?? index
+  }
+
+  return row.kind
 }

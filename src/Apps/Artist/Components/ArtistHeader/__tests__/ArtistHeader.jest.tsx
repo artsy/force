@@ -1,4 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react"
+import { useFlag } from "@unleash/proxy-client-react"
 import { ArtistHeaderFragmentContainer } from "Apps/Artist/Components/ArtistHeader/ArtistHeader"
 import { setupTestWrapperTL } from "DevTools/setupTestWrapperTL"
 import { useRouter } from "System/Hooks/useRouter"
@@ -43,6 +44,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   trackEvent.mockClear()
+  ;(useFlag as jest.Mock).mockReturnValue(false)
 })
 
 const { renderWithRelay } = setupTestWrapperTL({
@@ -547,6 +549,22 @@ describe("ArtistHeaderFragmentContainer", () => {
       expect(screen.getByText("Insight 1")).toBeInTheDocument()
       expect(screen.queryByText("Insight 2")).not.toBeInTheDocument()
       expect(screen.queryByText("Insight 3")).not.toBeInTheDocument()
+    })
+
+    it("shows no insights when the flag is on", () => {
+      ;(useFlag as jest.Mock).mockReturnValue(true)
+
+      renderWithRelay({
+        Artist: () => ({
+          name: "Pablo Picasso",
+          articlesConnection: { totalCount: 0, edges: [] },
+          insights: [
+            { kind: "COLLECTED", label: "Insight 0", entities: ["MoMA"] },
+          ],
+        }),
+      })
+
+      expect(screen.queryByText("Insight 0")).not.toBeInTheDocument()
     })
 
     it("renders styles and techniques after career highlights", () => {

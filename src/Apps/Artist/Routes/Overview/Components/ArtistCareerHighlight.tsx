@@ -66,7 +66,7 @@ export const ArtistCareerHighlightFragmentContainer = createFragmentContainer(
   },
 )
 
-const formatList = (entities: readonly string[]) => {
+export const formatList = (entities: readonly string[]) => {
   if (entities.length === 0) return ""
   if (entities.length === 1) return entities[0]
   if (entities.length === 2) return entities.join(" and ")
