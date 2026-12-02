@@ -81,10 +81,13 @@ export const ArtistStorySplitHeader: React.FC<ArtistStorySplitHeaderProps> = ({
 
         <Column
           span={[12, 8]}
+          // 8 of 12 columns at the 1920px body width, so the text never passes the body edge
+          maxWidth={[null, 1280]}
           display="flex"
           flexDirection="column"
           gap={4}
           p={[2, 6]}
+          pr={[2, 4]}
         >
           <Stack gap={1} alignItems="flex-start">
             <Text as="h1" variant={["xl", "xxl"]}>

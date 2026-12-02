@@ -44,7 +44,7 @@ export const ArtistStoryHeader: React.FC<ArtistStoryHeaderProps> = ({
 
       {hasEditorial && (
         <>
-          <Spacer y={4} />
+          {layout !== "split" && <Spacer y={4} />}
 
           <FullBleed bg="mono5" py={2}>
             <AppContainer px={[2, 4]}>
