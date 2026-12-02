@@ -17,7 +17,6 @@ import type * as React from "react"
 import type { FC } from "react"
 import { createFragmentContainer, graphql } from "react-relay"
 import { useTracking } from "react-tracking"
-import { ArtistAchievementsQueryRenderer } from "./ArtistAchievements"
 import {
   ArtistCareerHighlightsPlaceholder,
   ArtistCareerHighlightsQueryRenderer,
@@ -81,11 +80,7 @@ export const ArtistOverview: React.FC<
   const { contextPageOwnerType, contextPageOwnerId, contextPageOwnerSlug } =
     useAnalyticsContext()
 
-  const hasEditorial = (artist.articlesConnection?.totalCount ?? 0) > 0
   const isArtistStoryEnabled = useFlag("fireworksq4_artist-story")
-  const hasCareerHighlights =
-    Array.isArray(artist.insights) &&
-    artist.insights.length > getArtistHeaderNumberOfInsights({ hasEditorial })
   const hasArtistSeries = (artist.artistSeries?.totalCount ?? 0) > 0
   const hasCurrentShows = (artist.currentShows?.totalCount ?? 0) > 0
   const hasRelatedArtists = (artist.counts?.relatedArtists ?? 0) > 0
@@ -117,7 +112,7 @@ export const ArtistOverview: React.FC<
     return (
       <Stack gap={6}>
         {content.hasAchievements && (
-          <ArtistAchievementsQueryRenderer id={artist.internalID} />
+          <ArtistCareerHighlightsQueryRenderer id={artist.internalID} />
         )}
 
         {content.hasArtistSeries && (
@@ -133,6 +128,12 @@ export const ArtistOverview: React.FC<
       </Stack>
     )
   }
+
+  const hasEditorial = (artist.articlesConnection?.totalCount ?? 0) > 0
+  const hasCareerHighlights =
+    Array.isArray(artist.insights) &&
+    artist.insights.length >
+      getArtistHeaderNumberOfInsights({ hasEditorial, isArtistStoryEnabled })
 
   if (
     !hasCareerHighlights &&

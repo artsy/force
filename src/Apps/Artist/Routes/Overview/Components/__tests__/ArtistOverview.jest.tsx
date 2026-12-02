@@ -16,9 +16,6 @@ jest.mock("Components/ArtistSeriesRail/ArtistSeriesRail", () => ({
   ArtistSeriesRailQueryRenderer: () => null,
   ArtistSeriesRailPlaceholder: () => null,
 }))
-jest.mock("../ArtistAchievements", () => ({
-  ArtistAchievementsQueryRenderer: () => <div>Achievements section</div>,
-}))
 jest.mock("../ArtistRelatedArtistsRail", () => ({
   ArtistRelatedArtistsRailQueryRenderer: () => <div>Related artists rail</div>,
 }))
@@ -72,22 +69,31 @@ describe("ArtistOverview", () => {
     ;(useFlag as jest.Mock).mockReturnValue(true)
   })
 
-  it("shows achievements instead of highlights when the flag is on", () => {
+  it("shows highlights when the flag is on", () => {
     renderWithRelay({ Artist: () => artist })
 
-    expect(screen.getByText("Achievements section")).toBeInTheDocument()
-    expect(screen.queryByText("Highlights section")).not.toBeInTheDocument()
+    expect(screen.getByText("Highlights section")).toBeInTheDocument()
   })
 
   it.each([
     ["solo shows", { soloShows: { totalCount: 1 } }],
     ["fair booths", { fairBooths: { totalCount: 1 } }],
-  ])("shows achievements when the artist only has %s", (_, data) => {
+  ])("shows highlights when the artist only has %s", (_, data) => {
+    renderWithRelay({ Artist: () => ({ ...artist, insights: [], ...data }) })
+
+    expect(screen.getByText("Highlights section")).toBeInTheDocument()
+  })
+
+  it("hides highlights without insights or shows", () => {
     renderWithRelay({
-      Artist: () => ({ ...artist, insights: [], ...data }),
+      Artist: () => ({
+        ...artist,
+        insights: [],
+        artistSeries: { totalCount: 1 },
+      }),
     })
 
-    expect(screen.getByText("Achievements section")).toBeInTheDocument()
+    expect(screen.queryByText("Highlights section")).not.toBeInTheDocument()
   })
 
   it("leaves the related rails to their own section", () => {
@@ -115,6 +121,5 @@ describe("ArtistOverview", () => {
     expect(screen.getByText("Related artists rail")).toBeInTheDocument()
 
     expect(screen.getByText("Highlights section")).toBeInTheDocument()
-    expect(screen.queryByText("Achievements section")).not.toBeInTheDocument()
   })
 })
