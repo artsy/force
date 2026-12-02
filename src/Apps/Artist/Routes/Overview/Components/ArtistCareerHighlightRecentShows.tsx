@@ -26,6 +26,10 @@ export const ArtistCareerHighlightRecentShows: React.FC<
   const { subject, label, getEntity } = RECENT_SHOWS[kind]
   const entities = uniq(compact(extractNodes(shows).map(getEntity)))
 
+  if (entities.length === 0) {
+    return null
+  }
+
   const handleToggle = (isExpanded: boolean) => {
     trackEvent({
       action: ActionType.toggledAccordion,

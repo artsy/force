@@ -456,6 +456,34 @@ describe("ArtistCareerHighlights", () => {
       expect(screen.queryByText(label)).not.toBeInTheDocument()
     })
 
+    it.each([
+      [
+        "solo shows",
+        "soloShows",
+        "Recent solo shows",
+        { name: null, startAt: "2025", partner: null },
+      ],
+      [
+        "fair booths",
+        "fairBooths",
+        "Recent art fair presentations",
+        { name: null, fair: null },
+      ],
+    ])(
+      "leaves out the row when none of the %s has a name",
+      (_, field, label, node) => {
+        renderDesktop({
+          Artist: () => ({
+            insights: [],
+            ...shows,
+            [field]: { totalCount: 1, edges: [{ node }] },
+          }),
+        })
+
+        expect(screen.queryByText(label)).not.toBeInTheDocument()
+      },
+    )
+
     it("leaves out the show rows when the flag is off", () => {
       ;(useFlag as jest.Mock).mockReturnValue(false)
 
