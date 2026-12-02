@@ -102,6 +102,7 @@ describe("sanitizeRedirect", () => {
   it("blocks whitespace-obfuscated external URLs", () => {
     expect(sanitizeRedirect("\thttp:example.com")).toEqual("/")
     expect(sanitizeRedirect("/\t/example.com")).toEqual("/")
+    expect(sanitizeRedirect("/\n/example.com")).toEqual("/")
   })
 
   it("blocks URLs that can't be parsed", () => {
