@@ -10,7 +10,7 @@
   <description>
     <![CDATA[
       <% if (article.hero && (article.hero.image || article.hero.embed)) { %>
-        <% if (article.hero.image) { %>
+        <% if (article.hero.image && article.hero.image.resized) { %>
           <img src="<%= article.hero.image.resized.src %>" alt="" />
         <% } else { %>
           <%= article.hero.embed %>
@@ -31,13 +31,15 @@
         <% } else if (section.__typename === 'ArticleSectionImageCollection' || section.__typename === 'ArticleSectionImageSet') { %>
           <% section.figures.forEach((figure) => { %>
             <% if (figure.__typename === 'Artwork') { %>
-              <img
-                src="<%= figure.image.resized.src %>"
-                srcSet="<%= figure.image.resized.srcSet %>"
-                width="<%= figure.image.resized.width %>"
-                height="<%= figure.image.resized.height %>"
-                alt=""
-              />
+              <% if (figure.image && figure.image.resized) { %>
+                <img
+                  src="<%= figure.image.resized.src %>"
+                  srcSet="<%= figure.image.resized.srcSet %>"
+                  width="<%= figure.image.resized.width %>"
+                  height="<%= figure.image.resized.height %>"
+                  alt=""
+                />
+              <% } %>
               <p>
                 <%= figure.title %>, <%= figure.date %><br />
                 <%= figure.artists.map((artist) => artist.name).join(', ') %>
@@ -46,7 +48,7 @@
                   <%= figure.partner.name %>
                 <% } %>
               </p>
-            <% } else if (figure.image) { %>
+            <% } else if (figure.image && figure.image.resized) { %>
               <img
                 src="<%= figure.image.resized.src %>"
                 srcSet="<%= figure.image.resized.srcSet %>"
