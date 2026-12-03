@@ -14,6 +14,7 @@ import { useRouter } from "System/Hooks/useRouter"
 import { useMode } from "Utils/Hooks/useMode"
 import { resetPassword } from "Utils/auth"
 import { getENV } from "Utils/getENV"
+import { sanitizeRedirect } from "Utils/sanitizeRedirect"
 import { Formik } from "formik"
 import type React from "react"
 import * as Yup from "yup"
@@ -78,7 +79,12 @@ export const AuthenticationResetPasswordRoute: React.FC<
 
             setMode("Success")
 
-            window.location.assign(query.reset_password_redirect_to || "/login")
+            const redirectTo = sanitizeRedirect(
+              query.reset_password_redirect_to,
+            )
+
+            // sanitizeRedirect falls back to "/", but this flow lands on login
+            window.location.assign(redirectTo === "/" ? "/login" : redirectTo)
           } catch (err) {
             console.error(err)
 
