@@ -1,4 +1,12 @@
-import { Box, Separator, Spacer, Spinner, Text, useTheme } from "@artsy/palette"
+import {
+  Box,
+  Separator,
+  Spacer,
+  Spinner,
+  Stack,
+  Text,
+  useTheme,
+} from "@artsy/palette"
 import { useFlag } from "@unleash/proxy-client-react"
 import {
   ArtistAuctionResultsQueryRenderer,
@@ -8,13 +16,17 @@ import { MarketStatsQueryRenderer } from "Apps/Artist/Routes/AuctionResults/Comp
 import { ArtistCombinedNav } from "Apps/Artist/Routes/Combined/Components/ArtistCombinedNav"
 import { ArtistEditorialNewsGridQueryRenderer } from "Apps/Artist/Routes/Overview/Components/ArtistEditorialNewsGrid"
 import { ArtistOverviewQueryRenderer } from "Apps/Artist/Routes/Overview/Components/ArtistOverview"
+import { ArtistRelatedArtistsRailQueryRenderer } from "Apps/Artist/Routes/Overview/Components/ArtistRelatedArtistsRail"
+import { ArtistRelatedGeneCategoriesQueryRenderer } from "Apps/Artist/Routes/Overview/Components/ArtistRelatedGeneCategories"
 import { ArtistSocialRailQueryRenderer } from "Apps/Artist/Routes/Overview/Components/ArtistSocialRail"
+import { getArtistAboutContent } from "Apps/Artist/Routes/Overview/Utils/getArtistAboutContent"
 import { ArtistArtworkFilterQueryRenderer } from "Apps/Artist/Routes/WorksForSale/Components/ArtistArtworkFilter"
 import { Z } from "Apps/Components/constants"
 import { useRouter } from "System/Hooks/useRouter"
 import { useJump } from "Utils/Hooks/useJump"
 import { Section, SectionNavProvider } from "Utils/Hooks/useSectionNav"
 import { useSectionReadiness } from "Utils/Hooks/useSectionReadiness"
+import { extractNodes } from "Utils/extractNodes"
 import type { ArtistCombinedRoute_artist$data } from "__generated__/ArtistCombinedRoute_artist.graphql"
 import type * as React from "react"
 import { useEffect, useMemo, useRef } from "react"
@@ -34,8 +46,22 @@ const ArtistCombinedRoute: React.FC<
   const isInstagramFeedEnabled = useFlag(
     "hack16_connect-instagram-feed-artist-pages",
   )
+  const isArtistStoryEnabled = useFlag("fireworksq4_artist-story")
 
   const hasSocial = isInstagramFeedEnabled && !!artist.instagramHandle
+
+  // Hidden whenever the section would only show one of its empty states
+  const hasAuctionResults =
+    !isArtistStoryEnabled ||
+    (!!artist.statuses?.auctionLots &&
+      extractNodes(artist.auctionResultsConnection).length > 0)
+
+  const hasAbout =
+    !isArtistStoryEnabled || getArtistAboutContent(artist).hasAbout
+  const hasRelatedArtists = !!extractNodes(artist.related?.artistsConnection)
+    .length
+  const hasRelatedCategories = !!extractNodes(artist.related?.genes).length
+  const hasRelated = hasRelatedArtists || hasRelatedCategories
 
   const { lazy, markReady, waitUntil, navigating } = useSectionReadiness([
     "artworks",
@@ -73,15 +99,19 @@ const ArtistCombinedRoute: React.FC<
     const scrollToSectionFromHash = async () => {
       if (location.hash === "#JUMP--marketSignalsTop") {
         handledLocationKey.current = location.key
-        await waitUntil("auction")
-        jumpTo("marketSignalsTop", { offset: 40 })
+        if (hasAuctionResults) {
+          await waitUntil("auction")
+          jumpTo("marketSignalsTop", { offset: 40 })
+        }
         // Remove the hash from the URL
         const newPath = location.pathname + location.search
         window.history.replaceState({}, "", newPath)
       } else if (location.hash === "#JUMP--artistAboutTop") {
         handledLocationKey.current = location.key
-        await waitUntil("about")
-        jumpTo("artistAboutTop", { offset: 40 })
+        if (hasAbout) {
+          await waitUntil("about")
+          jumpTo("artistAboutTop", { offset: 40 })
+        }
         // Remove the hash from the URL
         const newPath = location.pathname + location.search
         window.history.replaceState({}, "", newPath)
@@ -89,7 +119,20 @@ const ArtistCombinedRoute: React.FC<
     }
 
     scrollToSectionFromHash()
-  }, [location, jumpTo, waitUntil])
+  }, [location, jumpTo, waitUntil, hasAuctionResults, hasAbout])
+
+  useEffect(() => {
+    if (hasAuctionResults) return
+
+    markReady("market")
+    markReady("auction")
+  }, [hasAuctionResults, markReady])
+
+  useEffect(() => {
+    if (hasAbout) return
+
+    markReady("about")
+  }, [hasAbout, markReady])
 
   return (
     <SectionNavProvider>
@@ -115,6 +158,8 @@ const ArtistCombinedRoute: React.FC<
         waitUntil={waitUntil}
         navigating={navigating}
         hasSocial={hasSocial}
+        hasAuctionResults={hasAuctionResults}
+        hasAbout={hasAbout}
       />
 
       <Spacer y={2} />
@@ -133,41 +178,49 @@ const ArtistCombinedRoute: React.FC<
         />
       </Section>
 
-      <Separator my={4} />
+      {hasAuctionResults && (
+        <>
+          <Separator my={4} />
 
-      <Section id="marketSignalsTop">
-        <MarketStatsQueryRenderer
-          id={artist.internalID}
-          onRendered={handleScrollToTop}
-          onReady={() => markReady("market")}
-          lazyLoad={lazy.market}
-        />
+          <Section id="marketSignalsTop">
+            <MarketStatsQueryRenderer
+              id={artist.internalID}
+              onRendered={handleScrollToTop}
+              onReady={() => markReady("market")}
+              lazyLoad={lazy.market}
+            />
 
-        <Spacer y={6} />
+            <Spacer y={6} />
 
-        <Text variant="lg-display" as="h2">
-          Auction Results
-        </Text>
+            <Text variant="lg-display" as="h2">
+              Auction Results
+            </Text>
 
-        <Spacer y={2} />
+            <Spacer y={2} />
 
-        <ArtistAuctionResultsQueryRenderer
-          id={artist.internalID}
-          lazyLoad={lazy.auction}
-          truncate
-          onReady={() => markReady("auction")}
-        />
-      </Section>
+            <ArtistAuctionResultsQueryRenderer
+              id={artist.internalID}
+              lazyLoad={lazy.auction}
+              truncate
+              onReady={() => markReady("auction")}
+            />
+          </Section>
+        </>
+      )}
 
-      <Separator my={4} />
+      {hasAbout && (
+        <>
+          <Separator my={4} />
 
-      <Section id="artistAboutTop">
-        <ArtistOverviewQueryRenderer
-          id={artist.internalID}
-          lazyLoad={lazy.about}
-          onReady={() => markReady("about")}
-        />
-      </Section>
+          <Section id="artistAboutTop">
+            <ArtistOverviewQueryRenderer
+              id={artist.internalID}
+              lazyLoad={lazy.about}
+              onReady={() => markReady("about")}
+            />
+          </Section>
+        </>
+      )}
 
       <Separator my={4} />
 
@@ -191,6 +244,28 @@ const ArtistCombinedRoute: React.FC<
           </Section>
         </>
       )}
+
+      {isArtistStoryEnabled && hasRelated && (
+        <>
+          <Separator my={4} />
+
+          <Section id="artistRelatedTop">
+            <Stack gap={6}>
+              {hasRelatedArtists && (
+                <ArtistRelatedArtistsRailQueryRenderer
+                  slug={artist.internalID}
+                />
+              )}
+
+              {hasRelatedCategories && (
+                <ArtistRelatedGeneCategoriesQueryRenderer
+                  slug={artist.internalID}
+                />
+              )}
+            </Stack>
+          </Section>
+        </>
+      )}
     </SectionNavProvider>
   )
 }
@@ -199,9 +274,66 @@ export const ArtistCombinedRouteFragmentContainer = createFragmentContainer(
   ArtistCombinedRoute,
   {
     artist: graphql`
-      fragment ArtistCombinedRoute_artist on Artist {
+      fragment ArtistCombinedRoute_artist on Artist
+      @argumentDefinitions(
+        isArtistStoryEnabled: { type: "Boolean", defaultValue: false }
+      ) {
         internalID
         instagramHandle
+        statuses @include(if: $isArtistStoryEnabled) {
+          auctionLots
+        }
+        auctionResultsConnection(first: 1) @include(if: $isArtistStoryEnabled) {
+          edges {
+            node {
+              __typename
+            }
+          }
+        }
+        insights(excludeBlanks: true) @include(if: $isArtistStoryEnabled) {
+          __typename
+        }
+        soloShows: showsConnection(
+          first: 0
+          atAFair: false
+          soloShow: true
+          isReference: true
+          visibleToPublic: false
+        ) @include(if: $isArtistStoryEnabled) {
+          totalCount
+        }
+        fairBooths: showsConnection(
+          first: 0
+          atAFair: true
+          isReference: true
+          visibleToPublic: false
+        ) @include(if: $isArtistStoryEnabled) {
+          totalCount
+        }
+        artistSeries: artistSeriesConnection(first: 0)
+          @include(if: $isArtistStoryEnabled) {
+          totalCount
+        }
+        currentShows: showsConnection(first: 0, status: "running")
+          @include(if: $isArtistStoryEnabled) {
+          totalCount
+        }
+        related @include(if: $isArtistStoryEnabled) {
+          artistsConnection(kind: MAIN, first: 1) {
+            edges {
+              node {
+                __typename
+              }
+            }
+          }
+          genes(first: 1) {
+            edges {
+              node {
+                __typename
+              }
+            }
+          }
+        }
       }
     `,
   },

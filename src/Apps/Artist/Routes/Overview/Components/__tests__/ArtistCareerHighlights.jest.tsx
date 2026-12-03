@@ -1,4 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react"
+import { useFlag } from "@unleash/proxy-client-react"
 import { ArtistCareerHighlightsFragmentContainer } from "Apps/Artist/Routes/Overview/Components/ArtistCareerHighlights"
 import { MockBoot } from "DevTools/MockBoot"
 import { setupTestWrapperTL } from "DevTools/setupTestWrapperTL"
@@ -7,11 +8,6 @@ import { useTracking } from "react-tracking"
 
 jest.unmock("react-relay")
 jest.mock("react-tracking")
-
-jest.mock("Apps/Artist/Components/ArtistHeader/ArtistHeader", () => ({
-  ARTIST_HEADER_NUMBER_OF_INSIGHTS: 0,
-  getArtistHeaderNumberOfInsights: () => 0,
-}))
 
 jest.mock("System/Hooks/useAnalyticsContext", () => ({
   useAnalyticsContext: jest.fn(() => ({
@@ -48,6 +44,35 @@ describe("ArtistCareerHighlights", () => {
 
   beforeEach(() => {
     trackEvent.mockClear()
+    ;(useFlag as jest.Mock).mockReturnValue(true)
+  })
+
+  const insights = [
+    { kind: "COLLECTED", label: "Insight 0", entities: ["Foo Museum"] },
+    { kind: "REVIEWED", label: "Insight 1", entities: ["Foo Museum"] },
+    { kind: "SOLO_SHOW", label: "Insight 2", entities: ["Foo Museum"] },
+    { kind: "GROUP_SHOW", label: "Insight 3", entities: ["Foo Museum"] },
+    { kind: "TRENDING_NOW", label: "Insight 4", entities: ["Foo Museum"] },
+  ]
+
+  it("shows every insight when the flag is on", () => {
+    renderWithRelay({
+      Artist: () => ({ insights, articlesConnection: { totalCount: 0 } }),
+    })
+
+    expect(screen.getByText("Insight 0")).toBeInTheDocument()
+    expect(screen.getByText("Insight 4")).toBeInTheDocument()
+  })
+
+  it("leaves the header’s insights out when the flag is off", () => {
+    ;(useFlag as jest.Mock).mockReturnValue(false)
+
+    renderWithRelay({
+      Artist: () => ({ insights, articlesConnection: { totalCount: 0 } }),
+    })
+
+    expect(screen.queryByText("Insight 3")).not.toBeInTheDocument()
+    expect(screen.getByText("Insight 4")).toBeInTheDocument()
   })
 
   it("renders one Career Highlight correctly", () => {
@@ -311,6 +336,160 @@ describe("ArtistCareerHighlights", () => {
         context_page_owner_id: "4d8b92b34eb68a1b2c0003f4",
         context_page_owner_slug: "andy-warhol",
       })
+    })
+  })
+
+  describe("show rows", () => {
+    const showsQuery = graphql`
+      query ArtistCareerHighlights_Shows_Test_Query @relay_test_operation {
+        artist(id: "example") {
+          ...ArtistCareerHighlights_artist
+            @arguments(isArtistStoryEnabled: true)
+        }
+      }
+    `
+
+    const { renderWithRelay: renderDesktop } = setupTestWrapperTL({
+      Component: props => {
+        return (
+          <MockBoot breakpoint="lg">
+            <ArtistCareerHighlightsFragmentContainer {...(props as any)} />
+          </MockBoot>
+        )
+      },
+      query: showsQuery,
+    })
+
+    const shows = {
+      soloShows: {
+        totalCount: 2,
+        edges: [
+          {
+            node: {
+              name: "Solo Show One",
+              startAt: "2025",
+              partner: { __typename: "Partner", name: "Foo Gallery" },
+            },
+          },
+          {
+            node: {
+              name: "Solo Show Two",
+              startAt: "2024",
+              partner: { __typename: "Partner", name: "Bar Gallery" },
+            },
+          },
+        ],
+      },
+      fairBooths: {
+        totalCount: 3,
+        edges: [
+          {
+            node: {
+              name: "Foo Gallery at Bar Fair",
+              fair: { name: "Bar Fair 2025" },
+            },
+          },
+          {
+            node: {
+              name: "Baz Gallery at Bar Fair",
+              fair: { name: "Bar Fair 2025" },
+            },
+          },
+          {
+            node: {
+              name: "Foo Gallery at Qux Fair",
+              fair: { name: "Qux Fair 2024" },
+            },
+          },
+        ],
+      },
+    }
+
+    it("lists recent solo shows and art fair presentations after the insights", () => {
+      renderDesktop({ Artist: () => ({ insights: [], ...shows }) })
+
+      fireEvent.click(screen.getByText("Recent solo shows"))
+      fireEvent.click(screen.getByText("Recent art fair presentations"))
+
+      expect(
+        screen.getByText("Foo Gallery (2025) and Bar Gallery (2024)"),
+      ).toBeInTheDocument()
+      expect(
+        screen.getByText("Bar Fair 2025 and Qux Fair 2024"),
+      ).toBeInTheDocument()
+    })
+
+    it("tracks the show row toggles", () => {
+      renderDesktop({ Artist: () => ({ insights: [], ...shows }) })
+
+      fireEvent.click(screen.getByText("Recent solo shows"))
+      fireEvent.click(screen.getByText("Recent art fair presentations"))
+
+      expect(trackEvent).toHaveBeenCalledWith({
+        action: "toggledAccordion",
+        context_module: "artistAchievements",
+        context_owner_type: "artist",
+        subject: "shows",
+        expand: true,
+      })
+      expect(trackEvent).toHaveBeenCalledWith({
+        action: "toggledAccordion",
+        context_module: "artistAchievements",
+        context_owner_type: "artist",
+        subject: "fair-presentations",
+        expand: true,
+      })
+    })
+
+    it.each([
+      ["solo shows", "soloShows", "Recent solo shows"],
+      ["fair booths", "fairBooths", "Recent art fair presentations"],
+    ])("leaves out the row for an artist without %s", (_, field, label) => {
+      renderDesktop({
+        Artist: () => ({
+          insights: [],
+          ...shows,
+          [field]: { totalCount: 0, edges: [] },
+        }),
+      })
+
+      expect(screen.queryByText(label)).not.toBeInTheDocument()
+    })
+
+    it.each([
+      [
+        "solo shows",
+        "soloShows",
+        "Recent solo shows",
+        { name: null, startAt: "2025", partner: null },
+      ],
+      [
+        "fair booths",
+        "fairBooths",
+        "Recent art fair presentations",
+        { name: null, fair: null },
+      ],
+    ])(
+      "leaves out the row when none of the %s has a name",
+      (_, field, label, node) => {
+        renderDesktop({
+          Artist: () => ({
+            insights: [],
+            ...shows,
+            [field]: { totalCount: 1, edges: [{ node }] },
+          }),
+        })
+
+        expect(screen.queryByText(label)).not.toBeInTheDocument()
+      },
+    )
+
+    it("leaves out the show rows when the flag is off", () => {
+      ;(useFlag as jest.Mock).mockReturnValue(false)
+
+      renderDesktop({ Artist: () => ({ insights, ...shows }) })
+
+      expect(screen.queryByText("Recent solo shows")).not.toBeInTheDocument()
     })
   })
 })

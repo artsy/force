@@ -2,6 +2,7 @@ import { ActionType, type ClickedCV, ContextModule } from "@artsy/cohesion"
 import { Stack } from "@artsy/palette"
 import { useFlag } from "@unleash/proxy-client-react"
 import { getArtistHeaderNumberOfInsights } from "Apps/Artist/Components/ArtistHeader/ArtistHeader"
+import { getArtistAboutContent } from "Apps/Artist/Routes/Overview/Utils/getArtistAboutContent"
 import {
   ArtistSeriesRailPlaceholder,
   ArtistSeriesRailQueryRenderer,
@@ -16,8 +17,6 @@ import type * as React from "react"
 import type { FC } from "react"
 import { createFragmentContainer, graphql } from "react-relay"
 import { useTracking } from "react-tracking"
-import { ArtistAchievementsQueryRenderer } from "./ArtistAchievements"
-import { ArtistStoryAbout } from "./ArtistStoryAbout/ArtistStoryAbout"
 import {
   ArtistCareerHighlightsPlaceholder,
   ArtistCareerHighlightsQueryRenderer,
@@ -37,19 +36,24 @@ export const ArtistOverviewQueryRenderer: React.FC<
   ArtistOverviewQueryRendererProps
 > = ({ id, lazyLoad, onReady }) => {
   const { handleReady } = useSectionReady({ onReady })
+  const isArtistStoryEnabled = useFlag("fireworksq4_artist-story")
 
   return (
     <SystemQueryRenderer<ArtistOverviewQueryRendererQuery>
       lazyLoad={lazyLoad}
       placeholder={<ArtistOverviewPlaceholder />}
       query={graphql`
-        query ArtistOverviewQueryRendererQuery($artistID: String!) @cacheable {
+        query ArtistOverviewQueryRendererQuery(
+          $artistID: String!
+          $isArtistStoryEnabled: Boolean!
+        ) @cacheable {
           artist(id: $artistID) {
             ...ArtistOverview_artist
+              @arguments(isArtistStoryEnabled: $isArtistStoryEnabled)
           }
         }
       `}
-      variables={{ artistID: id }}
+      variables={{ artistID: id, isArtistStoryEnabled }}
       render={({ error, props }) => {
         if (error) {
           handleReady()
@@ -81,14 +85,9 @@ export const ArtistOverview: React.FC<
   const { contextPageOwnerType, contextPageOwnerId, contextPageOwnerSlug } =
     useAnalyticsContext()
 
-  const hasEditorial = (artist.articlesConnection?.totalCount ?? 0) > 0
   const isArtistStoryEnabled = useFlag("fireworksq4_artist-story")
-  const hasStory = isArtistStoryEnabled && !!artist.featuredStory
-  const hasCareerHighlights =
-    Array.isArray(artist.insights) &&
-    artist.insights.length > getArtistHeaderNumberOfInsights({ hasEditorial })
-  const hasArtistSeries = (artist.artistSeriesConnection?.totalCount ?? 0) > 0
-  const hasCurrentShows = (artist.showsConnection?.totalCount ?? 0) > 0
+  const hasArtistSeries = (artist.artistSeries?.totalCount ?? 0) > 0
+  const hasCurrentShows = (artist.currentShows?.totalCount ?? 0) > 0
   const hasRelatedArtists = (artist.counts?.relatedArtists ?? 0) > 0
   const hasRelatedCategories =
     Array.isArray(artist.related?.genes?.edges) &&
@@ -107,8 +106,41 @@ export const ArtistOverview: React.FC<
     trackEvent(payload)
   }
 
+  // With the flag on, the combined route renders the related rails below Editorial
+  if (isArtistStoryEnabled) {
+    const content = getArtistAboutContent(artist)
+
+    if (!content.hasAbout) {
+      return null
+    }
+
+    return (
+      <Stack gap={6}>
+        {content.hasAchievements && (
+          <ArtistCareerHighlightsQueryRenderer id={artist.internalID} />
+        )}
+
+        {content.hasArtistSeries && (
+          <ArtistSeriesRailQueryRenderer
+            id={artist.internalID}
+            title={`${artist.name} Series`}
+          />
+        )}
+
+        {content.hasCurrentShows && (
+          <ArtistCurrentShowsRailQueryRenderer id={artist.internalID} />
+        )}
+      </Stack>
+    )
+  }
+
+  const hasEditorial = (artist.articlesConnection?.totalCount ?? 0) > 0
+  const hasCareerHighlights =
+    Array.isArray(artist.insights) &&
+    artist.insights.length >
+      getArtistHeaderNumberOfInsights({ hasEditorial, isArtistStoryEnabled })
+
   if (
-    !hasStory &&
     !hasCareerHighlights &&
     !hasArtistSeries &&
     !hasCurrentShows &&
@@ -131,11 +163,7 @@ export const ArtistOverview: React.FC<
 
   return (
     <Stack gap={6}>
-      {hasStory && <ArtistStoryAbout artist={artist} />}
-
-      {hasStory && <ArtistAchievementsQueryRenderer id={artist.internalID} />}
-
-      {!hasStory && hasCareerHighlights && (
+      {hasCareerHighlights && (
         <ArtistCareerHighlightsQueryRenderer id={artist.internalID} />
       )}
 
@@ -165,24 +193,40 @@ export const ArtistOverviewFragmentContainer = createFragmentContainer(
   ArtistOverview,
   {
     artist: graphql`
-      fragment ArtistOverview_artist on Artist {
+      fragment ArtistOverview_artist on Artist
+      @argumentDefinitions(
+        isArtistStoryEnabled: { type: "Boolean", defaultValue: false }
+      ) {
         internalID
         href
         name
-        featuredStory {
-          internalID
-        }
-        ...ArtistStoryAbout_artist
         insights(excludeBlanks: true) {
           __typename
+        }
+        soloShows: showsConnection(
+          first: 0
+          atAFair: false
+          soloShow: true
+          isReference: true
+          visibleToPublic: false
+        ) @include(if: $isArtistStoryEnabled) {
+          totalCount
+        }
+        fairBooths: showsConnection(
+          first: 0
+          atAFair: true
+          isReference: true
+          visibleToPublic: false
+        ) @include(if: $isArtistStoryEnabled) {
+          totalCount
         }
         articlesConnection(first: 1) {
           totalCount
         }
-        artistSeriesConnection(first: 0) {
+        artistSeries: artistSeriesConnection(first: 0) {
           totalCount
         }
-        showsConnection(first: 0, status: "running") {
+        currentShows: showsConnection(first: 0, status: "running") {
           totalCount
         }
         counts {

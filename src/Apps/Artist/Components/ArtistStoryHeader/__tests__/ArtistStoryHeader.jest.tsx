@@ -313,9 +313,11 @@ describe("ArtistStoryHeader", () => {
         artist: { vanguardArticle: VANGUARD_ARTICLE },
       })
 
-      expect(
-        screen.getByRole("link", { name: "2026 Vanguard Artist" }),
-      ).toHaveAttribute("href", "/article/vanguard-article-slug")
+      const link = screen.getByRole("link", { name: "2026 Vanguard Artist" })
+
+      expect(link).toHaveAttribute("href", "/article/vanguard-article-slug")
+      expect(link).toHaveAttribute("target", "_blank")
+      expect(link).toHaveAttribute("rel", "noopener noreferrer")
     })
 
     it("tracks a click on the badge with the article as destination", () => {

@@ -74,6 +74,8 @@ describe("ArtistCombinedNav", () => {
         waitUntil={waitUntil}
         navigating={NAVIGATING}
         hasSocial
+        hasAuctionResults
+        hasAbout
       />,
     )
 
@@ -97,6 +99,8 @@ describe("ArtistCombinedNav", () => {
         waitUntil={waitUntil}
         navigating={NAVIGATING}
         hasSocial
+        hasAuctionResults
+        hasAbout
       />,
     )
 
@@ -120,6 +124,8 @@ describe("ArtistCombinedNav", () => {
         waitUntil={waitUntil}
         navigating={NAVIGATING}
         hasSocial
+        hasAuctionResults
+        hasAbout
       />,
     )
 
@@ -143,6 +149,8 @@ describe("ArtistCombinedNav", () => {
         waitUntil={waitUntil}
         navigating={NAVIGATING}
         hasSocial={false}
+        hasAuctionResults
+        hasAbout
       />,
     )
 
@@ -156,6 +164,49 @@ describe("ArtistCombinedNav", () => {
       "Auction Results",
       "About",
       "Editorial",
+    ])
+  })
+
+  it("omits the Auction Results tab when the artist has no auction results", () => {
+    render(
+      <ArtistCombinedNav
+        waitUntil={waitUntil}
+        navigating={NAVIGATING}
+        hasSocial
+        hasAuctionResults={false}
+        hasAbout
+      />,
+    )
+
+    const labels = screen
+      .getAllByRole("button")
+      .map(tab => tab.textContent)
+      .filter(Boolean)
+
+    expect(labels).toEqual(["Artworks", "About", "Editorial", "Social"])
+  })
+
+  it("omits the About tab when About has nothing to show", () => {
+    render(
+      <ArtistCombinedNav
+        waitUntil={waitUntil}
+        navigating={NAVIGATING}
+        hasSocial
+        hasAuctionResults
+        hasAbout={false}
+      />,
+    )
+
+    const labels = screen
+      .getAllByRole("button")
+      .map(tab => tab.textContent)
+      .filter(Boolean)
+
+    expect(labels).toEqual([
+      "Artworks",
+      "Auction Results",
+      "Editorial",
+      "Social",
     ])
   })
 })

@@ -21,6 +21,7 @@ import {
   Stack,
   Text,
 } from "@artsy/palette"
+import { useFlag } from "@unleash/proxy-client-react"
 import { ArtistHeaderEditorial } from "Apps/Artist/Components/ArtistHeader/ArtistHeaderEditorial"
 import {
   ArtistHeaderImageFragmentContainer,
@@ -55,6 +56,7 @@ const ArtistHeader: React.FC<React.PropsWithChildren<ArtistHeaderProps>> = ({
   const { contextPageOwnerType, contextPageOwnerId, contextPageOwnerSlug } =
     useAnalyticsContext()
   const hasStylesAndTechniques = useHasArtistStylesAndTechniques(artist)
+  const isArtistStoryEnabled = useFlag("fireworksq4_artist-story")
   const instagramHandle = artist.instagramHandle?.trim() || null
 
   const image = artist.coverArtwork?.image
@@ -67,9 +69,12 @@ const ArtistHeader: React.FC<React.PropsWithChildren<ArtistHeaderProps>> = ({
       ? `${biographyText} ${biographyCredit}`
       : biographyText
   const hasVerifiedRepresentatives = artist?.verifiedRepresentatives?.length > 0
-  const insights = artist.insights
-  const hasInsights = insights.length > 0
   const hasEditorial = (artist.articlesConnection?.totalCount ?? 0) > 0
+  const insights = artist.insights.slice(
+    0,
+    getArtistHeaderNumberOfInsights({ hasEditorial, isArtistStoryEnabled }),
+  )
+  const hasInsights = insights.length > 0
   const hasRightDetails =
     hasVerifiedRepresentatives || hasInsights || hasEditorial
   const hasSomething =
@@ -341,17 +346,15 @@ const ArtistHeader: React.FC<React.PropsWithChildren<ArtistHeaderProps>> = ({
 
           {hasInsights && (
             <Box display={["none", "block"]}>
-              {insights
-                .slice(0, getArtistHeaderNumberOfInsights({ hasEditorial }))
-                .map((insight, index) => {
-                  return (
-                    <ArtistCareerHighlightFragmentContainer
-                      key={insight.kind ?? index}
-                      insight={insight}
-                      contextModule={ContextModule.artistHeader}
-                    />
-                  )
-                })}
+              {insights.map((insight, index) => {
+                return (
+                  <ArtistCareerHighlightFragmentContainer
+                    key={insight.kind ?? index}
+                    insight={insight}
+                    contextModule={ContextModule.artistHeader}
+                  />
+                )
+              })}
             </Box>
           )}
 
@@ -446,9 +449,15 @@ export const ARTIST_HEADER_NUMBER_OF_INSIGHTS_WITH_EDITORIAL = 2
 
 export const getArtistHeaderNumberOfInsights = ({
   hasEditorial,
+  isArtistStoryEnabled,
 }: {
   hasEditorial: boolean
+  isArtistStoryEnabled: boolean
 }): number => {
+  if (isArtistStoryEnabled) {
+    return 0
+  }
+
   return hasEditorial
     ? ARTIST_HEADER_NUMBER_OF_INSIGHTS_WITH_EDITORIAL
     : ARTIST_HEADER_NUMBER_OF_INSIGHTS

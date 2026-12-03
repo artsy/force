@@ -18,6 +18,15 @@ const artistWithCanonicalSlugRedirect = canonicalSlugRedirect({
   basePath: "/artist",
 })
 
+const prepareArtistVariables = (params, { context }) => {
+  return {
+    artistID: params.artistID,
+    isArtistStoryEnabled: !!context.featureFlags?.isEnabled(
+      "fireworksq4_artist-story",
+    ),
+  }
+}
+
 const ArtistApp = loadable(
   () => import(/* webpackChunkName: "artistBundle" */ "./ArtistApp"),
   { resolveComponent: component => component.ArtistApp },
@@ -96,19 +105,17 @@ export const artistRoutes: RouteProps[] = [
       ArtistCombinedRoute.preload()
     },
     render: artistWithCanonicalSlugRedirect,
-    prepareVariables: params => {
-      const { artistID } = params
-
-      return {
-        artistID,
-      }
-    },
+    prepareVariables: prepareArtistVariables,
     query: graphql`
-      query artistRoutes_ArtistAppQuery($artistID: String!) @cacheable {
+      query artistRoutes_ArtistAppQuery(
+        $artistID: String!
+        $isArtistStoryEnabled: Boolean!
+      ) @cacheable {
         artist(id: $artistID) @principalField {
           slug
           ...ArtistApp_artist
           ...ArtistCombinedRoute_artist
+            @arguments(isArtistStoryEnabled: $isArtistStoryEnabled)
         }
       }
     `,
@@ -116,10 +123,15 @@ export const artistRoutes: RouteProps[] = [
       {
         path: "",
         getComponent: () => ArtistCombinedRoute,
+        prepareVariables: prepareArtistVariables,
         query: graphql`
-          query artistRoutes_ArtistRootQuery($artistID: String!) @cacheable {
+          query artistRoutes_ArtistRootQuery(
+            $artistID: String!
+            $isArtistStoryEnabled: Boolean!
+          ) @cacheable {
             artist(id: $artistID) @principalField {
               ...ArtistCombinedRoute_artist
+                @arguments(isArtistStoryEnabled: $isArtistStoryEnabled)
             }
           }
         `,
@@ -127,11 +139,15 @@ export const artistRoutes: RouteProps[] = [
       {
         path: "auction-results",
         getComponent: () => ArtistCombinedRoute,
+        prepareVariables: prepareArtistVariables,
         query: graphql`
-          query artistRoutes_ArtistAuctionResultsQuery($artistID: String!)
-          @cacheable {
+          query artistRoutes_ArtistAuctionResultsQuery(
+            $artistID: String!
+            $isArtistStoryEnabled: Boolean!
+          ) @cacheable {
             artist(id: $artistID) @principalField {
               ...ArtistCombinedRoute_artist
+                @arguments(isArtistStoryEnabled: $isArtistStoryEnabled)
             }
           }
         `,
@@ -152,10 +168,15 @@ export const artistRoutes: RouteProps[] = [
         path: "about",
         getComponent: () => ArtistCombinedRoute,
         onServerSideRender: enableArtistPageCTA,
+        prepareVariables: prepareArtistVariables,
         query: graphql`
-          query artistRoutes_ArtistAboutQuery($artistID: String!) @cacheable {
+          query artistRoutes_ArtistAboutQuery(
+            $artistID: String!
+            $isArtistStoryEnabled: Boolean!
+          ) @cacheable {
             artist(id: $artistID) @principalField {
               ...ArtistCombinedRoute_artist
+                @arguments(isArtistStoryEnabled: $isArtistStoryEnabled)
             }
           }
         `,

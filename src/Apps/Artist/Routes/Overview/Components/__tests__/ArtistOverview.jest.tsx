@@ -16,11 +16,13 @@ jest.mock("Components/ArtistSeriesRail/ArtistSeriesRail", () => ({
   ArtistSeriesRailQueryRenderer: () => null,
   ArtistSeriesRailPlaceholder: () => null,
 }))
-jest.mock("../ArtistAchievements", () => ({
-  ArtistAchievementsQueryRenderer: () => <div>Achievements section</div>,
+jest.mock("../ArtistRelatedArtistsRail", () => ({
+  ArtistRelatedArtistsRailQueryRenderer: () => <div>Related artists rail</div>,
 }))
-jest.mock("../ArtistStoryAbout/ArtistStoryAbout", () => ({
-  ArtistStoryAbout: () => <div>About section</div>,
+jest.mock("../ArtistRelatedGeneCategories", () => ({
+  ArtistRelatedGeneCategoriesQueryRenderer: () => (
+    <div>Related categories rail</div>
+  ),
 }))
 jest.mock("../ArtistCareerHighlights", () => ({
   ArtistCareerHighlightsQueryRenderer: () => <div>Highlights section</div>,
@@ -38,7 +40,7 @@ const { renderWithRelay } = setupTestWrapperTL({
   query: graphql`
     query ArtistOverview_Test_Query @relay_test_operation {
       artist(id: "example") {
-        ...ArtistOverview_artist
+        ...ArtistOverview_artist @arguments(isArtistStoryEnabled: true)
       }
     }
   `,
@@ -49,46 +51,75 @@ describe("ArtistOverview", () => {
     internalID: "artist-id",
     href: "/artist/example",
     insights: [{ __typename: "ArtistInsight" }],
+    soloShows: { totalCount: 0 },
+    fairBooths: { totalCount: 0 },
     articlesConnection: { totalCount: 0 },
-    artistSeriesConnection: { totalCount: 0 },
-    showsConnection: { totalCount: 0 },
+    artistSeries: { totalCount: 0 },
+    currentShows: { totalCount: 0 },
     counts: { relatedArtists: 0 },
     related: { genes: { edges: [] } },
+  }
+
+  const relatedRails = {
+    counts: { relatedArtists: 3 },
+    related: { genes: { edges: [{ node: { __typename: "Gene" } }] } },
   }
 
   beforeEach(() => {
     ;(useFlag as jest.Mock).mockReturnValue(true)
   })
 
-  it("shows the About section and achievements accordions when the artist has a Story", () => {
+  it("shows highlights when the flag is on", () => {
+    renderWithRelay({ Artist: () => artist })
+
+    expect(screen.getByText("Highlights section")).toBeInTheDocument()
+  })
+
+  it.each([
+    ["solo shows", { soloShows: { totalCount: 1 } }],
+    ["fair booths", { fairBooths: { totalCount: 1 } }],
+  ])("shows highlights when the artist only has %s", (_, data) => {
+    renderWithRelay({ Artist: () => ({ ...artist, insights: [], ...data }) })
+
+    expect(screen.getByText("Highlights section")).toBeInTheDocument()
+  })
+
+  it("hides highlights without insights or shows", () => {
     renderWithRelay({
-      Artist: () => ({ ...artist, featuredStory: { internalID: "story-id" } }),
+      Artist: () => ({
+        ...artist,
+        insights: [],
+        artistSeries: { totalCount: 1 },
+      }),
     })
 
-    expect(screen.getByText("About section")).toBeInTheDocument()
-    expect(screen.getByText("Achievements section")).toBeInTheDocument()
     expect(screen.queryByText("Highlights section")).not.toBeInTheDocument()
   })
 
-  it("keeps today's highlights when the artist has no Story", () => {
-    renderWithRelay({
-      Artist: () => ({ ...artist, featuredStory: null }),
-    })
+  it("leaves the related rails to their own section", () => {
+    renderWithRelay({ Artist: () => ({ ...artist, ...relatedRails }) })
 
-    expect(screen.queryByText("About section")).not.toBeInTheDocument()
-    expect(screen.getByText("Highlights section")).toBeInTheDocument()
-    expect(screen.queryByText("Achievements section")).not.toBeInTheDocument()
+    expect(screen.queryByText("Related artists rail")).not.toBeInTheDocument()
+    expect(
+      screen.queryByText("Related categories rail"),
+    ).not.toBeInTheDocument()
   })
 
-  it("keeps today's section when the flag is off, even with a Story", () => {
-    ;(useFlag as jest.Mock).mockReturnValue(false)
-
-    renderWithRelay({
-      Artist: () => ({ ...artist, featuredStory: { internalID: "story-id" } }),
+  it("renders nothing when only the related rails have data", () => {
+    const { container } = renderWithRelay({
+      Artist: () => ({ ...artist, ...relatedRails, insights: [] }),
     })
 
-    expect(screen.queryByText("About section")).not.toBeInTheDocument()
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it("keeps today's section when the flag is off", () => {
+    ;(useFlag as jest.Mock).mockReturnValue(false)
+
+    renderWithRelay({ Artist: () => ({ ...artist, ...relatedRails }) })
+
+    expect(screen.getByText("Related artists rail")).toBeInTheDocument()
+
     expect(screen.getByText("Highlights section")).toBeInTheDocument()
-    expect(screen.queryByText("Achievements section")).not.toBeInTheDocument()
   })
 })

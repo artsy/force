@@ -6,8 +6,12 @@ jest.mock("Server/context", () => ({
 
 const [appRoute, subAppRoute] = artistRoutes
 
+const findChild = (route, path) => {
+  return route.children.find(child => child.path === path)
+}
+
 const findRender = (route, path) => {
-  return route.children.find(child => child.path === path).render
+  return findChild(route, path).render
 }
 
 const createMatch = (artistID: string) => {
@@ -45,6 +49,38 @@ describe("artistRoutes", () => {
       expect(() => render({ match, props: {} })).toThrow(
         expect.objectContaining({ location, status: 301 }),
       )
+    })
+  })
+
+  describe.each([
+    ["/artist/:artistID", appRoute],
+    ["(root)", findChild(appRoute, "")],
+    ["auction-results", findChild(appRoute, "auction-results")],
+    ["about", findChild(appRoute, "about")],
+  ])("%s variables", (_path, route) => {
+    const prepare = (enabledFlag: string) => {
+      return route.prepareVariables(
+        { artistID: "example-artist" },
+        {
+          context: {
+            featureFlags: { isEnabled: flag => flag === enabledFlag },
+          },
+        },
+      )
+    }
+
+    it("fetches the artist story fields with the flag on", () => {
+      expect(prepare("fireworksq4_artist-story")).toEqual({
+        artistID: "example-artist",
+        isArtistStoryEnabled: true,
+      })
+    })
+
+    it("leaves out the artist story fields with the flag off", () => {
+      expect(prepare("example-other-flag")).toEqual({
+        artistID: "example-artist",
+        isArtistStoryEnabled: false,
+      })
     })
   })
 })
