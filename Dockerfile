@@ -47,7 +47,7 @@ RUN chown deploy:deploy $(pwd)
 
 USER deploy
 
-# Application node modules (copied from deps so this layer stays cached across code-only commits).
+# Node modules from deps, installed before the build.
 COPY --chown=deploy:deploy --from=deps /app/node_modules ./node_modules
 
 # Base code
