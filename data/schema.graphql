@@ -389,6 +389,40 @@ type AddCRMContactToListSuccess {
   crmContactList: CRMContactList
 }
 
+type AddCRMContactsToListFailure {
+  mutationError: GravityMutationError
+}
+
+input AddCRMContactsToListInput {
+  clientMutationId: String
+
+  """
+  CRM contact IDs, at most 1000. Contacts of other partners are reported as not found.
+  """
+  contactIDs: [String!]!
+
+  """
+  The internal ID of the list
+  """
+  id: String!
+}
+
+type AddCRMContactsToListPayload {
+  """
+  On success: the queued job
+  """
+  batchJobOrError: AddCRMContactsToListResponseOrError
+  clientMutationId: String
+}
+
+union AddCRMContactsToListResponseOrError =
+  | AddCRMContactsToListFailure
+  | AddCRMContactsToListSuccess
+
+type AddCRMContactsToListSuccess {
+  batchJob: CRMContactListBatchJob
+}
+
 type AddInstallShotToPartnerShowFailure {
   mutationError: GravityMutationError
 }
@@ -9036,6 +9070,18 @@ type CRMContactList {
     """
     timezone: String
   ): String
+}
+
+"""
+A background job that adds or removes contacts of a list. Progress is sent to the partner’s websocket channel under this job ID.
+"""
+type CRMContactListBatchJob {
+  jobID: String!
+
+  """
+  Number of distinct contacts queued
+  """
+  totalCount: Int!
 }
 
 """
@@ -26823,6 +26869,13 @@ type Mutation {
   ): AddCRMContactToListPayload
 
   """
+  Add many contacts to a CRM contact list in the background. Contacts already in it are skipped.
+  """
+  addCRMContactsToList(
+    input: AddCRMContactsToListInput!
+  ): AddCRMContactsToListPayload
+
+  """
   Adds an installation shot to a partner show.
   """
   addInstallShotToPartnerShow(
@@ -28381,6 +28434,13 @@ type Mutation {
   removeCRMContactFromList(
     input: RemoveCRMContactFromListInput!
   ): RemoveCRMContactFromListPayload
+
+  """
+  Remove many contacts from a CRM contact list in the background. The contacts are not deleted.
+  """
+  removeCRMContactsFromList(
+    input: RemoveCRMContactsFromListInput!
+  ): RemoveCRMContactsFromListPayload
 
   """
   Removes an installation shot from a partner show.
@@ -37523,6 +37583,40 @@ union RemoveCRMContactFromListResponseOrError =
 
 type RemoveCRMContactFromListSuccess {
   crmContactList: CRMContactList
+}
+
+type RemoveCRMContactsFromListFailure {
+  mutationError: GravityMutationError
+}
+
+input RemoveCRMContactsFromListInput {
+  clientMutationId: String
+
+  """
+  CRM contact IDs, at most 1000. Contacts of other partners are reported as not found.
+  """
+  contactIDs: [String!]!
+
+  """
+  The internal ID of the list
+  """
+  id: String!
+}
+
+type RemoveCRMContactsFromListPayload {
+  """
+  On success: the queued job
+  """
+  batchJobOrError: RemoveCRMContactsFromListResponseOrError
+  clientMutationId: String
+}
+
+union RemoveCRMContactsFromListResponseOrError =
+  | RemoveCRMContactsFromListFailure
+  | RemoveCRMContactsFromListSuccess
+
+type RemoveCRMContactsFromListSuccess {
+  batchJob: CRMContactListBatchJob
 }
 
 type RemoveInstallShotFromPartnerShowFailure {
