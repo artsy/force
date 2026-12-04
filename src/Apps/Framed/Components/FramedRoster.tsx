@@ -1,13 +1,13 @@
 import { Box, Button, CSSGrid, Flex, Text } from "@artsy/palette"
+import { FramedBand } from "Apps/Framed/Components/FramedBand"
+import { FramedImageBox } from "Apps/Framed/Components/FramedImageBox"
+import { FramedTextLink } from "Apps/Framed/Components/FramedTextLink"
+import { framedAlt } from "Apps/Framed/Utils/framedAlt"
 import {
   FRAMED_COLORS,
-  FramedBand,
-  FramedImageBox,
-  FramedTextLink,
   SECTION_GAP,
   SECTION_PADDING,
-  framedAlt,
-} from "Apps/Framed/Components/FramedShared"
+} from "Apps/Framed/Utils/framedConstants"
 import type { FramedArtist, FramedArtwork } from "Apps/Framed/framedTypes"
 import { RouterLink } from "System/Components/RouterLink"
 import type * as React from "react"

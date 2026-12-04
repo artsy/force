@@ -1,5 +1,6 @@
 import { Box, CSSGrid, Flex, Text } from "@artsy/palette"
-import { FRAMED_COLORS, FramedBand } from "Apps/Framed/Components/FramedShared"
+import { FramedBand } from "Apps/Framed/Components/FramedBand"
+import { FRAMED_COLORS } from "Apps/Framed/Utils/framedConstants"
 import type { FramedUser } from "Apps/Framed/framedTypes"
 import type * as React from "react"
 
@@ -31,10 +32,7 @@ export const FramedStats: React.FC<FramedStatsProps> = ({ user }) => {
         gridGap={2}
       >
         {stats.map((stat, index) => {
-          // Every column after the first gets a left rule; on mobile (2×2)
-          // the 3rd item starts a new row, so it has none.
-          const hasRule = index > 0
-          const ruleWidth = !hasRule ? 0 : index === 2 ? [0, 1] : 1
+          const ruleWidth = getRuleWidth(index)
 
           return (
             <Flex
@@ -71,4 +69,14 @@ export const FramedStats: React.FC<FramedStatsProps> = ({ user }) => {
       </Box>
     </FramedBand>
   )
+}
+
+/**
+ * Every column after the first gets a 1px left rule (and matching padding).
+ * On mobile (2×2) the 3rd item starts a new row, so it has none there.
+ */
+const getRuleWidth = (index: number): number | number[] => {
+  if (index === 0) return 0
+  if (index === 2) return [0, 1]
+  return 1
 }
