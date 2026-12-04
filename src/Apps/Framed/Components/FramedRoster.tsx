@@ -1,8 +1,10 @@
 import { Box, Button, CSSGrid, Flex, Text } from "@artsy/palette"
 import {
   FRAMED_COLORS,
+  FramedBand,
   FramedImageBox,
   FramedTextLink,
+  SECTION_GAP,
   SECTION_PADDING,
   framedAlt,
 } from "Apps/Framed/Components/FramedShared"
@@ -22,24 +24,26 @@ export const FramedRoster: React.FC<FramedRosterProps> = ({
   freshDiscoveries,
 }) => {
   return (
-    <Flex as="section" flexDirection="column" gap={[2, 4]} {...SECTION_PADDING}>
-      <Text as="h2" variant="xl" textAlign="center">
+    <FramedBand gap={SECTION_GAP} {...SECTION_PADDING}>
+      <Text as="h2" variant={["lg-display", "xl"]} textAlign="center">
         Your Artist Roster
       </Text>
 
       <Flex
         flexDirection={["column", "row"]}
+        alignItems={["stretch", "center"]}
         gap={2}
         p={2}
         bg={FRAMED_COLORS.feature}
       >
-        <Flex flexDirection="column" flex={1} justifyContent="space-between">
-          <Box>
-            <Text variant="xs" color="mono60">
-              Your top artist of the year
-            </Text>
-            <Text variant="lg-display">Above your mantelpiece</Text>
-            <Text variant="xl" color="blue100" mt={1}>
+        <Flex flexDirection="column" flex={1} gap={1}>
+          <Text variant="xs" color="mono60">
+            Your top artist of the year
+          </Text>
+          <Text variant={["md", "lg-display"]}>Above your mantelpiece</Text>
+
+          <Box mt={1}>
+            <Text variant="xl" color="blue100">
               {topArtist.name}
             </Text>
             {topArtist.nationality && (
@@ -55,7 +59,7 @@ export const FramedRoster: React.FC<FramedRosterProps> = ({
             to={topArtist.href}
             variant="secondaryBlack"
             size="large"
-            mt={2}
+            mt={1}
             alignSelf="flex-start"
           >
             See {topArtist.name}’s Work
@@ -71,12 +75,14 @@ export const FramedRoster: React.FC<FramedRosterProps> = ({
         />
       </Flex>
 
-      <Box textAlign="center">
-        <Text variant="lg-display">Fresh Discoveries</Text>
+      <Flex flexDirection="column" gap={1} textAlign="center" mt={2}>
+        <Text as="h3" variant={["md", "lg-display"]}>
+          Fresh Discoveries
+        </Text>
         <Text variant="sm" color="mono60">
           Three new artists you followed in 2026
         </Text>
-      </Box>
+      </Flex>
 
       <CSSGrid gridTemplateColumns={["1fr", "repeat(3, 1fr)"]} gridGap={2}>
         {freshDiscoveries.map(artist => {
@@ -84,6 +90,7 @@ export const FramedRoster: React.FC<FramedRosterProps> = ({
             <Flex
               key={artist.slug}
               flexDirection={["row", "column"]}
+              alignItems={["center", "stretch"]}
               gap={[2, 1]}
             >
               <FramedImageBox
@@ -101,7 +108,7 @@ export const FramedRoster: React.FC<FramedRosterProps> = ({
                     {artist.nationality}
                   </Text>
                 )}
-                <Box mt={1}>
+                <Box mt={0.5}>
                   <FramedTextLink to={artist.href}>
                     Explore Works
                   </FramedTextLink>
@@ -111,6 +118,6 @@ export const FramedRoster: React.FC<FramedRosterProps> = ({
           )
         })}
       </CSSGrid>
-    </Flex>
+    </FramedBand>
   )
 }

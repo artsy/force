@@ -1,7 +1,9 @@
 import { Box, Button, CSSGrid, Flex, Text } from "@artsy/palette"
 import {
+  FramedBand,
   FramedImageBox,
   FramedTextLink,
+  SECTION_GAP,
   SECTION_PADDING,
   framedAlt,
 } from "Apps/Framed/Components/FramedShared"
@@ -15,26 +17,26 @@ interface FramedNextYearProps {
 
 export const FramedNextYear: React.FC<FramedNextYearProps> = ({ artworks }) => {
   return (
-    <Flex
-      as="section"
-      flexDirection="column"
-      alignItems="center"
-      gap={[2, 4]}
-      {...SECTION_PADDING}
-    >
-      <Box textAlign="center">
-        <Text as="h2" variant="xl">
+    <FramedBand alignItems="center" gap={SECTION_GAP} {...SECTION_PADDING}>
+      <Flex
+        flexDirection="column"
+        alignItems="center"
+        gap={2}
+        textAlign="center"
+      >
+        <Text as="h2" variant={["lg-display", "xl"]}>
           On to 2027
         </Text>
-        <Text variant="sm" color="mono60" maxWidth={460} mx="auto" mt={1}>
+        <Text variant="sm" maxWidth={460}>
           A year of looking like that says something about your eye. 2027 is a
           chance to follow it somewhere new.
         </Text>
-      </Box>
+      </Flex>
 
       <CSSGrid
         gridTemplateColumns={["1fr", "repeat(3, 1fr)"]}
         gridGap={2}
+        alignItems="start"
         width="100%"
       >
         {artworks.map(artwork => {
@@ -42,7 +44,12 @@ export const FramedNextYear: React.FC<FramedNextYearProps> = ({ artworks }) => {
             artwork
 
           return (
-            <Flex key={slug} flexDirection={["row", "column"]} gap={[2, 1]}>
+            <Flex
+              key={slug}
+              flexDirection={["row", "column"]}
+              alignItems={["center", "stretch"]}
+              gap={[2, 1]}
+            >
               <FramedImageBox
                 image={artwork.image}
                 alt={framedAlt(artwork)}
@@ -63,7 +70,7 @@ export const FramedNextYear: React.FC<FramedNextYearProps> = ({ artworks }) => {
                   </Text>
                 )}
                 {saleMessage && <Text variant="xs">{saleMessage}</Text>}
-                <Box mt={1}>
+                <Box mt={0.5}>
                   <FramedTextLink to={href}>View the work</FramedTextLink>
                 </Box>
               </Box>
@@ -81,6 +88,6 @@ export const FramedNextYear: React.FC<FramedNextYearProps> = ({ artworks }) => {
       >
         See More for You
       </Button>
-    </Flex>
+    </FramedBand>
   )
 }
