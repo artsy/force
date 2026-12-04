@@ -1,8 +1,6 @@
 import { FullBleed } from "@artsy/palette"
-import {
-  FramedClosing,
-  FramedFooter,
-} from "Apps/Framed/Components/FramedClosing"
+import { FramedClosing } from "Apps/Framed/Components/FramedClosing"
+import { FramedFooter } from "Apps/Framed/Components/FramedFooter"
 import { FramedGalleryWall } from "Apps/Framed/Components/FramedGalleryWall"
 import { FramedHero } from "Apps/Framed/Components/FramedHero"
 import { FramedNextYear } from "Apps/Framed/Components/FramedNextYear"

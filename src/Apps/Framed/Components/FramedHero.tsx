@@ -1,11 +1,9 @@
 import ArtsyLogoIcon from "@artsy/icons/ArtsyLogoIcon"
 import { Box, Flex, Text } from "@artsy/palette"
-import {
-  FRAMED_COLORS,
-  FramedBand,
-  FramedImageBox,
-  framedAlt,
-} from "Apps/Framed/Components/FramedShared"
+import { FramedBand } from "Apps/Framed/Components/FramedBand"
+import { FramedImageBox } from "Apps/Framed/Components/FramedImageBox"
+import { framedAlt } from "Apps/Framed/Utils/framedAlt"
+import { FRAMED_COLORS, SECTION_GAP } from "Apps/Framed/Utils/framedConstants"
 import type { FramedArtwork, FramedUser } from "Apps/Framed/framedTypes"
 import type * as React from "react"
 
@@ -26,12 +24,7 @@ interface FramedHeroProps {
 
 export const FramedHero: React.FC<FramedHeroProps> = ({ user, artworks }) => {
   return (
-    <FramedBand
-      band={FRAMED_COLORS.ink}
-      gap={[2, 4]}
-      py={4}
-      px={[2, 4]}
-    >
+    <FramedBand band={FRAMED_COLORS.ink} gap={SECTION_GAP} py={4} px={[2, 4]}>
       <ArtsyLogoIcon
         fill="mono0"
         height={20}

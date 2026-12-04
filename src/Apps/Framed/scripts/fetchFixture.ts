@@ -77,38 +77,53 @@ const parseCsv = (text: string): Record<string, string>[] => {
   const rows: string[][] = []
   let row: string[] = []
   let field = ""
-  let inQuotes = false
+  let isInQuotes = false
+  // A quote inside a quoted field either closes it or, if doubled, escapes
+  let isQuotePending = false
 
-  for (let i = 0; i < text.length; i++) {
-    const char = text[i]
-
-    if (inQuotes) {
-      if (char === '"' && text[i + 1] === '"') {
-        field += '"'
-        i++
-      } else if (char === '"') {
-        inQuotes = false
-      } else {
-        field += char
-      }
-      continue
-    }
-
+  const consumeUnquoted = (char: string) => {
     if (char === '"') {
-      inQuotes = true
-    } else if (char === ",") {
+      isInQuotes = true
+      return
+    }
+    if (char === ",") {
       row.push(field)
       field = ""
-    } else if (char === "\n" || char === "\r") {
-      if (char === "\r" && text[i + 1] === "\n") i++
+      return
+    }
+    if (char === "\n") {
       row.push(field)
       rows.push(row)
       row = []
       field = ""
-    } else {
-      field += char
+      return
     }
+    field += char
   }
+
+  Array.from(text.replace(/\r\n?/g, "\n")).forEach(char => {
+    if (isQuotePending) {
+      isQuotePending = false
+      if (char === '"') {
+        field += '"'
+        return
+      }
+      isInQuotes = false
+      consumeUnquoted(char)
+      return
+    }
+
+    if (isInQuotes) {
+      if (char === '"') {
+        isQuotePending = true
+        return
+      }
+      field += char
+      return
+    }
+
+    consumeUnquoted(char)
+  })
 
   if (field !== "" || row.length > 0) {
     row.push(field)
