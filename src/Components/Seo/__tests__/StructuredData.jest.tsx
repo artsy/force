@@ -45,6 +45,34 @@ describe("StructuredData", () => {
     expect(script?.textContent).toMatch('"foo": "bar"')
   })
 
+  describe("with angle brackets in field values", () => {
+    const schemaData: WithContext<BreadcrumbList> = {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: 'a</script><script id="injected">window.__x=1</script>',
+        },
+      ],
+    }
+
+    it("escapes angle brackets in serialized content", () => {
+      renderComponent({ schemaData })
+      const scripts = document.querySelectorAll("script")
+      expect(scripts).toHaveLength(1)
+      expect(document.getElementById("injected")).toBeNull()
+      expect(scripts[0].textContent).not.toContain("<")
+    })
+
+    it("preserves values after escaping", () => {
+      renderComponent({ schemaData })
+      const script = document.querySelector("script")
+      expect(JSON.parse(script?.textContent ?? "")).toEqual(schemaData)
+    })
+  })
+
   it("sets the context", () => {
     renderComponent()
     const script = document.querySelector("script")
