@@ -60,11 +60,18 @@ const safeAddress = (address: string) => {
   return ALLOWLIST_HOSTS.includes(bareHost(url.hostname))
 }
 
+interface SanitizeRedirectOptions {
+  fallback?: string
+}
+
 /**
  * Extracted from unmaintained passport directory
  */
-export const sanitizeRedirect = (address?: string) => {
-  if (!address) return REDIRECT_FALLBACK
+export const sanitizeRedirect = (
+  address?: string,
+  { fallback = REDIRECT_FALLBACK }: SanitizeRedirectOptions = {},
+) => {
+  if (!address) return fallback
 
-  return safeAddress(address) ? address : REDIRECT_FALLBACK
+  return safeAddress(address) ? address : fallback
 }

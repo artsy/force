@@ -14,6 +14,7 @@ import { useRouter } from "System/Hooks/useRouter"
 import { useMode } from "Utils/Hooks/useMode"
 import { resetPassword } from "Utils/auth"
 import { getENV } from "Utils/getENV"
+import { sanitizeRedirect } from "Utils/sanitizeRedirect"
 import { Formik } from "formik"
 import type React from "react"
 import * as Yup from "yup"
@@ -78,7 +79,11 @@ export const AuthenticationResetPasswordRoute: React.FC<
 
             setMode("Success")
 
-            window.location.assign(query.reset_password_redirect_to || "/login")
+            window.location.assign(
+              sanitizeRedirect(query.reset_password_redirect_to, {
+                fallback: "/login",
+              }),
+            )
           } catch (err) {
             console.error(err)
 
