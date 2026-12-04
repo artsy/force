@@ -6,10 +6,10 @@ import {
   GridColumns,
   SkeletonText,
 } from "@artsy/palette"
-import { useFlag } from "@unleash/proxy-client-react"
 import { getArtistHeaderNumberOfInsights } from "Apps/Artist/Components/ArtistHeader/ArtistHeader"
 import { ArtistCareerHighlightFragmentContainer } from "Apps/Artist/Routes/Overview/Components/ArtistCareerHighlight"
 import { ArtistCareerHighlightRecentShows } from "Apps/Artist/Routes/Overview/Components/ArtistCareerHighlightRecentShows"
+import { useArtistStoryVariant } from "Apps/Artist/Utils/useArtistStoryVariant"
 import {
   getInsightRows,
   getShowRows,
@@ -36,7 +36,7 @@ const ArtistCareerHighlights: FC<
   const { trackEvent } = useTracking()
   const { contextPageOwnerType, contextPageOwnerId, contextPageOwnerSlug } =
     useAnalyticsContext()
-  const isArtistStoryEnabled = useFlag("fireworksq4_artist-story")
+  const { hasStory: isArtistStoryEnabled } = useArtistStoryVariant()
 
   if (!artist) {
     return null
@@ -228,7 +228,7 @@ export const ArtistCareerHighlightsQueryRenderer: FC<
     id: string
   }>
 > = ({ id }) => {
-  const isArtistStoryEnabled = useFlag("fireworksq4_artist-story")
+  const { hasStory: isArtistStoryEnabled } = useArtistStoryVariant()
 
   return (
     <SystemQueryRenderer<ArtistCareerHighlightsQuery>

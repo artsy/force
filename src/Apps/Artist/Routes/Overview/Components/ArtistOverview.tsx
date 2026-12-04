@@ -1,8 +1,8 @@
 import { ActionType, type ClickedCV, ContextModule } from "@artsy/cohesion"
 import { Stack } from "@artsy/palette"
-import { useFlag } from "@unleash/proxy-client-react"
 import { getArtistHeaderNumberOfInsights } from "Apps/Artist/Components/ArtistHeader/ArtistHeader"
 import { getArtistAboutContent } from "Apps/Artist/Routes/Overview/Utils/getArtistAboutContent"
+import { useArtistStoryVariant } from "Apps/Artist/Utils/useArtistStoryVariant"
 import {
   ArtistSeriesRailPlaceholder,
   ArtistSeriesRailQueryRenderer,
@@ -36,7 +36,7 @@ export const ArtistOverviewQueryRenderer: React.FC<
   ArtistOverviewQueryRendererProps
 > = ({ id, lazyLoad, onReady }) => {
   const { handleReady } = useSectionReady({ onReady })
-  const isArtistStoryEnabled = useFlag("fireworksq4_artist-story")
+  const { hasStory: isArtistStoryEnabled } = useArtistStoryVariant()
 
   return (
     <SystemQueryRenderer<ArtistOverviewQueryRendererQuery>
@@ -85,7 +85,7 @@ export const ArtistOverview: React.FC<
   const { contextPageOwnerType, contextPageOwnerId, contextPageOwnerSlug } =
     useAnalyticsContext()
 
-  const isArtistStoryEnabled = useFlag("fireworksq4_artist-story")
+  const { hasStory: isArtistStoryEnabled } = useArtistStoryVariant()
   const hasArtistSeries = (artist.artistSeries?.totalCount ?? 0) > 0
   const hasCurrentShows = (artist.currentShows?.totalCount ?? 0) > 0
   const hasRelatedArtists = (artist.counts?.relatedArtists ?? 0) > 0

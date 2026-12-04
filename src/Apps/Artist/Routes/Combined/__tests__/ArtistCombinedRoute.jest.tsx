@@ -11,6 +11,7 @@ jest.mock("Utils/Hooks/useJump", () => ({
 const mockMarkReady = jest.fn()
 const mockWaitUntil = jest.fn(() => Promise.resolve())
 const mockUseFlag = jest.fn()
+const mockUseVariant = jest.fn()
 
 jest.mock("Utils/Hooks/useSectionReadiness", () => ({
   useSectionReadiness: () => ({
@@ -25,6 +26,7 @@ jest.mock("Utils/Hooks/useIntersectionObserver", () => ({
 }))
 jest.mock("@unleash/proxy-client-react", () => ({
   useFlag: (name: string) => mockUseFlag(name),
+  useVariant: (name: string) => mockUseVariant(name),
 }))
 jest.mock("Apps/Artist/Routes/AuctionResults/ArtistAuctionResults", () => ({
   ArtistAuctionResultsQueryRenderer: () => <div>Auction results section</div>,
@@ -82,7 +84,7 @@ const artist = {
 } as any
 
 const enableArtistStoryFlag = () => {
-  mockUseFlag.mockImplementation(name => name === "fireworksq4_artist-story")
+  mockUseVariant.mockReturnValue({ name: "image-experiment" })
 }
 
 const setLocation = (location: { hash: string; key?: string }) => {
@@ -101,6 +103,7 @@ describe("ArtistCombinedRoute", () => {
     mockMarkReady.mockClear()
     mockWaitUntil.mockClear()
     mockUseFlag.mockReturnValue(false)
+    mockUseVariant.mockReturnValue({ name: "disabled" })
     mockUseJump.mockImplementation(() => ({ jumpTo }))
   })
 

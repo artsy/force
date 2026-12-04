@@ -21,6 +21,7 @@ import { ArtistRelatedGeneCategoriesQueryRenderer } from "Apps/Artist/Routes/Ove
 import { ArtistSocialRailQueryRenderer } from "Apps/Artist/Routes/Overview/Components/ArtistSocialRail"
 import { getArtistAboutContent } from "Apps/Artist/Routes/Overview/Utils/getArtistAboutContent"
 import { ArtistArtworkFilterQueryRenderer } from "Apps/Artist/Routes/WorksForSale/Components/ArtistArtworkFilter"
+import { useArtistStoryVariant } from "Apps/Artist/Utils/useArtistStoryVariant"
 import { Z } from "Apps/Components/constants"
 import { useRouter } from "System/Hooks/useRouter"
 import { useJump } from "Utils/Hooks/useJump"
@@ -46,7 +47,7 @@ const ArtistCombinedRoute: React.FC<
   const isInstagramFeedEnabled = useFlag(
     "hack16_connect-instagram-feed-artist-pages",
   )
-  const isArtistStoryEnabled = useFlag("fireworksq4_artist-story")
+  const { hasStory: isArtistStoryEnabled } = useArtistStoryVariant()
 
   const hasSocial = isInstagramFeedEnabled && !!artist.instagramHandle
 
