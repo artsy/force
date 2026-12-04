@@ -104,6 +104,8 @@ describe("ArtistApp", () => {
       image: { src: "https://example.com/cover.jpg", width: 800, height: 1000 },
     }
 
+    const BIOGRAPHY = { text: "Artist biography.", credit: null }
+
     const renderWithArtist = (artist: Record<string, unknown>) => {
       return renderWithRelay(
         {
@@ -124,15 +126,38 @@ describe("ArtistApp", () => {
         )
       })
 
-      it("shows the Story header for an artist with an image, even without a Story", () => {
-        renderWithArtist({ coverArtwork: COVER_ARTWORK })
+      it("shows the Story header for an artist with an image and a bio, even without a Story", () => {
+        renderWithArtist({
+          coverArtwork: COVER_ARTWORK,
+          biographyBlurb: BIOGRAPHY,
+        })
 
         expect(screen.getByTestId("artist-story-header")).toBeInTheDocument()
         expect(screen.queryByTestId("artist-header")).not.toBeInTheDocument()
       })
 
-      it("keeps today's header for an artist with no image", () => {
-        renderWithArtist({})
+      it("keeps today's header for an artist with a bio but no image", () => {
+        renderWithArtist({ biographyBlurb: BIOGRAPHY })
+
+        expect(screen.getByTestId("artist-header")).toBeInTheDocument()
+        expect(
+          screen.queryByTestId("artist-story-header"),
+        ).not.toBeInTheDocument()
+      })
+    })
+
+    describe("with the fireworksq4_artist-story flag on", () => {
+      beforeEach(() => {
+        mockUseFlag.mockImplementation(
+          flag => flag === "fireworksq4_artist-story",
+        )
+      })
+
+      it("keeps today's header for an artist with an image but no bio", () => {
+        renderWithArtist({
+          coverArtwork: COVER_ARTWORK,
+          biographyBlurb: { text: "", credit: null },
+        })
 
         expect(screen.getByTestId("artist-header")).toBeInTheDocument()
         expect(
