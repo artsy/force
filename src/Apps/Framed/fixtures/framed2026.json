@@ -1,0 +1,255 @@
+{
+  "user": {
+    "firstName": "Maya",
+    "artworksViewed": 1284,
+    "artistsCaught": 163,
+    "daysWithArt": 94,
+    "busiestMonth": "October",
+    "topMedium": "photography"
+  },
+  "hero": [
+    {
+      "slug": "diambe-quando-eu-chegar-em-casa-ix",
+      "title": "Quando eu chegar em casa IX",
+      "date": "2026",
+      "artistNames": "Diambe",
+      "partner": {
+        "name": "Simões de Assis"
+      },
+      "saleMessage": "Price on request",
+      "image": {
+        "url": "https://d32dm0rphc51dk.cloudfront.net/GFHc3JyHDO6XSS61LJ3HYA/larger.jpg",
+        "aspectRatio": 0.67,
+        "width": 1280,
+        "height": 1920
+      },
+      "href": "/artwork/diambe-quando-eu-chegar-em-casa-ix"
+    },
+    {
+      "slug": "paolo-pibi-liminal-1",
+      "title": "Liminal",
+      "date": "2025",
+      "artistNames": "Paolo Pibi",
+      "partner": {
+        "name": "Gallery Poulsen"
+      },
+      "saleMessage": "Price on request",
+      "image": {
+        "url": "https://d32dm0rphc51dk.cloudfront.net/dr88TKT2seHkl0WCP0vqSg/larger.jpg",
+        "aspectRatio": 0.8,
+        "width": 2400,
+        "height": 3000
+      },
+      "href": "/artwork/paolo-pibi-liminal-1"
+    },
+    {
+      "slug": "kriss-munsya-dreams-tonite-1",
+      "title": "Dreams Tonite",
+      "date": "2020",
+      "artistNames": "Kriss Munsya",
+      "partner": {
+        "name": "Galerie Robertson Arès"
+      },
+      "saleMessage": "US$3,250",
+      "image": {
+        "url": "https://d32dm0rphc51dk.cloudfront.net/D_j8XvfBsx_rC11XQMlRVA/larger.jpg",
+        "aspectRatio": 1,
+        "width": 1200,
+        "height": 1200
+      },
+      "href": "/artwork/kriss-munsya-dreams-tonite-1"
+    }
+  ],
+  "topArtist": {
+    "artist": {
+      "slug": "diambe",
+      "name": "Diambe",
+      "nationality": "Brazilian",
+      "href": "/artist/diambe",
+      "image": {
+        "url": "https://d32dm0rphc51dk.cloudfront.net/IYpogjzEgSuMa3rS7uyJtw/larger.jpg",
+        "aspectRatio": 0.67,
+        "width": 1280,
+        "height": 1920
+      }
+    },
+    "featureArtwork": {
+      "slug": "diambe-honeycomb-ii",
+      "title": "Honeycomb II",
+      "date": "2024",
+      "artistNames": "Diambe",
+      "partner": {
+        "name": "Simões de Assis"
+      },
+      "saleMessage": "Price on request",
+      "image": {
+        "url": "https://d32dm0rphc51dk.cloudfront.net/2PHyYv0SGQR7saVAsfLt6Q/larger.jpg",
+        "aspectRatio": 0.67,
+        "width": 1280,
+        "height": 1920
+      },
+      "href": "/artwork/diambe-honeycomb-ii"
+    }
+  },
+  "freshDiscoveries": [
+    {
+      "slug": "wifredo-lam",
+      "name": "Wifredo Lam",
+      "nationality": "Cuban",
+      "href": "/artist/wifredo-lam",
+      "image": {
+        "url": "https://d32dm0rphc51dk.cloudfront.net/El0p1ilMuh-CCp4tgmcaLw/larger.jpg",
+        "aspectRatio": 0.72,
+        "width": 2665,
+        "height": 3706
+      }
+    },
+    {
+      "slug": "kriss-munsya",
+      "name": "Kriss Munsya",
+      "nationality": "Belgian",
+      "href": "/artist/kriss-munsya",
+      "image": {
+        "url": "https://d32dm0rphc51dk.cloudfront.net/fk8f0HjCPYK2gPrAq4PfvQ/larger.jpg",
+        "aspectRatio": 0.67,
+        "width": 860,
+        "height": 1278
+      }
+    },
+    {
+      "slug": "tracey-emin",
+      "name": "Tracey Emin",
+      "nationality": "British",
+      "href": "/artist/tracey-emin",
+      "image": {
+        "url": "https://d32dm0rphc51dk.cloudfront.net/4WkCQAogc33MMnFVqNhPbQ/larger.jpg",
+        "aspectRatio": 0.7,
+        "width": 2065,
+        "height": 2953
+      }
+    }
+  ],
+  "galleryWall": {
+    "firstDiscovery": {
+      "slug": "wifredo-lam-animaux-fantastiques",
+      "title": "Animaux fantastiques",
+      "date": "1960-1970",
+      "artistNames": "Wifredo Lam",
+      "partner": {
+        "name": "ARTIN Space 樂藝居"
+      },
+      "saleMessage": "US$2,000",
+      "image": {
+        "url": "https://d32dm0rphc51dk.cloudfront.net/ujkaAywK8SwQUD4WAg2Lrg/larger.jpg",
+        "aspectRatio": 0.8,
+        "width": 2440,
+        "height": 3061
+      },
+      "href": "/artwork/wifredo-lam-animaux-fantastiques"
+    },
+    "newestAddition": {
+      "slug": "tracey-emin-just-waiting-2022",
+      "title": "Just Waiting (2022)",
+      "date": "2022",
+      "artistNames": "Tracey Emin",
+      "partner": {
+        "name": "Lougher Contemporary"
+      },
+      "saleMessage": "£5,950",
+      "image": {
+        "url": "https://d32dm0rphc51dk.cloudfront.net/zUhVayOqjY_lMmrKKzzStQ/larger.jpg",
+        "aspectRatio": 1,
+        "width": 2048,
+        "height": 2048
+      },
+      "href": "/artwork/tracey-emin-just-waiting-2022"
+    },
+    "centerpiece": {
+      "slug": "diambe-quando-eu-chegar-em-casa-ix",
+      "title": "Quando eu chegar em casa IX",
+      "date": "2026",
+      "artistNames": "Diambe",
+      "partner": {
+        "name": "Simões de Assis"
+      },
+      "saleMessage": "Price on request",
+      "image": {
+        "url": "https://d32dm0rphc51dk.cloudfront.net/GFHc3JyHDO6XSS61LJ3HYA/larger.jpg",
+        "aspectRatio": 0.67,
+        "width": 1280,
+        "height": 1920
+      },
+      "href": "/artwork/diambe-quando-eu-chegar-em-casa-ix"
+    },
+    "commonThread": {
+      "slug": "kriss-munsya-dreams-tonite-1",
+      "title": "Dreams Tonite",
+      "date": "2020",
+      "artistNames": "Kriss Munsya",
+      "partner": {
+        "name": "Galerie Robertson Arès"
+      },
+      "saleMessage": "US$3,250",
+      "image": {
+        "url": "https://d32dm0rphc51dk.cloudfront.net/D_j8XvfBsx_rC11XQMlRVA/larger.jpg",
+        "aspectRatio": 1,
+        "width": 1200,
+        "height": 1200
+      },
+      "href": "/artwork/kriss-munsya-dreams-tonite-1"
+    }
+  },
+  "recommendations": [
+    {
+      "slug": "leonor-fini-eurydice",
+      "title": "Eurydice",
+      "date": "1963",
+      "artistNames": "Leonor Fini",
+      "partner": {
+        "name": "Trium Art Gallery"
+      },
+      "saleMessage": "€470",
+      "image": {
+        "url": "https://d32dm0rphc51dk.cloudfront.net/5shDv0-AaB4DZSgAQ8o9hg/larger.jpg",
+        "aspectRatio": 0.77,
+        "width": 2317,
+        "height": 3000
+      },
+      "href": "/artwork/leonor-fini-eurydice"
+    },
+    {
+      "slug": "betye-saar-betye-saar-hand-signed-and-inscribed-photograph",
+      "title": "Betye Saar - hand signed and inscribed photograph",
+      "date": "1994",
+      "artistNames": "Betye Saar",
+      "partner": {
+        "name": "Alpha 137 Gallery"
+      },
+      "saleMessage": "US$5,500",
+      "image": {
+        "url": "https://d32dm0rphc51dk.cloudfront.net/66ruAYPhiowzNpLbWPno6Q/larger.jpg",
+        "aspectRatio": 1.08,
+        "width": 2048,
+        "height": 1894
+      },
+      "href": "/artwork/betye-saar-betye-saar-hand-signed-and-inscribed-photograph"
+    },
+    {
+      "slug": "sammi-lynch-embers-2",
+      "title": "Embers",
+      "date": "2023",
+      "artistNames": "Sammi Lynch",
+      "partner": {
+        "name": "Soho Revue"
+      },
+      "saleMessage": "£850",
+      "image": {
+        "url": "https://d32dm0rphc51dk.cloudfront.net/xCVtUzdz6jnq4UdGA88CtA/larger.jpg",
+        "aspectRatio": 1.16,
+        "width": 6000,
+        "height": 5184
+      },
+      "href": "/artwork/sammi-lynch-embers-2"
+    }
+  ]
+}
