@@ -15,38 +15,17 @@ describe("AuthenticationResetPasswordRoute", () => {
   const mockResetPassword = resetPassword as jest.Mock
   const mockGetENV = getENV as jest.Mock
 
-  beforeEach(() => {
-    mockUseRouter.mockImplementation(() => ({ match: {} }))
+  let query: Record<string, string> = {}
 
-    mockResetPassword.mockImplementation(() => {
-      return Promise.resolve()
-    })
-
-    mockLocation()
-
-    mockGetENV.mockImplementation(() => {
-      return "token"
-    })
-
+  const renderRoute = () => {
     render(
       <MockBoot>
         <AuthenticationResetPasswordRoute />
       </MockBoot>,
     )
-  })
+  }
 
-  afterEach(() => {
-    mockUseRouter.mockRestore()
-    mockResetPassword.mockRestore()
-    resetMockLocation()
-  })
-
-  it("renders the form", async () => {
-    expect(screen.getByText("Change Your Password")).toBeInTheDocument()
-    expect(screen.getByText("Change My Password")).toBeInTheDocument()
-  })
-
-  it("resets the password and redirects", async () => {
+  const submitForm = async () => {
     fireEvent.change(screen.getByPlaceholderText("New password"), {
       target: { name: "password", value: "Secretsecret1" },
     })
@@ -59,12 +38,82 @@ describe("AuthenticationResetPasswordRoute", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Password Updated")).toBeInTheDocument()
+    })
+  }
 
-      expect(mockResetPassword).toBeCalledWith({
-        password: "Secretsecret1",
-        passwordConfirmation: "Secretsecret1",
-        resetPasswordToken: "token", // pragma: allowlist secret
-      })
+  beforeEach(() => {
+    query = {}
+
+    mockUseRouter.mockImplementation(() => ({ match: { location: { query } } }))
+
+    mockResetPassword.mockImplementation(() => {
+      return Promise.resolve()
+    })
+
+    mockLocation()
+
+    mockGetENV.mockImplementation(() => {
+      return "token"
+    })
+  })
+
+  afterEach(() => {
+    mockUseRouter.mockRestore()
+    mockResetPassword.mockRestore()
+    resetMockLocation()
+  })
+
+  it("renders the form", async () => {
+    renderRoute()
+
+    expect(screen.getByText("Change Your Password")).toBeInTheDocument()
+    expect(screen.getByText("Change My Password")).toBeInTheDocument()
+  })
+
+  it("resets the password and redirects", async () => {
+    renderRoute()
+
+    await submitForm()
+
+    expect(mockResetPassword).toBeCalledWith({
+      password: "Secretsecret1",
+      passwordConfirmation: "Secretsecret1",
+      resetPasswordToken: "token", // pragma: allowlist secret
+    })
+
+    expect(window.location.assign).toBeCalledWith("/login")
+  })
+
+  describe("redirects only to allowed destinations after reset", () => {
+    it.each([
+      ["a non-http scheme", "javascript:alert(1)"],
+      ["an unrecognized host", "https://evil.example/"],
+    ])("uses /login for %s", async (_label, value) => {
+      query = { reset_password_redirect_to: value }
+      renderRoute()
+
+      await submitForm()
+
+      expect(window.location.assign).toBeCalledTimes(1)
+      expect(window.location.assign).toBeCalledWith("/login")
+    })
+
+    it.each(["/", "/artists", "https://www.artsy.net/x"])(
+      "still redirects to %s",
+      async value => {
+        query = { reset_password_redirect_to: value }
+        renderRoute()
+
+        await submitForm()
+
+        expect(window.location.assign).toBeCalledWith(value)
+      },
+    )
+
+    it("falls back to /login when no destination is given", async () => {
+      renderRoute()
+
+      await submitForm()
 
       expect(window.location.assign).toBeCalledWith("/login")
     })

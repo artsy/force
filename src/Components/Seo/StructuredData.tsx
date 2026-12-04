@@ -8,7 +8,11 @@ interface StructuredDataProps {
 }
 
 export const StructuredData = ({ schemaData }: StructuredDataProps) => {
-  const schemaContent = JSON.stringify(schemaData, null, 2)
+  // Escape "<" so field values cannot close the script element
+  const schemaContent = JSON.stringify(schemaData, null, 2).replace(
+    /</g,
+    "\\u003c",
+  )
   const dangerousHtml = { __html: schemaContent }
 
   return (
