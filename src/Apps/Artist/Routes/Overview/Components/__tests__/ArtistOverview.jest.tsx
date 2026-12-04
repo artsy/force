@@ -1,5 +1,5 @@
 import { screen } from "@testing-library/react"
-import { useFlag } from "@unleash/proxy-client-react"
+import { useVariant } from "@unleash/proxy-client-react"
 import { ArtistOverviewFragmentContainer } from "Apps/Artist/Routes/Overview/Components/ArtistOverview"
 import { MockBoot } from "DevTools/MockBoot"
 import { setupTestWrapperTL } from "DevTools/setupTestWrapperTL"
@@ -7,7 +7,7 @@ import { graphql } from "react-relay"
 
 jest.unmock("react-relay")
 jest.mock("react-tracking")
-jest.mock("@unleash/proxy-client-react", () => ({ useFlag: jest.fn() }))
+jest.mock("@unleash/proxy-client-react", () => ({ useVariant: jest.fn() }))
 
 jest.mock("Apps/Artist/Components/ArtistHeader/ArtistHeader", () => ({
   getArtistHeaderNumberOfInsights: () => 0,
@@ -66,14 +66,19 @@ describe("ArtistOverview", () => {
   }
 
   beforeEach(() => {
-    ;(useFlag as jest.Mock).mockReturnValue(true)
+    ;(useVariant as jest.Mock).mockReturnValue({ name: "image-experiment" })
   })
 
-  it("shows highlights when the flag is on", () => {
-    renderWithRelay({ Artist: () => artist })
+  it.each(["image-experiment", "video-experiment"])(
+    "shows highlights in %s",
+    name => {
+      ;(useVariant as jest.Mock).mockReturnValue({ name })
 
-    expect(screen.getByText("Highlights section")).toBeInTheDocument()
-  })
+      renderWithRelay({ Artist: () => artist })
+
+      expect(screen.getByText("Highlights section")).toBeInTheDocument()
+    },
+  )
 
   it.each([
     ["solo shows", { soloShows: { totalCount: 1 } }],
@@ -113,8 +118,8 @@ describe("ArtistOverview", () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it("keeps today's section when the flag is off", () => {
-    ;(useFlag as jest.Mock).mockReturnValue(false)
+  it.each(["control", "disabled"])("keeps today's section in %s", name => {
+    ;(useVariant as jest.Mock).mockReturnValue({ name })
 
     renderWithRelay({ Artist: () => ({ ...artist, ...relatedRails }) })
 

@@ -6,10 +6,10 @@ import {
   GridColumns,
   SkeletonText,
 } from "@artsy/palette"
-import { useFlag } from "@unleash/proxy-client-react"
 import { getArtistHeaderNumberOfInsights } from "Apps/Artist/Components/ArtistHeader/ArtistHeader"
 import { ArtistCareerHighlightFragmentContainer } from "Apps/Artist/Routes/Overview/Components/ArtistCareerHighlight"
 import { ArtistCareerHighlightRecentShows } from "Apps/Artist/Routes/Overview/Components/ArtistCareerHighlightRecentShows"
+import { useArtistStoryVariant } from "Apps/Artist/Utils/useArtistStoryVariant"
 import {
   getInsightRows,
   getShowRows,
@@ -36,7 +36,7 @@ const ArtistCareerHighlights: FC<
   const { trackEvent } = useTracking()
   const { contextPageOwnerType, contextPageOwnerId, contextPageOwnerSlug } =
     useAnalyticsContext()
-  const isArtistStoryEnabled = useFlag("fireworksq4_artist-story")
+  const { hasStory } = useArtistStoryVariant()
 
   if (!artist) {
     return null
@@ -44,12 +44,12 @@ const ArtistCareerHighlights: FC<
 
   const hasEditorial = (artist.articlesConnection?.totalCount ?? 0) > 0
 
-  const showRows = isArtistStoryEnabled ? getShowRows(artist) : []
+  const showRows = hasStory ? getShowRows(artist) : []
   const allInsights = [...getInsightRows(artist.insights ?? []), ...showRows]
-  const insights = isArtistStoryEnabled
+  const insights = hasStory
     ? allInsights
     : allInsights.slice(
-        getArtistHeaderNumberOfInsights({ hasEditorial, isArtistStoryEnabled }),
+        getArtistHeaderNumberOfInsights({ hasEditorial, hasStory }),
       )
 
   if (allInsights.length === 0) {
@@ -228,12 +228,12 @@ export const ArtistCareerHighlightsQueryRenderer: FC<
     id: string
   }>
 > = ({ id }) => {
-  const isArtistStoryEnabled = useFlag("fireworksq4_artist-story")
+  const { hasStory } = useArtistStoryVariant()
 
   return (
     <SystemQueryRenderer<ArtistCareerHighlightsQuery>
       lazyLoad
-      variables={{ id, isArtistStoryEnabled }}
+      variables={{ id, isArtistStoryEnabled: hasStory }}
       placeholder={<ArtistCareerHighlightsPlaceholder />}
       query={graphql`
         query ArtistCareerHighlightsQuery(

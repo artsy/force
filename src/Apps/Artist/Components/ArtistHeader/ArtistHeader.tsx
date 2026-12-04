@@ -21,7 +21,6 @@ import {
   Stack,
   Text,
 } from "@artsy/palette"
-import { useFlag } from "@unleash/proxy-client-react"
 import { ArtistHeaderEditorial } from "Apps/Artist/Components/ArtistHeader/ArtistHeaderEditorial"
 import {
   ArtistHeaderImageFragmentContainer,
@@ -34,6 +33,7 @@ import {
   useHasArtistStylesAndTechniques,
 } from "Apps/Artist/Components/ArtistHeader/ArtistStylesAndTechniques"
 import { ArtistCareerHighlightFragmentContainer } from "Apps/Artist/Routes/Overview/Components/ArtistCareerHighlight"
+import { useArtistStoryVariant } from "Apps/Artist/Utils/useArtistStoryVariant"
 import { FollowButtonInlineCount } from "Components/FollowButton/Button"
 import { FollowArtistButtonQueryRenderer } from "Components/FollowButton/FollowArtistButton"
 import { ProgressiveOnboardingFollowArtist } from "Components/ProgressiveOnboarding/ProgressiveOnboardingFollowArtist"
@@ -56,7 +56,7 @@ const ArtistHeader: React.FC<React.PropsWithChildren<ArtistHeaderProps>> = ({
   const { contextPageOwnerType, contextPageOwnerId, contextPageOwnerSlug } =
     useAnalyticsContext()
   const hasStylesAndTechniques = useHasArtistStylesAndTechniques(artist)
-  const isArtistStoryEnabled = useFlag("fireworksq4_artist-story")
+  const { hasStory } = useArtistStoryVariant()
   const instagramHandle = artist.instagramHandle?.trim() || null
 
   const image = artist.coverArtwork?.image
@@ -72,7 +72,7 @@ const ArtistHeader: React.FC<React.PropsWithChildren<ArtistHeaderProps>> = ({
   const hasEditorial = (artist.articlesConnection?.totalCount ?? 0) > 0
   const insights = artist.insights.slice(
     0,
-    getArtistHeaderNumberOfInsights({ hasEditorial, isArtistStoryEnabled }),
+    getArtistHeaderNumberOfInsights({ hasEditorial, hasStory }),
   )
   const hasInsights = insights.length > 0
   const hasRightDetails =
@@ -449,12 +449,12 @@ export const ARTIST_HEADER_NUMBER_OF_INSIGHTS_WITH_EDITORIAL = 2
 
 export const getArtistHeaderNumberOfInsights = ({
   hasEditorial,
-  isArtistStoryEnabled,
+  hasStory,
 }: {
   hasEditorial: boolean
-  isArtistStoryEnabled: boolean
+  hasStory: boolean
 }): number => {
-  if (isArtistStoryEnabled) {
+  if (hasStory) {
     return 0
   }
 

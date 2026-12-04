@@ -1,7 +1,10 @@
 import { screen } from "@testing-library/react"
-import { useFlag } from "@unleash/proxy-client-react"
+import { useVariant } from "@unleash/proxy-client-react"
 import { ArtistApp } from "Apps/Artist/ArtistApp"
+import { useArtistStoryVariant } from "Apps/Artist/Utils/useArtistStoryVariant"
 import { setupTestWrapperTL } from "DevTools/setupTestWrapperTL"
+import { useRouter } from "System/Hooks/useRouter"
+import { useTrackFeatureVariantOnMount } from "System/Hooks/useTrackFeatureVariant"
 import { findCurrentRoute } from "System/Router/Utils/routeUtils"
 import type { ArtistAppTestQuery } from "__generated__/ArtistAppTestQuery.graphql"
 import { graphql } from "react-relay"
@@ -9,6 +12,11 @@ import { graphql } from "react-relay"
 jest.unmock("react-relay")
 
 jest.mock("System/Router/Utils/routeUtils")
+jest.mock("System/Hooks/useRouter")
+
+jest.mock("System/Hooks/useTrackFeatureVariant", () => ({
+  useTrackFeatureVariantOnMount: jest.fn(),
+}))
 
 jest.mock("Apps/Artist/Components/ArtistMeta/ArtistMeta", () => ({
   ArtistMetaFragmentContainer: () => null,
@@ -26,12 +34,33 @@ jest.mock("../Components/ArtistBackLink.tsx", () => ({
   ArtistBackLinkFragmentContainer: () => null,
 }))
 
+// Stands in for the page body, which reads the same hook
+const HasStoryProbe = () => {
+  const { hasStory } = useArtistStoryVariant()
+
+  return <div data-testid="has-story">{String(hasStory)}</div>
+}
+
 describe("ArtistApp", () => {
   const mockfindCurrentRoute = findCurrentRoute as jest.Mock
-  const mockUseFlag = useFlag as jest.Mock
+  const mockUseVariant = useVariant as jest.Mock
+  const mockTrackVariant = useTrackFeatureVariantOnMount as jest.Mock
+  const mockUseRouter = useRouter as jest.Mock
+
+  beforeEach(() => {
+    mockUseRouter.mockReturnValue({
+      match: { params: { artistID: "artist-slug" } },
+    })
+  })
 
   const { renderWithRelay } = setupTestWrapperTL<ArtistAppTestQuery>({
-    Component: ArtistApp,
+    Component: props => {
+      return (
+        <ArtistApp artist={props.artist!}>
+          <HasStoryProbe />
+        </ArtistApp>
+      )
+    },
     query: graphql`
       query ArtistAppTestQuery @relay_test_operation {
         artist(id: "example") {
@@ -96,7 +125,7 @@ describe("ArtistApp", () => {
     })
 
     afterEach(() => {
-      mockUseFlag.mockReturnValue(false)
+      mockUseVariant.mockReturnValue({ name: "disabled" })
     })
 
     const COVER_ARTWORK = {
@@ -106,10 +135,22 @@ describe("ArtistApp", () => {
 
     const BIOGRAPHY = { text: "Artist biography.", credit: null }
 
+    const INELIGIBLE_ARTISTS: [string, Record<string, unknown>][] = [
+      ["a bio but no image", { biographyBlurb: BIOGRAPHY }],
+      [
+        "an image but no bio",
+        {
+          coverArtwork: COVER_ARTWORK,
+          biographyBlurb: { text: "", credit: null },
+        },
+      ],
+    ]
+
     const renderWithArtist = (artist: Record<string, unknown>) => {
       return renderWithRelay(
         {
           Artist: () => ({
+            slug: "artist-slug",
             featuredStory: null,
             coverArtwork: null,
             ...artist,
@@ -119,62 +160,119 @@ describe("ArtistApp", () => {
       )
     }
 
-    describe("with the fireworksq4_artist-story flag on", () => {
-      beforeEach(() => {
-        mockUseFlag.mockImplementation(
-          flag => flag === "fireworksq4_artist-story",
+    describe.each(["image-experiment", "video-experiment"])(
+      "in the %s variant",
+      name => {
+        beforeEach(() => {
+          mockUseVariant.mockReturnValue({ name })
+        })
+
+        it("shows the Story header for an artist with an image and a bio, even without a Story", () => {
+          renderWithArtist({
+            coverArtwork: COVER_ARTWORK,
+            biographyBlurb: BIOGRAPHY,
+          })
+
+          expect(screen.getByTestId("artist-story-header")).toBeInTheDocument()
+          expect(screen.queryByTestId("artist-header")).not.toBeInTheDocument()
+        })
+
+        it("shows the story body for an artist with an image and a bio", () => {
+          renderWithArtist({
+            coverArtwork: COVER_ARTWORK,
+            biographyBlurb: BIOGRAPHY,
+          })
+
+          expect(screen.getByTestId("has-story")).toHaveTextContent("true")
+        })
+
+        it("tracks the variant for an artist with an image and a bio", () => {
+          renderWithArtist({
+            coverArtwork: COVER_ARTWORK,
+            biographyBlurb: BIOGRAPHY,
+          })
+
+          expect(mockTrackVariant).toHaveBeenLastCalledWith({
+            experimentName: "fireworksq4_artist-story",
+            variantName: name,
+          })
+        })
+
+        it("skips tracking while the route points at a different artist than the loaded data", () => {
+          mockUseRouter.mockReturnValue({
+            match: { params: { artistID: "next-artist-slug" } },
+          })
+
+          renderWithArtist({
+            coverArtwork: COVER_ARTWORK,
+            biographyBlurb: BIOGRAPHY,
+          })
+
+          expect(mockTrackVariant).toHaveBeenLastCalledWith({
+            experimentName: "fireworksq4_artist-story",
+            variantName: "disabled",
+          })
+        })
+
+        it.each(INELIGIBLE_ARTISTS)(
+          "keeps today's page and skips tracking for an artist with %s",
+          (_, artist) => {
+            renderWithArtist(artist)
+
+            expect(screen.getByTestId("artist-header")).toBeInTheDocument()
+            expect(
+              screen.queryByTestId("artist-story-header"),
+            ).not.toBeInTheDocument()
+            expect(screen.getByTestId("has-story")).toHaveTextContent("false")
+            expect(mockTrackVariant).toHaveBeenLastCalledWith({
+              experimentName: "fireworksq4_artist-story",
+              variantName: "disabled",
+            })
+          },
         )
+      },
+    )
+
+    describe("in the control variant", () => {
+      beforeEach(() => {
+        mockUseVariant.mockReturnValue({ name: "control" })
       })
 
-      it("shows the Story header for an artist with an image and a bio, even without a Story", () => {
+      it("shows today's header even with an image and a bio", () => {
         renderWithArtist({
           coverArtwork: COVER_ARTWORK,
           biographyBlurb: BIOGRAPHY,
         })
 
-        expect(screen.getByTestId("artist-story-header")).toBeInTheDocument()
-        expect(screen.queryByTestId("artist-header")).not.toBeInTheDocument()
-      })
-
-      it("keeps today's header for an artist with a bio but no image", () => {
-        renderWithArtist({ biographyBlurb: BIOGRAPHY })
-
         expect(screen.getByTestId("artist-header")).toBeInTheDocument()
         expect(
           screen.queryByTestId("artist-story-header"),
         ).not.toBeInTheDocument()
       })
-    })
 
-    describe("with the fireworksq4_artist-story flag on", () => {
-      beforeEach(() => {
-        mockUseFlag.mockImplementation(
-          flag => flag === "fireworksq4_artist-story",
-        )
-      })
-
-      it("keeps today's header for an artist with an image but no bio", () => {
+      it("tracks the variant for an artist with an image and a bio", () => {
         renderWithArtist({
           coverArtwork: COVER_ARTWORK,
-          biographyBlurb: { text: "", credit: null },
+          biographyBlurb: BIOGRAPHY,
         })
 
-        expect(screen.getByTestId("artist-header")).toBeInTheDocument()
-        expect(
-          screen.queryByTestId("artist-story-header"),
-        ).not.toBeInTheDocument()
+        expect(mockTrackVariant).toHaveBeenLastCalledWith({
+          experimentName: "fireworksq4_artist-story",
+          variantName: "control",
+        })
       })
-    })
 
-    describe("with the flag off", () => {
-      it("shows today's header even with an image", () => {
-        renderWithArtist({ coverArtwork: COVER_ARTWORK })
+      it.each(INELIGIBLE_ARTISTS)(
+        "skips tracking for an artist with %s",
+        (_, artist) => {
+          renderWithArtist(artist)
 
-        expect(screen.getByTestId("artist-header")).toBeInTheDocument()
-        expect(
-          screen.queryByTestId("artist-story-header"),
-        ).not.toBeInTheDocument()
-      })
+          expect(mockTrackVariant).toHaveBeenLastCalledWith({
+            experimentName: "fireworksq4_artist-story",
+            variantName: "disabled",
+          })
+        },
+      )
     })
   })
 })
