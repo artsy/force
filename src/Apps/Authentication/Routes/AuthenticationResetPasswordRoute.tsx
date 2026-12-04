@@ -79,12 +79,9 @@ export const AuthenticationResetPasswordRoute: React.FC<
 
             setMode("Success")
 
-            const redirectTo = sanitizeRedirect(
-              query.reset_password_redirect_to,
+            window.location.assign(
+              sanitizeRedirect(query.reset_password_redirect_to, "/login"),
             )
-
-            // sanitizeRedirect falls back to "/", but this flow lands on login
-            window.location.assign(redirectTo === "/" ? "/login" : redirectTo)
           } catch (err) {
             console.error(err)
 

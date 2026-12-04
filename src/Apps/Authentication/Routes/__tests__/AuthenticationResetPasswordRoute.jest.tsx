@@ -73,27 +73,15 @@ describe("AuthenticationResetPasswordRoute", () => {
   it("resets the password and redirects", async () => {
     renderRoute()
 
-    fireEvent.change(screen.getByPlaceholderText("New password"), {
-      target: { name: "password", value: "Secretsecret1" },
+    await submitForm()
+
+    expect(mockResetPassword).toBeCalledWith({
+      password: "Secretsecret1",
+      passwordConfirmation: "Secretsecret1",
+      resetPasswordToken: "token", // pragma: allowlist secret
     })
 
-    fireEvent.change(screen.getByPlaceholderText("Confirm new password"), {
-      target: { name: "passwordConfirmation", value: "Secretsecret1" },
-    })
-
-    fireEvent.submit(screen.getByText("Change My Password"))
-
-    await waitFor(() => {
-      expect(screen.getByText("Password Updated")).toBeInTheDocument()
-
-      expect(mockResetPassword).toBeCalledWith({
-        password: "Secretsecret1",
-        passwordConfirmation: "Secretsecret1",
-        resetPasswordToken: "token", // pragma: allowlist secret
-      })
-
-      expect(window.location.assign).toBeCalledWith("/login")
-    })
+    expect(window.location.assign).toBeCalledWith("/login")
   })
 
   describe("redirects only to allowed destinations after reset", () => {
@@ -110,7 +98,7 @@ describe("AuthenticationResetPasswordRoute", () => {
       expect(window.location.assign).toBeCalledWith("/login")
     })
 
-    it.each(["/artists", "https://www.artsy.net/x"])(
+    it.each(["/", "/artists", "https://www.artsy.net/x"])(
       "still redirects to %s",
       async value => {
         query = { reset_password_redirect_to: value }
