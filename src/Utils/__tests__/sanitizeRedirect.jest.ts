@@ -56,13 +56,17 @@ describe("sanitizeRedirect", () => {
   })
 
   it("uses a custom fallback for empty and blocked addresses", () => {
-    expect(sanitizeRedirect(undefined, "/login")).toEqual("/login")
-    expect(sanitizeRedirect("http://google.com", "/login")).toEqual("/login")
+    const options = { fallback: "/login" }
+
+    expect(sanitizeRedirect(undefined, options)).toEqual("/login")
+    expect(sanitizeRedirect("http://google.com", options)).toEqual("/login")
   })
 
   it("keeps an allowed address even when a fallback is given", () => {
-    expect(sanitizeRedirect("/", "/login")).toEqual("/")
-    expect(sanitizeRedirect("/path", "/login")).toEqual("/path")
+    const options = { fallback: "/login" }
+
+    expect(sanitizeRedirect("/", options)).toEqual("/")
+    expect(sanitizeRedirect("/path", options)).toEqual("/path")
   })
 
   it("blocks external links not whitelisted; redirects to root", () => {

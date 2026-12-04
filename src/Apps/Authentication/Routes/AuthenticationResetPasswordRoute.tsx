@@ -80,7 +80,9 @@ export const AuthenticationResetPasswordRoute: React.FC<
             setMode("Success")
 
             window.location.assign(
-              sanitizeRedirect(query.reset_password_redirect_to, "/login"),
+              sanitizeRedirect(query.reset_password_redirect_to, {
+                fallback: "/login",
+              }),
             )
           } catch (err) {
             console.error(err)

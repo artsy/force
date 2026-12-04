@@ -63,9 +63,13 @@ const safeAddress = (address: string) => {
 /**
  * Extracted from unmaintained passport directory
  */
+interface SanitizeRedirectOptions {
+  fallback?: string
+}
+
 export const sanitizeRedirect = (
   address?: string,
-  fallback = REDIRECT_FALLBACK,
+  { fallback = REDIRECT_FALLBACK }: SanitizeRedirectOptions = {},
 ) => {
   if (!address) return fallback
 
