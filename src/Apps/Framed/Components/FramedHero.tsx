@@ -2,6 +2,7 @@ import ArtsyLogoIcon from "@artsy/icons/ArtsyLogoIcon"
 import { Box, Flex, Text } from "@artsy/palette"
 import {
   FRAMED_COLORS,
+  FramedBand,
   FramedImageBox,
   framedAlt,
 } from "Apps/Framed/Components/FramedShared"
@@ -9,14 +10,13 @@ import type { FramedArtwork, FramedUser } from "Apps/Framed/framedTypes"
 import type * as React from "react"
 
 /**
- * Frame specs, left to right. `width` is the image width as a % of the mat's
- * content box (the spec's 16%, 19% and 20% of the column, scaled up by the
- * mat's ~1.115 margin + padding ratio). `ratio` is width / height.
+ * Frame specs, left to right, from the v8 · Palette design. `width` is the
+ * image width as a % of the mat's content box; `ratio` is width / height.
  */
 const FRAMES = [
-  { color: "mono0", width: 17.8, ratio: "16 / 24", crop: [160, 240] },
-  { color: "mono100", width: 21.2, ratio: "19 / 28", crop: [190, 280] },
-  { color: "mono0", width: 22.3, ratio: "1 / 1", crop: [200, 200] },
+  { color: "mono0", width: 21, ratio: "21 / 31", crop: [210, 310] },
+  { color: "mono100", width: 25, ratio: "25 / 36", crop: [250, 360] },
+  { color: "mono0", width: 26, ratio: "1 / 1", crop: [260, 260] },
 ] as const
 
 interface FramedHeroProps {
@@ -26,44 +26,48 @@ interface FramedHeroProps {
 
 export const FramedHero: React.FC<FramedHeroProps> = ({ user, artworks }) => {
   return (
-    <Flex
-      as="section"
-      flexDirection="column"
-      alignItems="center"
+    <FramedBand
+      band={FRAMED_COLORS.ink}
       gap={[2, 4]}
-      bg={FRAMED_COLORS.ink}
       py={4}
       px={[2, 4]}
     >
-      <ArtsyLogoIcon fill="mono0" height={20} width={59} aria-label="Artsy" />
+      <ArtsyLogoIcon
+        fill="mono0"
+        height={20}
+        width={59}
+        alignSelf="center"
+        aria-label="Artsy"
+      />
 
-      <Text
-        as="h1"
-        variant={["xl", "xxl"]}
-        color="mono0"
-        fontWeight="normal"
-        textAlign="center"
-      >
-        Your 2026,
-        <br />
-        <Box as="span" color={FRAMED_COLORS.cyan}>
-          Framed
-        </Box>
-      </Text>
+      <Flex flexDirection="column" gap={2} alignItems="center">
+        <Text
+          as="h1"
+          variant={["xl", "xxl"]}
+          color="mono0"
+          fontWeight="normal"
+          textAlign="center"
+        >
+          Your 2026,
+          <br />
+          <Box as="span" color={FRAMED_COLORS.cyan}>
+            Framed
+          </Box>
+        </Text>
 
-      <Text variant={["sm", "md"]} color="mono0" textAlign="center">
-        Hi {user.firstName}, here’s your year in art.
-      </Text>
+        <Text variant={["sm", "md"]} color="mono0" textAlign="center">
+          Hi {user.firstName}, here’s your year in art.
+        </Text>
+      </Flex>
 
       <Flex
-        width="calc(100% - 20px)"
         m={1}
         p={[1, 2]}
         bg={FRAMED_COLORS.yellow}
         style={{ outline: `10px solid ${FRAMED_COLORS.cyan}` }}
         justifyContent="center"
         alignItems="center"
-        gap={[1, 2]}
+        gap="4%"
       >
         {artworks.slice(0, FRAMES.length).map((artwork, index) => {
           const frame = FRAMES[index]
@@ -90,6 +94,6 @@ export const FramedHero: React.FC<FramedHeroProps> = ({ user, artworks }) => {
           )
         })}
       </Flex>
-    </Flex>
+    </FramedBand>
   )
 }

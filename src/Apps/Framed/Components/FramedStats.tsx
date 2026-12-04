@@ -1,5 +1,5 @@
-import { Box, CSSGrid, Text } from "@artsy/palette"
-import { FRAMED_COLORS } from "Apps/Framed/Components/FramedShared"
+import { Box, CSSGrid, Flex, Text } from "@artsy/palette"
+import { FRAMED_COLORS, FramedBand } from "Apps/Framed/Components/FramedShared"
 import type { FramedUser } from "Apps/Framed/framedTypes"
 import type * as React from "react"
 
@@ -25,7 +25,7 @@ export const FramedStats: React.FC<FramedStatsProps> = ({ user }) => {
   ]
 
   return (
-    <Box as="section" bg={FRAMED_COLORS.stats} py={4} px={[2, 4]}>
+    <FramedBand band={FRAMED_COLORS.stats} gap={4} py={4} px={[2, 4]}>
       <CSSGrid
         gridTemplateColumns={["repeat(2, 1fr)", "repeat(4, 1fr)"]}
         gridGap={2}
@@ -37,8 +37,10 @@ export const FramedStats: React.FC<FramedStatsProps> = ({ user }) => {
           const ruleWidth = !hasRule ? 0 : index === 2 ? [0, 1] : 1
 
           return (
-            <Box
+            <Flex
               key={stat.label}
+              flexDirection="column"
+              gap={1}
               borderLeftStyle="solid"
               borderLeftWidth={ruleWidth}
               borderLeftColor="mono10"
@@ -56,15 +58,17 @@ export const FramedStats: React.FC<FramedStatsProps> = ({ user }) => {
               </Text>
 
               <Text variant="xs">{stat.label}</Text>
-            </Box>
+            </Flex>
           )
         })}
       </CSSGrid>
 
-      <Text variant="sm" textAlign="center" mt={4}>
-        Any time spent with art is time well spent. Here’s a closer look at the
-        highlights.
-      </Text>
-    </Box>
+      <Box>
+        <Text variant="sm" textAlign="center">
+          Any time spent with art is time well spent. Here’s a closer look at
+          the highlights.
+        </Text>
+      </Box>
+    </FramedBand>
   )
 }

@@ -1,4 +1,11 @@
-import { Box, type BoxProps, Image, Text } from "@artsy/palette"
+import {
+  Box,
+  type BoxProps,
+  Flex,
+  type FlexProps,
+  Image,
+  Text,
+} from "@artsy/palette"
 import type { FramedImage } from "Apps/Framed/framedTypes"
 import { RouterLink } from "System/Components/RouterLink"
 import { cropped } from "Utils/resized"
@@ -21,6 +28,34 @@ export const FRAMED_COLORS = {
 export const SECTION_PADDING: Pick<BoxProps, "py" | "px"> = {
   py: [4, 6],
   px: [2, 4],
+}
+
+/** Gap between a section's blocks: 40 desktop; the design's 30 on mobile
+ * isn't on Palette's space scale, so 20 */
+export const SECTION_GAP: FlexProps["gap"] = [2, 4]
+
+interface FramedBandProps extends FlexProps {
+  /** Background colour; runs the full width of the viewport */
+  band?: string
+  children: React.ReactNode
+}
+
+/**
+ * One section: a full-width background band holding a centred 600px column.
+ * Extra props style the column (a flex column).
+ */
+export const FramedBand: React.FC<FramedBandProps> = ({
+  band,
+  children,
+  ...rest
+}) => {
+  return (
+    <Box as="section" bg={band} width="100%">
+      <Flex flexDirection="column" maxWidth={600} mx="auto" {...rest}>
+        {children}
+      </Flex>
+    </Box>
+  )
 }
 
 interface FramedImageBoxProps extends BoxProps {

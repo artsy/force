@@ -1,4 +1,4 @@
-import { Box, FullBleed } from "@artsy/palette"
+import { FullBleed } from "@artsy/palette"
 import {
   FramedClosing,
   FramedFooter,
@@ -29,25 +29,23 @@ export const FramedApp: React.FC<FramedAppProps> = ({ data = framed2026 }) => {
         blockRobots
       />
 
-      {/* Break out of the shell's horizontal padding so the mono5 surround
-          and the column run edge to edge on small screens */}
-      <FullBleed bg="mono5">
-        <Box maxWidth={600} mx="auto" bg="mono0">
-          <FramedHero user={user} artworks={hero} />
-          <FramedStats user={user} />
-          <FramedRoster
-            topArtist={topArtist.artist}
-            featureArtwork={topArtist.featureArtwork}
-            freshDiscoveries={freshDiscoveries}
-          />
-          <FramedGalleryWall
-            galleryWall={galleryWall}
-            topMedium={user.topMedium}
-          />
-          <FramedNextYear artworks={data.recommendations} />
-          <FramedClosing />
-          <FramedFooter />
-        </Box>
+      {/* Break out of the shell's horizontal padding: each section's
+          background runs edge to edge around a centred 600px column */}
+      <FullBleed>
+        <FramedHero user={user} artworks={hero} />
+        <FramedStats user={user} />
+        <FramedRoster
+          topArtist={topArtist.artist}
+          featureArtwork={topArtist.featureArtwork}
+          freshDiscoveries={freshDiscoveries}
+        />
+        <FramedGalleryWall
+          galleryWall={galleryWall}
+          topMedium={user.topMedium}
+        />
+        <FramedNextYear artworks={data.recommendations} />
+        <FramedClosing />
+        <FramedFooter />
       </FullBleed>
     </>
   )

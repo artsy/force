@@ -1,8 +1,10 @@
 import { Box, Flex, Join, Separator, Text } from "@artsy/palette"
 import {
   FRAMED_COLORS,
+  FramedBand,
   FramedImageBox,
   FramedTextLink,
+  SECTION_GAP,
   SECTION_PADDING,
   framedAlt,
 } from "Apps/Framed/Components/FramedShared"
@@ -45,43 +47,44 @@ export const FramedGalleryWall: React.FC<FramedGalleryWallProps> = ({
   ]
 
   return (
-    <Flex
-      as="section"
-      flexDirection="column"
-      gap={[2, 4]}
-      bg={FRAMED_COLORS.galleryWall}
+    <FramedBand
+      band={FRAMED_COLORS.galleryWall}
+      gap={SECTION_GAP}
       {...SECTION_PADDING}
     >
-      <Box textAlign="center">
-        <Text as="h2" variant="xl">
+      <Flex
+        flexDirection="column"
+        alignItems="center"
+        gap={2}
+        textAlign="center"
+      >
+        <Text as="h2" variant={["lg-display", "xl"]}>
           Your 2026 Gallery Wall
         </Text>
-        <Text variant="sm" color="mono60" maxWidth={440} mx="auto" mt={1}>
+        <Text variant="sm" maxWidth={440}>
           If your year were a gallery wall, this is what would be on it.
         </Text>
-      </Box>
-
-      <Flex flexDirection="column" gap={[2, 4]}>
-        <Join separator={<Separator borderColor="mono10" />}>
-          {entries.map(entry => {
-            return (
-              <FramedGalleryWallEntry
-                key={entry.leadIn}
-                leadIn={entry.leadIn}
-                rest={entry.rest}
-                artwork={entry.artwork}
-              />
-            )
-          })}
-        </Join>
       </Flex>
 
-      <Text variant="lg-display" textAlign="center">
+      <Join separator={<Separator borderColor="mono10" />}>
+        {entries.map(entry => {
+          return (
+            <FramedGalleryWallEntry
+              key={entry.leadIn}
+              leadIn={entry.leadIn}
+              rest={entry.rest}
+              artwork={entry.artwork}
+            />
+          )
+        })}
+      </Join>
+
+      <Text variant={["md", "lg-display"]} textAlign="center">
         Your wall is coming together.
         <br />
         What’s next?
       </Text>
-    </Flex>
+    </FramedBand>
   )
 }
 
@@ -99,15 +102,23 @@ const FramedGalleryWallEntry: React.FC<FramedGalleryWallEntryProps> = ({
   const { title, date, artistNames, saleMessage, href, image } = artwork
 
   return (
-    <Box data-testid="framed-gallery-wall-entry">
-      <Text variant="lg-display" mb={2}>
+    <Flex
+      flexDirection="column"
+      gap={2}
+      data-testid="framed-gallery-wall-entry"
+    >
+      <Text variant={["md", "lg-display"]}>
         <Box as="span" color="blue100">
           {leadIn}
         </Box>{" "}
         {rest}
       </Text>
 
-      <Flex flexDirection={["column", "row"]} gap={2}>
+      <Flex
+        flexDirection={["column", "row"]}
+        alignItems={["flex-start", "center"]}
+        gap={2}
+      >
         <FramedImageBox
           image={image}
           alt={framedAlt(artwork)}
@@ -128,6 +139,6 @@ const FramedGalleryWallEntry: React.FC<FramedGalleryWallEntryProps> = ({
           </Box>
         </Box>
       </Flex>
-    </Box>
+    </Flex>
   )
 }
