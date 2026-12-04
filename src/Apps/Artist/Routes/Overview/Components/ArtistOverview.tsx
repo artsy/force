@@ -36,7 +36,7 @@ export const ArtistOverviewQueryRenderer: React.FC<
   ArtistOverviewQueryRendererProps
 > = ({ id, lazyLoad, onReady }) => {
   const { handleReady } = useSectionReady({ onReady })
-  const { hasStory: isArtistStoryEnabled } = useArtistStoryVariant()
+  const { hasStory } = useArtistStoryVariant()
 
   return (
     <SystemQueryRenderer<ArtistOverviewQueryRendererQuery>
@@ -53,7 +53,7 @@ export const ArtistOverviewQueryRenderer: React.FC<
           }
         }
       `}
-      variables={{ artistID: id, isArtistStoryEnabled }}
+      variables={{ artistID: id, isArtistStoryEnabled: hasStory }}
       render={({ error, props }) => {
         if (error) {
           handleReady()
@@ -85,7 +85,7 @@ export const ArtistOverview: React.FC<
   const { contextPageOwnerType, contextPageOwnerId, contextPageOwnerSlug } =
     useAnalyticsContext()
 
-  const { hasStory: isArtistStoryEnabled } = useArtistStoryVariant()
+  const { hasStory } = useArtistStoryVariant()
   const hasArtistSeries = (artist.artistSeries?.totalCount ?? 0) > 0
   const hasCurrentShows = (artist.currentShows?.totalCount ?? 0) > 0
   const hasRelatedArtists = (artist.counts?.relatedArtists ?? 0) > 0
@@ -107,7 +107,7 @@ export const ArtistOverview: React.FC<
   }
 
   // With the flag on, the combined route renders the related rails below Editorial
-  if (isArtistStoryEnabled) {
+  if (hasStory) {
     const content = getArtistAboutContent(artist)
 
     if (!content.hasAbout) {
@@ -138,7 +138,7 @@ export const ArtistOverview: React.FC<
   const hasCareerHighlights =
     Array.isArray(artist.insights) &&
     artist.insights.length >
-      getArtistHeaderNumberOfInsights({ hasEditorial, isArtistStoryEnabled })
+      getArtistHeaderNumberOfInsights({ hasEditorial, hasStory })
 
   if (
     !hasCareerHighlights &&

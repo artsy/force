@@ -47,18 +47,17 @@ const ArtistCombinedRoute: React.FC<
   const isInstagramFeedEnabled = useFlag(
     "hack16_connect-instagram-feed-artist-pages",
   )
-  const { hasStory: isArtistStoryEnabled } = useArtistStoryVariant()
+  const { hasStory } = useArtistStoryVariant()
 
   const hasSocial = isInstagramFeedEnabled && !!artist.instagramHandle
 
   // Hidden whenever the section would only show one of its empty states
   const hasAuctionResults =
-    !isArtistStoryEnabled ||
+    !hasStory ||
     (!!artist.statuses?.auctionLots &&
       extractNodes(artist.auctionResultsConnection).length > 0)
 
-  const hasAbout =
-    !isArtistStoryEnabled || getArtistAboutContent(artist).hasAbout
+  const hasAbout = !hasStory || getArtistAboutContent(artist).hasAbout
   const hasRelatedArtists = !!extractNodes(artist.related?.artistsConnection)
     .length
   const hasRelatedCategories = !!extractNodes(artist.related?.genes).length
@@ -246,7 +245,7 @@ const ArtistCombinedRoute: React.FC<
         </>
       )}
 
-      {isArtistStoryEnabled && hasRelated && (
+      {hasStory && hasRelated && (
         <>
           <Separator my={4} />
 
