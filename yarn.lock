@@ -21,12 +21,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@artsy/cohesion@npm:4.426.0":
-  version: 4.426.0
-  resolution: "@artsy/cohesion@npm:4.426.0"
+"@artsy/cohesion@npm:4.428.0":
+  version: 4.428.0
+  resolution: "@artsy/cohesion@npm:4.428.0"
   dependencies:
     core-js: "npm:3"
-  checksum: 10c0/788f1e114fc074909fe956418ce1de4292ef666e8b353177158ebfdbeb19d2aed9b257c9fc4eab95e184b745bec645251b57e1b4ed41a76a2266217fdc21b455
+  checksum: 10c0/2639be88d8a8a892c3dcdf17ead6df21f48bad8b005ad2e92465a1bb9e065d59cbe8dd69dcec084d7dfd43102eb79e7f4792fbbbe5a9a51a122b9704f9884481
   languageName: node
   linkType: hard
 
@@ -9446,7 +9446,7 @@ __metadata:
   resolution: "force@workspace:."
   dependencies:
     "@artaio/arta-browser": "npm:^2.16.1"
-    "@artsy/cohesion": "npm:4.426.0"
+    "@artsy/cohesion": "npm:4.428.0"
     "@artsy/detect-responsive-traits": "npm:^0.2.0"
     "@artsy/dismissible": "npm:^0.9.0"
     "@artsy/express-reloadable": "npm:^1.7.0"
