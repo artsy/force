@@ -1,5 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react"
-import { useFlag } from "@unleash/proxy-client-react"
+import { useVariant } from "@unleash/proxy-client-react"
 import { ArtistHeaderFragmentContainer } from "Apps/Artist/Components/ArtistHeader/ArtistHeader"
 import { setupTestWrapperTL } from "DevTools/setupTestWrapperTL"
 import { useRouter } from "System/Hooks/useRouter"
@@ -44,7 +44,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   trackEvent.mockClear()
-  ;(useFlag as jest.Mock).mockReturnValue(false)
+  ;(useVariant as jest.Mock).mockReturnValue({ name: "disabled" })
 })
 
 const { renderWithRelay } = setupTestWrapperTL({
@@ -551,8 +551,8 @@ describe("ArtistHeaderFragmentContainer", () => {
       expect(screen.queryByText("Insight 3")).not.toBeInTheDocument()
     })
 
-    it("shows no insights when the flag is on", () => {
-      ;(useFlag as jest.Mock).mockReturnValue(true)
+    it("shows no insights in an experiment variant", () => {
+      ;(useVariant as jest.Mock).mockReturnValue({ name: "image-experiment" })
 
       renderWithRelay({
         Artist: () => ({

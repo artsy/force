@@ -1,4 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react"
+import { useVariant } from "@unleash/proxy-client-react"
 import { ArtistStoryHeader } from "Apps/Artist/Components/ArtistStoryHeader/ArtistStoryHeader"
 import { setupTestWrapperTL } from "DevTools/setupTestWrapperTL"
 import { getENV } from "Utils/getENV"
@@ -140,6 +141,7 @@ const render = ({
 }
 
 beforeEach(() => {
+  ;(useVariant as jest.Mock).mockReturnValue({ name: "video-experiment" })
   ;(useTracking as jest.Mock).mockImplementation(() => ({ trackEvent }))
   trackEvent.mockClear()
 })
@@ -178,6 +180,35 @@ describe("ArtistStoryHeader", () => {
       expect(screen.getAllByTestId(/^artist-story-.+-header$/)).toHaveLength(1)
     },
   )
+
+  describe("variants", () => {
+    it("shows the video layout in the video variant for an artist with a video", () => {
+      render({ story: { headerVideo: VIDEO } })
+
+      expect(
+        screen.getByTestId("artist-story-video-header"),
+      ).toBeInTheDocument()
+    })
+
+    it("falls back to the split layout in the video variant for an artist without a video", () => {
+      render({ story: {} })
+
+      expect(
+        screen.getByTestId("artist-story-split-header"),
+      ).toBeInTheDocument()
+    })
+
+    it("shows the split layout in the image variant, even for an artist with a video", () => {
+      ;(useVariant as jest.Mock).mockReturnValue({ name: "image-experiment" })
+
+      render({ story: { headerVideo: VIDEO, headerImage: IMAGE } })
+
+      expect(
+        screen.getByTestId("artist-story-split-header"),
+      ).toBeInTheDocument()
+      expect(screen.queryByTestId("looping-video")).not.toBeInTheDocument()
+    })
+  })
 
   describe("media", () => {
     it("shows the Header Video, with the Header Image as its poster", () => {
