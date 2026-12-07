@@ -83,6 +83,9 @@ const IMAGE = {
 }
 
 const COVER_ARTWORK = {
+  internalID: "cover-artwork-id",
+  slug: "cover-artwork-slug",
+  href: "/artwork/cover-artwork-slug",
   imageTitle: "Cover artwork title",
   image: { src: "https://example.com/cover.jpg", width: 800, height: 1000 },
 }
@@ -253,6 +256,38 @@ describe("ArtistStoryHeader", () => {
       expect(screen.getByAltText(IMAGE.altText)).toBeInTheDocument()
       expect(
         screen.queryByAltText("Cover artwork title"),
+      ).not.toBeInTheDocument()
+    })
+
+    it("links the cover artwork to its page and tracks the click", () => {
+      render({ artist: { coverArtwork: COVER_ARTWORK } })
+
+      const link = screen.getByRole("link", { name: "Cover artwork title" })
+
+      expect(link).toHaveAttribute("href", "/artwork/cover-artwork-slug")
+
+      fireEvent.click(link)
+
+      expect(trackEvent).toHaveBeenCalledWith({
+        action: "clickedArtistArtworkImage",
+        context_module: "artistHeader",
+        context_page_owner_type: "artist",
+        context_page_owner_id: "artist-id",
+        context_page_owner_slug: "jane-example",
+        destination_page_owner_type: "artwork",
+        destination_page_owner_id: "cover-artwork-id",
+        destination_page_owner_slug: "cover-artwork-slug",
+      })
+    })
+
+    it("does not link the Header Image", () => {
+      render({
+        story: { headerImage: IMAGE },
+        artist: { coverArtwork: COVER_ARTWORK },
+      })
+
+      expect(
+        screen.queryByRole("link", { name: IMAGE.altText }),
       ).not.toBeInTheDocument()
     })
 

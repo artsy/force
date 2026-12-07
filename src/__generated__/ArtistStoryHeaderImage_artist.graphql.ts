@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<cf4c34e87caf82abb789c5042796ff5a>>
+ * @generated SignedSource<<f41b60ceffc7912dd003481522f13d64>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,12 +12,15 @@ import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type ArtistStoryHeaderImage_artist$data = {
   readonly coverArtwork: {
+    readonly href: string | null | undefined;
     readonly image: {
       readonly height: number | null | undefined;
       readonly src: string | null | undefined;
       readonly width: number | null | undefined;
     } | null | undefined;
     readonly imageTitle: string | null | undefined;
+    readonly internalID: string;
+    readonly slug: string;
   } | null | undefined;
   readonly featuredStory: {
     readonly headerImage: {
@@ -152,6 +155,27 @@ const node: ReaderFragment = {
           "alias": null,
           "args": null,
           "kind": "ScalarField",
+          "name": "internalID",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "slug",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "href",
+          "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
           "name": "imageTitle",
           "storageKey": null
         },
@@ -204,6 +228,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "2783f5ff87ec1d38c6430148db3707ae";
+(node as any).hash = "c785e3900d74805a3ae5abd5d83dbe5f";
 
 export default node;
