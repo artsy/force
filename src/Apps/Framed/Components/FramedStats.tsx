@@ -22,13 +22,14 @@ export const FramedStats: React.FC<FramedStatsProps> = ({ user }) => {
       value: user.daysWithArt.toLocaleString("en-US"),
       label: "days spent with art",
     },
-    { value: user.busiestMonth, label: "was your busiest month", isWord: true },
+    { value: user.busiestMonth, label: "was your busiest month" },
   ]
 
   return (
     <FramedBand band={FRAMED_COLORS.stats} gap={4} py={4} px={[2, 4]}>
       <CSSGrid
-        gridTemplateColumns={["repeat(2, 1fr)", "repeat(4, 1fr)"]}
+        // Columns size to their value so a month name at full size fits
+        gridTemplateColumns={["repeat(2, auto)", "repeat(4, auto)"]}
         gridGap={2}
       >
         {stats.map((stat, index) => {
@@ -44,15 +45,12 @@ export const FramedStats: React.FC<FramedStatsProps> = ({ user }) => {
               borderLeftColor="mono10"
               pl={ruleWidth}
             >
-              {/* Keep the 48px line box so the 26px word lines up with numbers */}
-              <Text variant="xl" color="blue100">
-                {stat.isWord ? (
-                  <Text as="span" variant="lg-display">
-                    {stat.value}
-                  </Text>
-                ) : (
-                  stat.value
-                )}
+              <Text
+                variant="xl"
+                color="blue100"
+                style={{ whiteSpace: "nowrap" }}
+              >
+                {stat.value}
               </Text>
 
               <Text variant="xs">{stat.label}</Text>
