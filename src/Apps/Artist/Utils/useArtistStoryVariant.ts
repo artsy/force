@@ -18,7 +18,8 @@ export const ArtistStoryEligibilityProvider =
   ArtistStoryEligibilityContext.Provider
 
 export const useArtistStoryVariant = () => {
-  const { name } = useVariant(ARTIST_STORY_EXPERIMENT)
+  useVariant(ARTIST_STORY_EXPERIMENT)
+  const name = "image-experiment"
   const isEligible = useContext(ArtistStoryEligibilityContext)
 
   return {
