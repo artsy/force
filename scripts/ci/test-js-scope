@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Prints "all" or a base commit for `jest --changedSince=<base>`.
+#
+# "all" means run the full Jest suite. Any error falls back to "all".
+#
+# Known gap: modules imported by the modules listed in GLOBAL_PATHS (for
+# example what Components/CookieConsentManager imports) also load before every
+# test, but this script does not follow them.
+set -euo pipefail
+trap 'echo all; exit 0' ERR
+
+# Main, staging and release always run everything, as do scheduled runs and
+# runs forced with FORCE_FULL_TESTS=true.
+case "${CIRCLE_BRANCH:-main}" in
+  main | staging | release)
+    echo all
+    exit 0
+    ;;
+esac
+if [ "${FORCE_FULL_TESTS:-}" = "true" ] || [ "${CIRCLE_PIPELINE_TRIGGER_TYPE:-}" = "scheduled_pipeline" ]; then
+  echo all
+  exit 0
+fi
+
+# Files whose effect on tests Jest's dependency graph can't see.
+GLOBAL_PATHS='^(package\.json|yarn\.lock|patches/|\.yarn/|\.yarnrc\.yml|\.tool-versions|jest\.config\.js|tsconfig\.json|relay\.config\.js|data/|\.circleci/|scripts/ci/|__mocks__/|src/tests\.ts|src/Utils/jestShim\.js|src/Utils/logger\.ts|src/routes\.tsx|src/System/FeatureFlags/FeatureFlagContext\.tsx|src/Components/CookieConsentManager/CookieConsentManager\.tsx|src/DevTools/)|(^|/)__mocks__/'
+
+git fetch origin main
+BASE=$(git merge-base FETCH_HEAD HEAD)
+CHANGED=$(git diff --name-only --no-renames "$BASE" HEAD)
+
+# Capture grep's status separately: 2 means a broken pattern, which `if grep`
+# would silently treat as "no match".
+STATUS=0
+printf '%s\n' "$CHANGED" | grep -qE "$GLOBAL_PATHS" || STATUS=$?
+
+case "$STATUS" in
+  0) echo all ;;
+  1) echo "$BASE" ;;
+  *) echo all ;;
+esac
