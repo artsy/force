@@ -11,6 +11,10 @@ import { stringify } from "qs"
 import { graphql } from "react-relay"
 import { enableArtistPageCTA } from "./Server/enableArtistPageCTA"
 import { rewriteAuctionResultsParamsToNamespace } from "./Server/redirect"
+import {
+  ARTIST_STORY_EXPERIMENT,
+  isArtistStoryVariant,
+} from "./Utils/useArtistStoryVariant"
 
 const artistWithCanonicalSlugRedirect = canonicalSlugRedirect({
   entityName: "artist",
@@ -21,8 +25,8 @@ const artistWithCanonicalSlugRedirect = canonicalSlugRedirect({
 const prepareArtistVariables = (params, { context }) => {
   return {
     artistID: params.artistID,
-    isArtistStoryEnabled: !!context.featureFlags?.isEnabled(
-      "fireworksq4_artist-story",
+    isArtistStoryEnabled: isArtistStoryVariant(
+      context.featureFlags?.getVariant(ARTIST_STORY_EXPERIMENT)?.name,
     ),
   }
 }

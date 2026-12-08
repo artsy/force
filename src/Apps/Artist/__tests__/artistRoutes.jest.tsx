@@ -58,29 +58,35 @@ describe("artistRoutes", () => {
     ["auction-results", findChild(appRoute, "auction-results")],
     ["about", findChild(appRoute, "about")],
   ])("%s variables", (_path, route) => {
-    const prepare = (enabledFlag: string) => {
+    const prepare = (variantName: string) => {
       return route.prepareVariables(
         { artistID: "example-artist" },
         {
           context: {
-            featureFlags: { isEnabled: flag => flag === enabledFlag },
+            featureFlags: { getVariant: () => ({ name: variantName }) },
           },
         },
       )
     }
 
-    it("fetches the artist story fields with the flag on", () => {
-      expect(prepare("fireworksq4_artist-story")).toEqual({
-        artistID: "example-artist",
-        isArtistStoryEnabled: true,
-      })
-    })
+    it.each(["image-experiment", "video-experiment"])(
+      "fetches the artist story fields in %s",
+      variantName => {
+        expect(prepare(variantName)).toEqual({
+          artistID: "example-artist",
+          isArtistStoryEnabled: true,
+        })
+      },
+    )
 
-    it("leaves out the artist story fields with the flag off", () => {
-      expect(prepare("example-other-flag")).toEqual({
-        artistID: "example-artist",
-        isArtistStoryEnabled: false,
-      })
-    })
+    it.each(["control", "disabled"])(
+      "leaves out the artist story fields in %s",
+      variantName => {
+        expect(prepare(variantName)).toEqual({
+          artistID: "example-artist",
+          isArtistStoryEnabled: false,
+        })
+      },
+    )
   })
 })

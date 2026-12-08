@@ -27,7 +27,7 @@ export const ArtistStoryPullQuote: React.FC<ArtistStoryPullQuoteProps> = ({
 
   return (
     <Box>
-      <Text as="blockquote" variant={["xl", "xxl"]} m={0}>
+      <Text as="blockquote" variant={["lg", "xl"]} m={0}>
         {`“${text}”`}
       </Text>
 
