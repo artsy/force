@@ -6,7 +6,6 @@ import { Media } from "Utils/Responsive"
 
 const DESKTOP_HEIGHT = `calc(100vh - ${DESKTOP_NAV_BAR_HEIGHT}px)`
 const MOBILE_HEIGHT = `calc(100dvh - 60px)` // 60 is the height of the reply box
-export const SUBMISSION_LAYOUT_TOP_NAV_HEIGHT = 270
 
 export interface ConversationsLayoutProps {
   renderSidebar: () => JSX.Element | null
