@@ -90,19 +90,6 @@ export const cropped = (
   }
 }
 
-export const maxWidthByArea = ({
-  width,
-  height,
-  area,
-}: {
-  width: number
-  height: number
-  area: number
-}) => {
-  // return Math.round(width * Math.sqrt(area / (width * height)))
-  return maxDimensionsByArea({ width, height, area }).width
-}
-
 export const maxDimensionsByArea = ({
   width,
   height,

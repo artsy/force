@@ -1,7 +1,6 @@
 import {
   getInitialOfferState,
   getOfferPriceOptions,
-  lastOfferNote,
 } from "Apps/Order/Utils/offerUtils"
 
 describe("offer utils", () => {
@@ -35,20 +34,6 @@ describe("offer utils", () => {
           selectedPriceValue: undefined,
         })
       })
-    })
-  })
-
-  describe("last offer note", () => {
-    it("returns empty string if note is empty", () => {
-      expect(lastOfferNote("")).toEqual("")
-    })
-
-    it("returns empty string if note is default", () => {
-      expect(lastOfferNote("I sent an offer for $1,000")).toEqual("")
-    })
-
-    it("returns note if note is custom", () => {
-      expect(lastOfferNote("This is my note")).toEqual("This is my note")
     })
   })
 

@@ -614,13 +614,6 @@ describe("lifecycle", () => {
     })
   })
 
-  describe("#ensureLoggedInOnAfterSignupPage", () => {
-    it("redirects to the login page, and back, without a user", () => {
-      lifecycle.ensureLoggedInOnAfterSignupPage(req, res, next)
-      expect(res.redirect).toHaveBeenCalledWith("/login?redirect-to=/")
-    })
-  })
-
   describe("#ssoAndRedirectBack", () => {
     beforeEach(() => {
       options.APP_URL = "https://www.artsy.net"

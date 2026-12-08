@@ -18,12 +18,8 @@ import {
   GridColumns,
   Image,
   Separator,
-  Skeleton,
-  SkeletonBox,
-  SkeletonText,
   Text,
 } from "@artsy/palette"
-import { EntityHeaderPlaceholder } from "Components/EntityHeaders/EntityHeaderPlaceholder"
 import { RouterLink } from "System/Components/RouterLink"
 import type {
   OrderBuyerStateEnum,
@@ -487,71 +483,6 @@ export const SettingsOrdersRowFragmentContainer = createFragmentContainer(
     `,
   },
 )
-
-export const SettingsOrdersRowPlaceholder: FC<
-  React.PropsWithChildren<unknown>
-> = () => {
-  return (
-    <Skeleton>
-      <Box border="1px solid" borderColor="mono10">
-        <Box
-          display="flex"
-          bg="mono5"
-          justifyContent="space-between"
-          alignItems="center"
-          p={2}
-        >
-          <SkeletonText variant="sm-display">Jan 00, 0000</SkeletonText>
-
-          <SkeletonText variant="xs">Pending</SkeletonText>
-        </Box>
-
-        <GridColumns m={2}>
-          <Column span={6} display="flex" alignItems="center">
-            <SkeletonBox width={45} height={45} />
-
-            <Flex ml={1} flexDirection="column" justifyContent="center">
-              <SkeletonText variant="sm-display">Artist Name</SkeletonText>
-              <SkeletonText variant="xs">Artwork Title</SkeletonText>
-            </Flex>
-          </Column>
-
-          <Column span={6}>
-            <EntityHeaderPlaceholder />
-          </Column>
-
-          <Column span={12}>
-            <Separator />
-          </Column>
-
-          <Column span={3}>
-            <SkeletonText variant="sm-display">Order No.</SkeletonText>
-            <SkeletonText variant="sm-display">000000000</SkeletonText>
-          </Column>
-
-          <Column span={3}>
-            <SkeletonText variant="sm-display">Total</SkeletonText>
-            <SkeletonText variant="sm-display">US$00,0000</SkeletonText>
-          </Column>
-
-          <Column span={3}>
-            <SkeletonText variant="sm-display">Payment Method</SkeletonText>
-            <SkeletonText variant="sm-display">•••• 0000</SkeletonText>
-          </Column>
-
-          <Column span={3}>
-            <SkeletonText variant="sm-display">Delivery method</SkeletonText>
-            <SkeletonText variant="sm-display">Delivery</SkeletonText>
-          </Column>
-        </GridColumns>
-
-        <Flex p={2} borderTop="1px solid" borderColor="mono10">
-          <SkeletonText variant="xs">Need Help? Contact Us.</SkeletonText>
-        </Flex>
-      </Box>
-    </Skeleton>
-  )
-}
 
 export const SettingsOrdersDisplayErrorRow: FC = () => {
   return (
