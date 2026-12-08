@@ -1,6 +1,5 @@
-import { Message, PaginationSkeleton, Spacer, Stack } from "@artsy/palette"
+import { Message, Spacer, Stack } from "@artsy/palette"
 import ArtworkGridItemFragmentContainer from "Components/Artwork/GridItem"
-import { ArtworkGridPlaceholder } from "Components/ArtworkGrid/ArtworkGrid"
 import { Masonry } from "Components/Masonry"
 import { PaginationFragmentContainer } from "Components/Pagination"
 import { extractNodes } from "Utils/extractNodes"
@@ -100,15 +99,3 @@ const QUERY = graphql`
     }
   }
 `
-
-export const UserCollectionArtworksPlaceholder: FC<
-  React.PropsWithChildren<unknown>
-> = () => {
-  return (
-    <Stack gap={4}>
-      <ArtworkGridPlaceholder amount={30} columnCount={[2, 3, 4]} />
-
-      <PaginationSkeleton />
-    </Stack>
-  )
-}

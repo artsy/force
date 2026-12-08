@@ -6,7 +6,7 @@ import type {
   SearchCriteriaAttributes,
 } from "Components/SavedSearchAlert/types"
 
-import { DEFAULT_METRIC, type Metric } from "Utils/metrics"
+import type { Metric } from "Utils/metrics"
 import type { AlertProviderPreviewQuery } from "__generated__/AlertProviderPreviewQuery.graphql"
 
 export type Settings = {
@@ -33,20 +33,6 @@ export type State = {
   criteriaChanged?: boolean
   metric?: Metric
   isSubmitting?: boolean
-}
-
-export const DEFAULT_STATE: State = {
-  settings: {
-    name: "",
-    details: "",
-    email: true,
-    push: false,
-  },
-  criteria: {},
-  preview: null,
-  visible: false,
-  metric: DEFAULT_METRIC,
-  criteriaChanged: false,
 }
 
 type Action =
