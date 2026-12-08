@@ -1,5 +1,6 @@
-import { DEFUALT_OFFER_NOTE_PREFIX } from "Apps/Order/Routes/Offer"
 import type { PriceOptions_artwork$data } from "__generated__/PriceOptions_artwork.graphql"
+
+const DEFUALT_OFFER_NOTE_PREFIX = "I sent an offer for"
 
 export interface OfferItem {
   price: string

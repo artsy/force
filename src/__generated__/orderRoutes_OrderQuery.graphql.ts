@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0abb34d5de658b155bd1ed01ef7a3e20>>
+ * @generated SignedSource<<51018b9a0e97fa72c40bc726e2f42e13>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -25,10 +25,6 @@ export type orderRoutes_OrderQuery$data = {
   } | null | undefined;
   readonly order: {
     readonly awaitingResponseFrom?: CommerceOrderParticipantEnum | null | undefined;
-    readonly bankAccountId: string | null | undefined;
-    readonly creditCard: {
-      readonly internalID: string;
-    } | null | undefined;
     readonly displayState: CommerceOrderDisplayStateEnum;
     readonly internalID: string;
     readonly lastOffer?: {
@@ -42,13 +38,6 @@ export type orderRoutes_OrderQuery$data = {
           readonly artwork: {
             readonly slug: string;
           } | null | undefined;
-          readonly shippingQuoteOptions: {
-            readonly edges: ReadonlyArray<{
-              readonly node: {
-                readonly isSelected: boolean;
-              } | null | undefined;
-            } | null | undefined> | null | undefined;
-          } | null | undefined;
         } | null | undefined;
       } | null | undefined> | null | undefined;
     } | null | undefined;
@@ -58,25 +47,6 @@ export type orderRoutes_OrderQuery$data = {
       readonly internalID: string;
     } | null | undefined;
     readonly paymentMethod: CommercePaymentMethodEnum | null | undefined;
-    readonly paymentMethodDetails: {
-      readonly __typename: "BankAccount";
-      readonly id: string;
-    } | {
-      readonly __typename: "CreditCard";
-      readonly id: string;
-    } | {
-      readonly __typename: "WireTransfer";
-      readonly isManualPayment: boolean;
-    } | {
-      // This will never be '%other', but we need some
-      // value in case none of the concrete values match.
-      readonly __typename: "%other";
-    } | null | undefined;
-    readonly paymentSet: boolean;
-    readonly requestedFulfillment: {
-      readonly __typename: string;
-    } | null | undefined;
-    readonly source: CommerceOrderSourceEnum;
     readonly state: CommerceOrderStateEnum;
     readonly " $fragmentSpreads": FragmentRefs<"OrderApp_order">;
   } | null | undefined;
@@ -90,11 +60,6 @@ export type orderRoutes_OrderQuery$rawResponse = {
     readonly __typename: "CommerceOfferOrder";
     readonly __isCommerceOrder: "CommerceOfferOrder";
     readonly awaitingResponseFrom: CommerceOrderParticipantEnum | null | undefined;
-    readonly bankAccountId: string | null | undefined;
-    readonly creditCard: {
-      readonly id: string;
-      readonly internalID: string;
-    } | null | undefined;
     readonly currencyCode: string;
     readonly displayState: CommerceOrderDisplayStateEnum;
     readonly id: string;
@@ -117,14 +82,6 @@ export type orderRoutes_OrderQuery$rawResponse = {
             readonly slug: string;
           } | null | undefined;
           readonly id: string;
-          readonly shippingQuoteOptions: {
-            readonly edges: ReadonlyArray<{
-              readonly node: {
-                readonly id: string;
-                readonly isSelected: boolean;
-              } | null | undefined;
-            } | null | undefined> | null | undefined;
-          } | null | undefined;
         } | null | undefined;
       } | null | undefined> | null | undefined;
     } | null | undefined;
@@ -135,32 +92,11 @@ export type orderRoutes_OrderQuery$rawResponse = {
       readonly internalID: string;
     } | null | undefined;
     readonly paymentMethod: CommercePaymentMethodEnum | null | undefined;
-    readonly paymentMethodDetails: {
-      readonly __typename: "BankAccount";
-      readonly id: string;
-    } | {
-      readonly __typename: "CreditCard";
-      readonly id: string;
-    } | {
-      readonly __typename: "WireTransfer";
-      readonly isManualPayment: boolean;
-    } | {
-      readonly __typename: string;
-    } | null | undefined;
-    readonly paymentSet: boolean;
-    readonly requestedFulfillment: {
-      readonly __typename: string;
-    } | null | undefined;
     readonly source: CommerceOrderSourceEnum;
     readonly state: CommerceOrderStateEnum;
   } | {
     readonly __typename: string;
     readonly __isCommerceOrder: string;
-    readonly bankAccountId: string | null | undefined;
-    readonly creditCard: {
-      readonly id: string;
-      readonly internalID: string;
-    } | null | undefined;
     readonly currencyCode: string;
     readonly displayState: CommerceOrderDisplayStateEnum;
     readonly id: string;
@@ -178,35 +114,11 @@ export type orderRoutes_OrderQuery$rawResponse = {
             readonly slug: string;
           } | null | undefined;
           readonly id: string;
-          readonly shippingQuoteOptions: {
-            readonly edges: ReadonlyArray<{
-              readonly node: {
-                readonly id: string;
-                readonly isSelected: boolean;
-              } | null | undefined;
-            } | null | undefined> | null | undefined;
-          } | null | undefined;
         } | null | undefined;
       } | null | undefined> | null | undefined;
     } | null | undefined;
     readonly mode: CommerceOrderModeEnum | null | undefined;
     readonly paymentMethod: CommercePaymentMethodEnum | null | undefined;
-    readonly paymentMethodDetails: {
-      readonly __typename: "BankAccount";
-      readonly id: string;
-    } | {
-      readonly __typename: "CreditCard";
-      readonly id: string;
-    } | {
-      readonly __typename: "WireTransfer";
-      readonly isManualPayment: boolean;
-    } | {
-      readonly __typename: string;
-    } | null | undefined;
-    readonly paymentSet: boolean;
-    readonly requestedFulfillment: {
-      readonly __typename: string;
-    } | null | undefined;
     readonly source: CommerceOrderSourceEnum;
     readonly state: CommerceOrderStateEnum;
   } | null | undefined;
@@ -243,168 +155,80 @@ v3 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "bankAccountId",
+  "name": "internalID",
   "storageKey": null
 },
 v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "internalID",
+  "name": "mode",
   "storageKey": null
 },
 v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "mode",
+  "name": "state",
   "storageKey": null
 },
 v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "state",
+  "name": "displayState",
   "storageKey": null
 },
 v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "displayState",
+  "name": "lastTransactionFailed",
   "storageKey": null
 },
 v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "source",
+  "name": "paymentMethod",
   "storageKey": null
 },
 v9 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "lastTransactionFailed",
-  "storageKey": null
-},
-v10 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "paymentSet",
-  "storageKey": null
-},
-v11 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
   "name": "createdAt",
   "storageKey": null
 },
-v12 = [
-  (v4/*: any*/),
-  (v11/*: any*/)
+v10 = [
+  (v3/*: any*/),
+  (v9/*: any*/)
 ],
-v13 = {
+v11 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "awaitingResponseFrom",
   "storageKey": null
 },
-v14 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "__typename",
-  "storageKey": null
-},
-v15 = {
-  "alias": null,
-  "args": null,
-  "concreteType": null,
-  "kind": "LinkedField",
-  "name": "requestedFulfillment",
-  "plural": false,
-  "selections": [
-    (v14/*: any*/)
-  ],
-  "storageKey": null
-},
-v16 = {
+v12 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "slug",
   "storageKey": null
 },
-v17 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "isSelected",
-  "storageKey": null
-},
-v18 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "paymentMethod",
-  "storageKey": null
-},
-v19 = {
+v13 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v20 = [
-  (v19/*: any*/)
-],
-v21 = {
-  "alias": null,
-  "args": null,
-  "concreteType": null,
-  "kind": "LinkedField",
-  "name": "paymentMethodDetails",
-  "plural": false,
-  "selections": [
-    (v14/*: any*/),
-    {
-      "kind": "InlineFragment",
-      "selections": (v20/*: any*/),
-      "type": "CreditCard",
-      "abstractKey": null
-    },
-    {
-      "kind": "InlineFragment",
-      "selections": (v20/*: any*/),
-      "type": "BankAccount",
-      "abstractKey": null
-    },
-    {
-      "kind": "InlineFragment",
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "isManualPayment",
-          "storageKey": null
-        }
-      ],
-      "type": "WireTransfer",
-      "abstractKey": null
-    }
-  ],
-  "storageKey": null
-},
-v22 = [
-  (v4/*: any*/),
-  (v11/*: any*/),
-  (v19/*: any*/)
+v14 = [
+  (v3/*: any*/),
+  (v9/*: any*/),
+  (v13/*: any*/)
 ];
 return {
   "fragment": {
@@ -439,8 +263,6 @@ return {
           (v6/*: any*/),
           (v7/*: any*/),
           (v8/*: any*/),
-          (v9/*: any*/),
-          (v10/*: any*/),
           {
             "kind": "InlineFragment",
             "selections": [
@@ -451,7 +273,7 @@ return {
                 "kind": "LinkedField",
                 "name": "myLastOffer",
                 "plural": false,
-                "selections": (v12/*: any*/),
+                "selections": (v10/*: any*/),
                 "storageKey": null
               },
               {
@@ -461,15 +283,14 @@ return {
                 "kind": "LinkedField",
                 "name": "lastOffer",
                 "plural": false,
-                "selections": (v12/*: any*/),
+                "selections": (v10/*: any*/),
                 "storageKey": null
               },
-              (v13/*: any*/)
+              (v11/*: any*/)
             ],
             "type": "CommerceOfferOrder",
             "abstractKey": null
           },
-          (v15/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -502,41 +323,7 @@ return {
                         "name": "artwork",
                         "plural": false,
                         "selections": [
-                          (v16/*: any*/)
-                        ],
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "CommerceShippingQuoteConnection",
-                        "kind": "LinkedField",
-                        "name": "shippingQuoteOptions",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "CommerceShippingQuoteEdge",
-                            "kind": "LinkedField",
-                            "name": "edges",
-                            "plural": true,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "concreteType": "CommerceShippingQuote",
-                                "kind": "LinkedField",
-                                "name": "node",
-                                "plural": false,
-                                "selections": [
-                                  (v17/*: any*/)
-                                ],
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          }
+                          (v12/*: any*/)
                         ],
                         "storageKey": null
                       }
@@ -549,20 +336,6 @@ return {
             ],
             "storageKey": null
           },
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "CreditCard",
-            "kind": "LinkedField",
-            "name": "creditCard",
-            "plural": false,
-            "selections": [
-              (v4/*: any*/)
-            ],
-            "storageKey": null
-          },
-          (v18/*: any*/),
-          (v21/*: any*/),
           {
             "args": null,
             "kind": "FragmentSpread",
@@ -590,7 +363,7 @@ return {
         "plural": false,
         "selections": [
           (v1/*: any*/),
-          (v19/*: any*/)
+          (v13/*: any*/)
         ],
         "storageKey": null
       },
@@ -602,7 +375,13 @@ return {
         "name": "commerceOrder",
         "plural": false,
         "selections": [
-          (v14/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "__typename",
+            "storageKey": null
+          },
           {
             "kind": "TypeDiscriminator",
             "abstractKey": "__isCommerceOrder"
@@ -613,8 +392,6 @@ return {
           (v6/*: any*/),
           (v7/*: any*/),
           (v8/*: any*/),
-          (v9/*: any*/),
-          (v10/*: any*/),
           {
             "kind": "InlineFragment",
             "selections": [
@@ -625,7 +402,7 @@ return {
                 "kind": "LinkedField",
                 "name": "myLastOffer",
                 "plural": false,
-                "selections": (v22/*: any*/),
+                "selections": (v14/*: any*/),
                 "storageKey": null
               },
               {
@@ -635,15 +412,14 @@ return {
                 "kind": "LinkedField",
                 "name": "lastOffer",
                 "plural": false,
-                "selections": (v22/*: any*/),
+                "selections": (v14/*: any*/),
                 "storageKey": null
               },
-              (v13/*: any*/)
+              (v11/*: any*/)
             ],
             "type": "CommerceOfferOrder",
             "abstractKey": null
           },
-          (v15/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -676,8 +452,8 @@ return {
                         "name": "artwork",
                         "plural": false,
                         "selections": [
-                          (v16/*: any*/),
-                          (v19/*: any*/),
+                          (v12/*: any*/),
+                          (v13/*: any*/),
                           {
                             "alias": null,
                             "args": null,
@@ -702,42 +478,7 @@ return {
                         ],
                         "storageKey": null
                       },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "CommerceShippingQuoteConnection",
-                        "kind": "LinkedField",
-                        "name": "shippingQuoteOptions",
-                        "plural": false,
-                        "selections": [
-                          {
-                            "alias": null,
-                            "args": null,
-                            "concreteType": "CommerceShippingQuoteEdge",
-                            "kind": "LinkedField",
-                            "name": "edges",
-                            "plural": true,
-                            "selections": [
-                              {
-                                "alias": null,
-                                "args": null,
-                                "concreteType": "CommerceShippingQuote",
-                                "kind": "LinkedField",
-                                "name": "node",
-                                "plural": false,
-                                "selections": [
-                                  (v17/*: any*/),
-                                  (v19/*: any*/)
-                                ],
-                                "storageKey": null
-                              }
-                            ],
-                            "storageKey": null
-                          }
-                        ],
-                        "storageKey": null
-                      },
-                      (v19/*: any*/)
+                      (v13/*: any*/)
                     ],
                     "storageKey": null
                   }
@@ -750,18 +491,10 @@ return {
           {
             "alias": null,
             "args": null,
-            "concreteType": "CreditCard",
-            "kind": "LinkedField",
-            "name": "creditCard",
-            "plural": false,
-            "selections": [
-              (v4/*: any*/),
-              (v19/*: any*/)
-            ],
+            "kind": "ScalarField",
+            "name": "source",
             "storageKey": null
           },
-          (v18/*: any*/),
-          (v21/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -776,19 +509,19 @@ return {
             "name": "itemsTotalCents",
             "storageKey": null
           },
-          (v19/*: any*/)
+          (v13/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "00ebe51e58b38f3dc66dfd1736628d2d",
+    "cacheID": "b1c895d9b935752d77f8f4498daaa0aa",
     "id": null,
     "metadata": {},
     "name": "orderRoutes_OrderQuery",
     "operationKind": "query",
-    "text": "query orderRoutes_OrderQuery(\n  $orderID: ID!\n) {\n  me {\n    name\n    id\n  }\n  order: commerceOrder(id: $orderID) {\n    __typename\n    __isCommerceOrder: __typename\n    bankAccountId\n    internalID\n    mode\n    state\n    displayState\n    source\n    lastTransactionFailed\n    paymentSet\n    ... on CommerceOfferOrder {\n      myLastOffer {\n        internalID\n        createdAt\n        id\n      }\n      lastOffer {\n        internalID\n        createdAt\n        id\n      }\n      awaitingResponseFrom\n    }\n    requestedFulfillment {\n      __typename\n    }\n    lineItems {\n      edges {\n        node {\n          artwork {\n            slug\n            id\n          }\n          shippingQuoteOptions {\n            edges {\n              node {\n                isSelected\n                id\n              }\n            }\n          }\n          id\n        }\n      }\n    }\n    creditCard {\n      internalID\n      id\n    }\n    paymentMethod\n    paymentMethodDetails {\n      __typename\n      ... on CreditCard {\n        id\n      }\n      ... on BankAccount {\n        id\n      }\n      ... on WireTransfer {\n        isManualPayment\n      }\n    }\n    ...OrderApp_order\n    id\n  }\n}\n\nfragment OrderApp_order on CommerceOrder {\n  __isCommerceOrder: __typename\n  mode\n  source\n  currencyCode\n  itemsTotalCents\n  lineItems {\n    edges {\n      node {\n        artwork {\n          href\n          slug\n          is_acquireable: isAcquireable\n          is_offerable: isOfferable\n          id\n        }\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query orderRoutes_OrderQuery(\n  $orderID: ID!\n) {\n  me {\n    name\n    id\n  }\n  order: commerceOrder(id: $orderID) {\n    __typename\n    __isCommerceOrder: __typename\n    internalID\n    mode\n    state\n    displayState\n    lastTransactionFailed\n    paymentMethod\n    ... on CommerceOfferOrder {\n      myLastOffer {\n        internalID\n        createdAt\n        id\n      }\n      lastOffer {\n        internalID\n        createdAt\n        id\n      }\n      awaitingResponseFrom\n    }\n    lineItems {\n      edges {\n        node {\n          artwork {\n            slug\n            id\n          }\n          id\n        }\n      }\n    }\n    ...OrderApp_order\n    id\n  }\n}\n\nfragment OrderApp_order on CommerceOrder {\n  __isCommerceOrder: __typename\n  mode\n  source\n  currencyCode\n  itemsTotalCents\n  lineItems {\n    edges {\n      node {\n        artwork {\n          href\n          slug\n          is_acquireable: isAcquireable\n          is_offerable: isOfferable\n          id\n        }\n        id\n      }\n    }\n  }\n}\n"
   }
 };
 })();
