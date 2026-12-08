@@ -2,13 +2,27 @@ import type { RouteProps } from "System/Router/Route"
 import { compact, uniq } from "lodash"
 import { type MatchResult, match } from "path-to-regexp"
 
+type AppRoutesGetter = () => RouteProps[]
+
+let appRoutesGetter: AppRoutesGetter = () => {
+  return []
+}
+
+/**
+ * The route table imports every app, so importing it from here would put every
+ * app in the import graph of anything that uses this file (and every Jest test
+ * that does). Entry points register it once at start-up instead.
+ */
+export function registerAppRoutes(getter: AppRoutesGetter): void {
+  appRoutesGetter = getter
+}
+
 export function getRoutes(): {
   routes: RouteProps[]
   routePaths: string[]
   flatRoutes: RouteProps[]
 } {
-  // Avoid circular dep
-  const routes = require("routes").getAppRoutes()
+  const routes = appRoutesGetter()
 
   // Store all routes, including `children` routes, in a flat array. Useful for
   // lookup and other forms of introspection.
