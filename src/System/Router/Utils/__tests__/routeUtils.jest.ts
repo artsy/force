@@ -2,14 +2,17 @@ import {
   findCurrentRoute,
   findRoutesByPath,
   getRoutes,
+  registerAppRoutes,
 } from "System/Router/Utils/routeUtils"
 import type { Match, Router } from "found"
-import { getAppRoutes } from "routes"
-
-jest.mock("routes", () => ({ getAppRoutes: jest.fn() }))
 
 describe("routeUtils", () => {
-  const mockgetAppRoutes = getAppRoutes as jest.Mock
+  const mockgetAppRoutes = jest.fn()
+
+  beforeEach(() => {
+    mockgetAppRoutes.mockReset()
+    registerAppRoutes(mockgetAppRoutes)
+  })
 
   it("filters * and / routes", () => {
     const routes = [
@@ -229,7 +232,6 @@ describe("routeUtils", () => {
     })
 
     describe("findRoutesByPath", () => {
-      const mockgetAppRoutes = getAppRoutes as jest.Mock
 
       it("matches routes by path", () => {
         const routes = [
