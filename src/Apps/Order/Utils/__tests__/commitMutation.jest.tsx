@@ -1,4 +1,3 @@
-import { settingOrderPaymentFailed } from "Apps/Order/Routes/__fixtures__/MutationResults/setOrderPayment"
 import {
   type CommitMutation,
   injectCommitMutation,
@@ -16,7 +15,16 @@ jest.unmock("react-relay")
 describe("injectCommitMutation", () => {
   const network = createMockNetworkLayer({
     mockMutationResults: {
-      ...settingOrderPaymentFailed,
+      commerceBuyerAcceptOffer: {
+        orderOrError: {
+          __typename: "CommerceOrderWithMutationFailure",
+          error: {
+            __typename: "CommerceApplicationError",
+            type: "validation",
+            code: "cannot_accept_offer",
+          },
+        },
+      },
     },
   })
   const source = new RecordSource()
@@ -67,18 +75,13 @@ describe("injectCommitMutation", () => {
               props
                 .commitMutation<commitMutationTest1Mutation>({
                   variables: {
-                    input: {
-                      paymentMethod: "CREDIT_CARD",
-                      paymentMethodId: "card",
-                      id: "order",
-                    },
+                    input: { offerId: "offer" },
                   },
-                  // TODO: Inputs to the mutation might have changed case of the keys!
                   mutation: graphql`
                     mutation commitMutationTest1Mutation(
-                      $input: CommerceSetPaymentInput!
+                      $input: CommerceBuyerAcceptOfferInput!
                     ) {
-                      commerceSetPayment(input: $input) {
+                      commerceBuyerAcceptOffer(input: $input) {
                         orderOrError {
                           ... on CommerceOrderWithMutationFailure {
                             error {
@@ -118,8 +121,8 @@ describe("injectCommitMutation", () => {
       expect(clickableDiv).toHaveClass("nothing")
     })
     expect(resultFn).toHaveBeenCalledWith({
-      commerceSetPayment: {
-        orderOrError: { error: { code: "invalid_state" } },
+      commerceBuyerAcceptOffer: {
+        orderOrError: { error: { code: "cannot_accept_offer" } },
       },
     })
   })

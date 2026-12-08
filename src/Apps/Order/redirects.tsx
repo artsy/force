@@ -135,7 +135,7 @@ const goToOrder2RespondIfEnabled: OrderPredicate = ({
   order,
   featureFlags,
 }) => {
-  if (counterofferRedesignEnabled({ order, featureFlags })) {
+  if (counterofferRedesignEnabled(featureFlags)) {
     return {
       path: `/orders2/${order.internalID}/respond`,
       reason: "Order2 counteroffer is enabled for this order",
@@ -146,15 +146,9 @@ const goToOrder2RespondIfEnabled: OrderPredicate = ({
 export const COUNTEROFFER_REDESIGN_FLAG =
   "emerald_collector-counteroffer-redesign"
 
-// Temporary type to allow orders queried for the new checkout page to work here
-interface Order2RedirectArgs {
-  order: { mode?: string | null }
-  featureFlags?: SystemContextProps["featureFlags"]
-}
-
-export const counterofferRedesignEnabled = ({
-  featureFlags,
-}: Order2RedirectArgs): boolean => {
+export const counterofferRedesignEnabled = (
+  featureFlags?: SystemContextProps["featureFlags"],
+): boolean => {
   return !!featureFlags?.isEnabled(COUNTEROFFER_REDESIGN_FLAG)
 }
 

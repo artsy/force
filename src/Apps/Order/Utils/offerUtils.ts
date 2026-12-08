@@ -1,6 +1,6 @@
 import type { PriceOptions_artwork$data } from "__generated__/PriceOptions_artwork.graphql"
 
-const DEFUALT_OFFER_NOTE_PREFIX = "I sent an offer for"
+const DEFAULT_OFFER_NOTE_PREFIX = "I sent an offer for"
 
 export interface OfferItem {
   price: string
@@ -27,7 +27,7 @@ export const getOfferItemFromOrder = (orderLineItemsNode): OfferItem | null => {
 }
 
 export const lastOfferNote = (note: string) => {
-  if (note.startsWith(DEFUALT_OFFER_NOTE_PREFIX)) {
+  if (note.startsWith(DEFAULT_OFFER_NOTE_PREFIX)) {
     return ""
   } else {
     return note

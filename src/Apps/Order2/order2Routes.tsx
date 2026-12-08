@@ -203,7 +203,7 @@ export const order2Routes: RouteProps[] = [
               throw new RedirectException(redirectUrl)
             }
 
-            if (!counterofferRedesignEnabled({ order, featureFlags })) {
+            if (!counterofferRedesignEnabled(featureFlags)) {
               const redirectUrl = `/orders/${order.internalID}/respond`
               if (process.env.NODE_ENV === "development") {
                 console.error(
