@@ -13,7 +13,7 @@ COPY package.json yarn.lock .yarnrc.yml ./
 COPY .yarn ./.yarn
 COPY patches ./patches
 
-# Install packages once
+# Install packages
 RUN yarn install --immutable && \
   yarn cache clean
 
