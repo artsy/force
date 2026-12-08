@@ -15,8 +15,7 @@ export interface PhotoDropzoneProps extends BoxProps {
 }
 
 /**
- * @deprecated Deprecated - prefer using FileDropzone, which is a more generic version of this component
- * Also probably safe to remove this component entirely when cleaning up old sell flow
+ * @deprecated Probably safe to remove this component entirely when cleaning up old sell flow
  */
 export const PhotoDropzone: React.FC<
   React.PropsWithChildren<PhotoDropzoneProps>
