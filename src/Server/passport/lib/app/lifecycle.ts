@@ -384,18 +384,6 @@ export const afterSocialAuth =
     })
   }
 
-export const ensureLoggedInOnAfterSignupPage = (
-  req: Req,
-  res: ArtsyResponse,
-  next: NextFunction,
-) => {
-  const toLogin = `${opts.loginPagePath}?redirect-to=${opts.afterSignupPagePath}`
-  if (req.user == null) {
-    res.redirect(toLogin)
-  }
-  next()
-}
-
 export const onError = (
   err: Error,
   _req: Req,
