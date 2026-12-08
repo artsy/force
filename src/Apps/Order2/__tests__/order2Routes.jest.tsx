@@ -4,10 +4,6 @@ import type { FarceRedirectResult } from "found/server"
 import { MockPayloadGenerator, createMockEnvironment } from "relay-test-utils"
 import { order2Routes } from "../order2Routes"
 
-jest.mock("Apps/Order/redirects", () => ({
-  newCheckoutEnabled: jest.fn(() => true),
-}))
-
 jest.mock("Utils/logger", () => ({
   __esModule: true,
   default: jest.fn(() => ({

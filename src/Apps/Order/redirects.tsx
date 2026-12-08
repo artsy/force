@@ -4,7 +4,6 @@ import { graphql } from "react-relay"
 import type { RedirectPredicate, RedirectRecord } from "./getRedirect"
 
 import type { SystemContextProps } from "System/Contexts/SystemContext"
-import { extractNodes } from "Utils/extractNodes"
 import type { redirects_order$data } from "__generated__/redirects_order.graphql"
 
 interface OrderQuery {
@@ -44,55 +43,13 @@ const goToDetailsIfOrderIsNotPending = goToDetailsIf(
   "Order is no longer pending",
 )
 
-const goToShippingIfShippingIsNotCompleted: OrderPredicate = ({ order }) => {
-  if (
-    !order.requestedFulfillment ||
-    (order.requestedFulfillment.__typename === "CommerceShipArta" &&
-      !extractNodes(
-        extractNodes(order.lineItems)?.[0].shippingQuoteOptions,
-      ).find(shippingQuote => shippingQuote.isSelected))
-  ) {
-    return {
-      path: `/orders/${order.internalID}/shipping`,
-      reason: "Shipping was not yet completed",
-    }
-  }
-}
+const goToOrder2Checkout: OrderPredicate = ({ order }) => ({
+  path: `/orders2/${order.internalID}/checkout`,
+  reason: "Checkout has moved to Order2",
+})
 
-const goToPaymentIfPaymentIsNotCompleted: OrderPredicate = ({ order }) => {
-  if (!order.paymentSet) {
-    return {
-      path: `/orders/${order.internalID}/payment`,
-      reason: "Payment was not yet completed",
-    }
-  }
-}
-
-const goToPaymentIfPrivateSaleOrder: OrderPredicate = ({ order }) => {
-  if (order.source === "private_sale") {
-    return {
-      path: `/orders/${order.internalID}/payment`,
-      reason: "Private sale orders are created with shipping details",
-    }
-  }
-}
-
-const goToShippingIfOrderIsNotOfferOrder: OrderPredicate = ({ order }) => {
-  if (order.mode !== "OFFER") {
-    return {
-      path: `/orders/${order.internalID}/shipping`,
-      reason: "Order is not an offer order",
-    }
-  }
-}
-
-const goToOfferIfNoOfferMade: OrderPredicate = ({ order }) => {
-  if (order.mode === "OFFER" && !order.myLastOffer) {
-    return {
-      path: `/orders/${order.internalID}/offer`,
-      reason: "No offer has been made yet",
-    }
-  }
+const goToOrder2CheckoutIfOrderIsPending: OrderPredicate = args => {
+  if (args.order.state === "PENDING") return goToOrder2Checkout(args)
 }
 
 const goToDetailsIfNotOfferOrder = goToDetailsIf(
@@ -131,15 +88,6 @@ const goToNewPaymentIfOfferLastTransactionFailed = ({ order }) => {
     return {
       path: `/orders/${order.internalID}/payment/new`,
       reason: "No payment has been successfully made",
-    }
-  }
-}
-
-const goToReviewIfOrderIsPending: OrderPredicate = ({ order }) => {
-  if (order.state === "PENDING") {
-    return {
-      path: `/orders/${order.internalID}/review`,
-      reason: "Order is still pending",
     }
   }
 }
@@ -183,23 +131,11 @@ const goToOrderDetails: OrderPredicate = ({ order }) => {
   }
 }
 
-const goToOrder2CheckoutIfEnabled: OrderPredicate = ({
-  order,
-  featureFlags,
-}) => {
-  if (newCheckoutEnabled({ order, featureFlags })) {
-    return {
-      path: `/orders2/${order.internalID}/checkout`,
-      reason: "Order2 is enabled for this order",
-    }
-  }
-}
-
 const goToOrder2RespondIfEnabled: OrderPredicate = ({
   order,
   featureFlags,
 }) => {
-  if (counterofferRedesignEnabled({ order, featureFlags })) {
+  if (counterofferRedesignEnabled(featureFlags)) {
     return {
       path: `/orders2/${order.internalID}/respond`,
       reason: "Order2 counteroffer is enabled for this order",
@@ -207,30 +143,12 @@ const goToOrder2RespondIfEnabled: OrderPredicate = ({
   }
 }
 
-export const CHECKOUT_REDESIGN_FLAG = "emerald_checkout-redesign"
 export const COUNTEROFFER_REDESIGN_FLAG =
   "emerald_collector-counteroffer-redesign"
 
-// Temporary type to allow orders queried for the new checkout page to work here
-interface Order2RedirectArgs {
-  order: { mode?: string | null }
-  featureFlags?: SystemContextProps["featureFlags"]
-}
-export const newCheckoutEnabled = ({
-  order,
-  featureFlags,
-}: Order2RedirectArgs): boolean => {
-  const variant = featureFlags?.getVariant(CHECKOUT_REDESIGN_FLAG)
-  return !!(variant?.enabled && variant?.name === "experiment")
-}
-
-export const counterofferRedesignEnabled = ({
-  order,
-  featureFlags,
-}: Order2RedirectArgs): boolean => {
-  if (!newCheckoutEnabled({ order, featureFlags })) {
-    return false
-  }
+export const counterofferRedesignEnabled = (
+  featureFlags?: SystemContextProps["featureFlags"],
+): boolean => {
   return !!featureFlags?.isEnabled(COUNTEROFFER_REDESIGN_FLAG)
 }
 
@@ -250,28 +168,15 @@ export const redirects: RedirectRecord<OrderQuery> = {
     },
     {
       path: "offer",
-      rules: [
-        goToDetailsIfOrderIsNotPending,
-        goToShippingIfOrderIsNotOfferOrder,
-        goToOrder2CheckoutIfEnabled,
-      ],
+      rules: [goToDetailsIfOrderIsNotPending, goToOrder2Checkout],
     },
     {
       path: "shipping",
-      rules: [
-        goToPaymentIfPrivateSaleOrder,
-        goToDetailsIfOrderIsNotPending,
-        goToOfferIfNoOfferMade,
-        goToOrder2CheckoutIfEnabled,
-      ],
+      rules: [goToDetailsIfOrderIsNotPending, goToOrder2Checkout],
     },
     {
       path: "payment",
-      rules: [
-        goToDetailsIfOrderIsNotPending,
-        goToShippingIfShippingIsNotCompleted,
-        goToOrder2CheckoutIfEnabled,
-      ],
+      rules: [goToDetailsIfOrderIsNotPending, goToOrder2Checkout],
     },
     {
       path: "payment/new",
@@ -282,12 +187,7 @@ export const redirects: RedirectRecord<OrderQuery> = {
     },
     {
       path: "review",
-      rules: [
-        goToDetailsIfOrderIsNotPending,
-        goToShippingIfShippingIsNotCompleted,
-        goToPaymentIfPaymentIsNotCompleted,
-        goToOrder2CheckoutIfEnabled,
-      ],
+      rules: [goToDetailsIfOrderIsNotPending, goToOrder2Checkout],
     },
     {
       path: "review/counter",
@@ -324,9 +224,7 @@ export const redirects: RedirectRecord<OrderQuery> = {
     {
       path: "details",
       rules: [
-        goToReviewIfOrderIsPending,
-        goToShippingIfShippingIsNotCompleted,
-        goToPaymentIfPaymentIsNotCompleted,
+        goToOrder2CheckoutIfOrderIsPending,
         goToRespondIfAwaitingBuyerResponse,
       ],
     },
@@ -335,14 +233,12 @@ export const redirects: RedirectRecord<OrderQuery> = {
 
 graphql`
   fragment redirects_order on CommerceOrder {
-    bankAccountId
     internalID
     mode
     state
     displayState
-    source
     lastTransactionFailed
-    paymentSet
+    paymentMethod
     ... on CommerceOfferOrder {
       myLastOffer {
         internalID
@@ -354,28 +250,14 @@ graphql`
       }
       awaitingResponseFrom
     }
-    requestedFulfillment {
-      __typename
-    }
     lineItems {
       edges {
         node {
           artwork {
             slug
           }
-          shippingQuoteOptions {
-            edges {
-              node {
-                isSelected
-              }
-            }
-          }
         }
       }
     }
-    creditCard {
-      internalID
-    }
-    ...Payment_validation @relay(mask: false)
   }
 `

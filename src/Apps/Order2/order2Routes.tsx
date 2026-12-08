@@ -1,8 +1,5 @@
 import loadable from "@loadable/component"
-import {
-  counterofferRedesignEnabled,
-  newCheckoutEnabled,
-} from "Apps/Order/redirects"
+import { counterofferRedesignEnabled } from "Apps/Order/redirects"
 import { OrderErrorApp } from "Apps/Order2/Components/Order2ErrorApp"
 import type { SystemContextProps } from "System/Contexts/SystemContext"
 import type { RouteProps } from "System/Router/Route"
@@ -78,9 +75,8 @@ export const order2Routes: RouteProps[] = [
             viewer: order2Routes_CheckoutQuery$data["viewer"]
             match: Match<SystemContextProps>
           }
-          const { viewer, match } = typedProps
+          const { viewer } = typedProps
           const order = viewer?.me?.order
-          const featureFlags = match.context.featureFlags
 
           if (!order) {
             logger.warn("No order found - checkout page")
@@ -90,19 +86,6 @@ export const order2Routes: RouteProps[] = [
           if (resolving) {
             if (order.buyerState !== "INCOMPLETE") {
               const redirectUrl = `/orders/${order.internalID}/details`
-              throw new RedirectException(redirectUrl)
-            }
-
-            if (!newCheckoutEnabled({ order, featureFlags })) {
-              const redirectUrl =
-                order.mode === "OFFER"
-                  ? `/orders/${order.internalID}/offer`
-                  : `/orders/${order.internalID}/shipping`
-              if (process.env.NODE_ENV === "development") {
-                console.error(
-                  `Redirecting from to ${redirectUrl} because Order2 checkout is not enabled for this order`,
-                )
-              }
               throw new RedirectException(redirectUrl)
             }
           }
@@ -139,9 +122,8 @@ export const order2Routes: RouteProps[] = [
             viewer: order2Routes_CheckoutQuery$data["viewer"]
             match: Match<SystemContextProps>
           }
-          const { viewer, match } = typedProps
+          const { viewer } = typedProps
           const order = viewer?.me?.order
-          const featureFlags = match.context.featureFlags
 
           if (!order) {
             logger.warn("No order found - offer page")
@@ -159,16 +141,6 @@ export const order2Routes: RouteProps[] = [
 
             if (order.buyerState !== "INCOMPLETE") {
               const redirectUrl = `/orders/${order.internalID}/details`
-              throw new RedirectException(redirectUrl)
-            }
-
-            if (!newCheckoutEnabled({ order, featureFlags })) {
-              const redirectUrl = `/orders/${order.internalID}/offer`
-              if (process.env.NODE_ENV === "development") {
-                console.error(
-                  `Redirecting from to ${redirectUrl} because Order2 checkout is not enabled for this order`,
-                )
-              }
               throw new RedirectException(redirectUrl)
             }
           }
@@ -231,7 +203,7 @@ export const order2Routes: RouteProps[] = [
               throw new RedirectException(redirectUrl)
             }
 
-            if (!counterofferRedesignEnabled({ order, featureFlags })) {
+            if (!counterofferRedesignEnabled(featureFlags)) {
               const redirectUrl = `/orders/${order.internalID}/respond`
               if (process.env.NODE_ENV === "development") {
                 console.error(

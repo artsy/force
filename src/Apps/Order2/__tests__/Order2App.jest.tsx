@@ -1,28 +1,13 @@
 import { render } from "@testing-library/react"
-import { useVariant } from "@unleash/proxy-client-react"
-import { CHECKOUT_REDESIGN_FLAG } from "Apps/Order/redirects"
-import { useTrackFeatureVariantOnMount } from "System/Hooks/useTrackFeatureVariant"
 import { useRouter } from "System/Hooks/useRouter"
 import { findCurrentRoute } from "System/Router/Utils/routeUtils"
 import { getENV } from "Utils/getENV"
 import { Order2App } from "../Order2App"
 
-jest.mock("@unleash/proxy-client-react", () => ({
-  useFlag: jest.fn(() => false),
-  useVariant: jest.fn(),
-}))
-
-jest.mock("System/Hooks/useTrackFeatureVariant", () => ({
-  useTrackFeatureVariantOnMount: jest.fn(),
-}))
-
 jest.mock("System/Hooks/useRouter")
 jest.mock("System/Router/Utils/routeUtils")
 jest.mock("Utils/getENV")
 
-const mockUseVariant = useVariant as jest.Mock
-const mockUseTrackFeatureVariantOnMount =
-  useTrackFeatureVariantOnMount as jest.Mock
 const mockUseRouter = useRouter as jest.Mock
 const mockFindCurrentRoute = findCurrentRoute as jest.Mock
 const mockGetENV = getENV as jest.Mock
@@ -37,7 +22,6 @@ describe("Order2App", () => {
   beforeEach(() => {
     jest.clearAllMocks()
     transitionHandler = null
-    mockUseVariant.mockReturnValue({ enabled: false, name: "control" })
     mockFindCurrentRoute.mockReturnValue({})
     mockGetENV.mockReturnValue(false)
     mockUseRouter.mockReturnValue({
@@ -48,33 +32,6 @@ describe("Order2App", () => {
         }),
       },
       match: {},
-    })
-  })
-
-  it("tracks the experiment variant on mount", () => {
-    mockUseVariant.mockReturnValue({ enabled: true, name: "experiment" })
-    render(<Order2App>children</Order2App>)
-    expect(mockUseTrackFeatureVariantOnMount).toHaveBeenCalledWith({
-      experimentName: CHECKOUT_REDESIGN_FLAG,
-      variantName: "experiment",
-    })
-  })
-
-  it("tracks the control variant on mount", () => {
-    mockUseVariant.mockReturnValue({ enabled: true, name: "control" })
-    render(<Order2App>children</Order2App>)
-    expect(mockUseTrackFeatureVariantOnMount).toHaveBeenCalledWith({
-      experimentName: CHECKOUT_REDESIGN_FLAG,
-      variantName: "control",
-    })
-  })
-
-  it("tracks disabled variant when flag is off", () => {
-    mockUseVariant.mockReturnValue({ enabled: false, name: "disabled" })
-    render(<Order2App>children</Order2App>)
-    expect(mockUseTrackFeatureVariantOnMount).toHaveBeenCalledWith({
-      experimentName: CHECKOUT_REDESIGN_FLAG,
-      variantName: "disabled",
     })
   })
 
