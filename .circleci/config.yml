@@ -66,10 +66,7 @@ commands:
           command: yarn install --immutable
       - when:
           condition:
-            # TEMP: measure restore time on this branch; revert before merge.
-            or:
-              - equal: [main, << pipeline.git.branch >>]
-              - equal: [claude/ci-cache-node-modules, << pipeline.git.branch >>]
+            equal: [main, << pipeline.git.branch >>]
           steps:
             - save_cache:
                 name: Save node_modules
