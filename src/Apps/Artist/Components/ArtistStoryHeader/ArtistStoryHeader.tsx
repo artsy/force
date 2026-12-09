@@ -44,10 +44,7 @@ export const ArtistStoryHeader: React.FC<ArtistStoryHeaderProps> = ({
         <>
           <Spacer y={4} />
 
-          <ArtistStoryIntro
-            artist={artist}
-            isRepresentationLast={layout === "mobile"}
-          />
+          <ArtistStoryIntro artist={artist} />
         </>
       )}
 

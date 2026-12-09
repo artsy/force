@@ -1,5 +1,5 @@
 import { ContextModule } from "@artsy/cohesion"
-import { Box, Column, GridColumns, Spacer } from "@artsy/palette"
+import { Column, GridColumns, Spacer } from "@artsy/palette"
 import {
   ArtistStylesAndTechniques,
   useHasArtistStylesAndTechniques,
@@ -22,81 +22,73 @@ import { graphql, useFragment } from "react-relay"
 
 interface ArtistStoryIntroProps {
   artist: ArtistStoryIntro_artist$key
-  isRepresentationLast?: boolean
 }
 
 export const ArtistStoryIntro: React.FC<ArtistStoryIntroProps> = ({
   artist: artistRef,
-  isRepresentationLast = false,
 }) => {
   const artist = useFragment(FRAGMENT, artistRef)
   const hasPullQuote = useHasArtistStoryPullQuote(artist)
   const hasBiography = useHasArtistStoryBiography(artist)
   const hasStylesAndTechniques = useHasArtistStylesAndTechniques(artist)
   const hasRepresentation = useHasArtistStoryRepresentation(artist)
-  const hasBiographyRowRepresentation =
-    hasRepresentation && !isRepresentationLast
-  const hasBiographyRow = hasBiography || hasBiographyRowRepresentation
+  const hasBiographyRow = hasBiography || hasRepresentation
   const hasContentAboveCV =
     hasPullQuote || hasBiographyRow || hasStylesAndTechniques
 
   return (
-    <Box data-testid="artist-story-intro">
+    <GridColumns data-testid="artist-story-intro" gridRowGap={0}>
       {hasPullQuote && (
-        <GridColumns>
-          <Column span={[12, 10]}>
-            <ArtistStoryPullQuote artist={artist} />
-          </Column>
-        </GridColumns>
+        <Column span={[12, 10]}>
+          <ArtistStoryPullQuote artist={artist} />
+        </Column>
       )}
 
-      {hasBiographyRow && (
-        <>
-          {hasPullQuote && <Spacer y={2} />}
+      {hasPullQuote && hasBiographyRow && (
+        <Column span={12}>
+          <Spacer y={2} />
+        </Column>
+      )}
 
-          <GridColumns gridRowGap={4}>
-            {hasBiography && (
-              <Column span={[12, 8]}>
-                <ArtistStoryBiography artist={artist} />
-              </Column>
-            )}
+      {hasBiography && (
+        <Column span={[12, 8]}>
+          <ArtistStoryBiography artist={artist} />
+        </Column>
+      )}
 
-            {hasBiographyRowRepresentation && (
-              <Column span={[12, 4]} start={[1, 9]}>
-                <ArtistStoryRepresentation artist={artist} />
-              </Column>
-            )}
-          </GridColumns>
-        </>
+      {hasRepresentation && (
+        <Column span={[12, 4]} start={[1, 9]} order={[1, 0]} pt={[4, 0]}>
+          <ArtistStoryRepresentation artist={artist} />
+        </Column>
       )}
 
       {hasStylesAndTechniques && (
         <>
-          {(hasPullQuote || hasBiographyRow) && <Spacer y={4} />}
-
-          <GridColumns>
-            <Column span={[12, 6]}>
-              <ArtistStylesAndTechniques
-                artist={artist}
-                contextModule={ContextModule.artistHeader}
-              />
+          {(hasPullQuote || hasBiographyRow) && (
+            <Column span={12}>
+              <Spacer y={4} />
             </Column>
-          </GridColumns>
+          )}
+
+          <Column span={[12, 6]}>
+            <ArtistStylesAndTechniques
+              artist={artist}
+              contextModule={ContextModule.artistHeader}
+            />
+          </Column>
         </>
       )}
 
-      {hasContentAboveCV && <Spacer y={hasStylesAndTechniques ? 2 : 4} />}
-
-      <ArtistStoryCVLink slug={artist.slug} />
-
-      {hasRepresentation && isRepresentationLast && (
-        <>
-          <Spacer y={4} />
-
-          <ArtistStoryRepresentation artist={artist} />
-        </>
+      {hasContentAboveCV && (
+        <Column span={12}>
+          <Spacer y={hasStylesAndTechniques ? 2 : 4} />
+        </Column>
       )}
-    </Box>
+
+      <Column span={12}>
+        <ArtistStoryCVLink slug={artist.slug} />
+      </Column>
+    </GridColumns>
   )
 }
 
