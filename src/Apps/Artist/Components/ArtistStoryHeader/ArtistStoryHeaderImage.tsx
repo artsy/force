@@ -5,8 +5,8 @@ import {
   OwnerType,
 } from "@artsy/cohesion"
 import { Box, Image, THEME, Text } from "@artsy/palette"
-import { BlurredImagePlaceholder } from "Components/BlurredImagePlaceholder"
 import { isValidImage } from "Apps/Artist/Components/ArtistHeader/ArtistHeaderImage"
+import { BlurredImagePlaceholder } from "Components/BlurredImagePlaceholder"
 import { RouterLink } from "System/Components/RouterLink"
 import { useAnalyticsContext } from "System/Hooks/useAnalyticsContext"
 import type {

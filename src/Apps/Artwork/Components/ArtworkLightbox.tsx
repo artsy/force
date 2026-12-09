@@ -5,6 +5,7 @@ import {
   ResponsiveBox,
 } from "@artsy/palette"
 import { useFlag } from "@unleash/proxy-client-react"
+import { BlurredImagePlaceholder } from "Components/BlurredImagePlaceholder"
 import { useSystemContext } from "System/Hooks/useSystemContext"
 import { useLocalImage } from "Utils/localImageHelpers"
 import { userIsTeam } from "Utils/user"
@@ -15,7 +16,6 @@ import type * as React from "react"
 import { useMemo } from "react"
 import { Link } from "react-head"
 import { createFragmentContainer, graphql } from "react-relay"
-import { BlurredImagePlaceholder } from "Components/BlurredImagePlaceholder"
 
 interface ArtworkLightboxProps extends ClickableProps {
   artwork: ArtworkLightbox_artwork$data
