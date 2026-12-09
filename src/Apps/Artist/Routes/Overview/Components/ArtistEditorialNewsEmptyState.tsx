@@ -5,6 +5,7 @@ import {
   OwnerType,
 } from "@artsy/cohesion"
 import { Skeleton } from "@artsy/palette"
+import { useArtistStoryVariant } from "Apps/Artist/Utils/useArtistStoryVariant"
 import {
   CellArticleFragmentContainer,
   CellArticlePlaceholder,
@@ -51,6 +52,7 @@ const ArtistEditorialNewsEmptyStateArticles: React.FC<
 
   const { contextPageOwnerId, contextPageOwnerSlug, contextPageOwnerType } =
     useAnalyticsContext()
+  const { hasStory } = useArtistStoryVariant()
 
   const articles = data.articles.slice(0, ARTICLE_COUNT)
 
@@ -60,6 +62,7 @@ const ArtistEditorialNewsEmptyStateArticles: React.FC<
     <Rail
       title="From Artsy Editorial"
       alignItems="flex-start"
+      showProgress={!hasStory}
       viewAllHref={ARTICLES_HREF}
       viewAllLabel="View All"
       viewAllOnClick={() => {
