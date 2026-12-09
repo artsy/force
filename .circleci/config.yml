@@ -63,7 +63,15 @@ commands:
             - yarn-nm-measure-{{ arch }}-{{ checksum "/tmp/yarn-install-env" }}-{{ checksum "yarn.lock" }}-{{ checksum ".yarnrc.yml" }}
       - run:
           name: Install packages
-          command: yarn install --immutable
+          command: |
+            # The cache key pins the exact lockfile, so a restored node_modules
+            # is already what this install would produce. Skipping it also skips
+            # re-downloading every package into Yarn's (uncached) package cache.
+            if [ -f node_modules/.yarn-state.yml ]; then
+              echo "node_modules restored for this lockfile; skipping yarn install"
+            else
+              yarn install --immutable
+            fi
       - when:
           condition:
             equal: [main, << pipeline.git.branch >>]
