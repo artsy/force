@@ -22,17 +22,21 @@ import { graphql, useFragment } from "react-relay"
 
 interface ArtistStoryIntroProps {
   artist: ArtistStoryIntro_artist$key
+  isRepresentationLast?: boolean
 }
 
 export const ArtistStoryIntro: React.FC<ArtistStoryIntroProps> = ({
   artist: artistRef,
+  isRepresentationLast = false,
 }) => {
   const artist = useFragment(FRAGMENT, artistRef)
   const hasPullQuote = useHasArtistStoryPullQuote(artist)
   const hasBiography = useHasArtistStoryBiography(artist)
   const hasStylesAndTechniques = useHasArtistStylesAndTechniques(artist)
   const hasRepresentation = useHasArtistStoryRepresentation(artist)
-  const hasBiographyRow = hasBiography || hasRepresentation
+  const hasBiographyRowRepresentation =
+    hasRepresentation && !isRepresentationLast
+  const hasBiographyRow = hasBiography || hasBiographyRowRepresentation
   const hasContentAboveCV =
     hasPullQuote || hasBiographyRow || hasStylesAndTechniques
 
@@ -57,7 +61,7 @@ export const ArtistStoryIntro: React.FC<ArtistStoryIntroProps> = ({
               </Column>
             )}
 
-            {hasRepresentation && (
+            {hasBiographyRowRepresentation && (
               <Column span={[12, 4]} start={[1, 9]}>
                 <ArtistStoryRepresentation artist={artist} />
               </Column>
@@ -84,6 +88,14 @@ export const ArtistStoryIntro: React.FC<ArtistStoryIntroProps> = ({
       {hasContentAboveCV && <Spacer y={hasStylesAndTechniques ? 2 : 4} />}
 
       <ArtistStoryCVLink slug={artist.slug} />
+
+      {hasRepresentation && isRepresentationLast && (
+        <>
+          <Spacer y={4} />
+
+          <ArtistStoryRepresentation artist={artist} />
+        </>
+      )}
     </Box>
   )
 }
