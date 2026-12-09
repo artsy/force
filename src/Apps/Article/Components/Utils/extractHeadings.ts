@@ -95,17 +95,6 @@ const injectHeadingIDsWithSlugQueues = (
     return `<h2${attrs} id="${createJumpTargetID({ articleSlug, slug })}">${inner}</h2>`
   })
 
-/**
- * Injects `id="JUMP--{slug}"` attributes into H2 elements in an HTML
- * string so that `useJump`'s `jumpTo` can locate them.
- */
-export const injectHeadingIDs = (
-  body: string,
-  outline: ReadonlyArray<OutlineEntry>,
-  articleSlug: string,
-): string =>
-  injectHeadingIDsWithSlugQueues(body, createSlugQueues(outline), articleSlug)
-
 export const injectHeadingIDsIntoBodies = (
   bodies: ReadonlyArray<string | null | undefined>,
   outline: ReadonlyArray<OutlineEntry>,

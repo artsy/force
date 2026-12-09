@@ -215,8 +215,3 @@ export const ConversationReply: FC<
     </Flex>
   )
 }
-
-export const formatSize = (size: number): string => {
-  const mb = size / 1_000_000
-  return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(size / 1000)} KB`
-}

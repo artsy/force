@@ -67,14 +67,3 @@ export interface SavedSearchAlertFormValues {
   frequency: SavedSearchFrequency
   details: string
 }
-
-export interface HearFromArtsyAdvisorFormValues {
-  hearFromArtsyAdvisor: boolean
-  message: string
-  phoneNumber: string
-  phoneCountryCode: string
-}
-
-export interface SavedSearchAlertMutationResult {
-  id?: string
-}

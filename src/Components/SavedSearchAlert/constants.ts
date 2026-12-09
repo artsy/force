@@ -1,5 +1,4 @@
 import type { Slice } from "Components/ArtworkFilter/ArtworkFilterContext"
-import type { SavedSearchFrequency } from "./types"
 
 export const shouldExtractValueNamesFromAggregation = [
   "additionalGeneIDs",
@@ -44,5 +43,3 @@ export const allowedSearchCriteriaKeys = [
   "sizes",
   "width",
 ]
-
-export const DEFAULT_FREQUENCY: SavedSearchFrequency = "daily"

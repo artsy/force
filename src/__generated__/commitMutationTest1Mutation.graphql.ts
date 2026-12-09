@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b099333ee1d44a678d670b7b76e0eb2d>>
+ * @generated SignedSource<<f8e14eb9a6872a703b9b348aa5cea3b3>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,18 +9,15 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type CommercePaymentMethodEnum = "CREDIT_CARD" | "SEPA_DEBIT" | "US_BANK_ACCOUNT" | "WIRE_TRANSFER" | "%future added value";
-export type CommerceSetPaymentInput = {
+export type CommerceBuyerAcceptOfferInput = {
   clientMutationId?: string | null | undefined;
-  id: string;
-  paymentMethod: CommercePaymentMethodEnum;
-  paymentMethodId?: string | null | undefined;
+  offerId: string;
 };
 export type commitMutationTest1Mutation$variables = {
-  input: CommerceSetPaymentInput;
+  input: CommerceBuyerAcceptOfferInput;
 };
 export type commitMutationTest1Mutation$data = {
-  readonly commerceSetPayment: {
+  readonly commerceBuyerAcceptOffer: {
     readonly orderOrError: {
       readonly error?: {
         readonly code: string;
@@ -83,9 +80,9 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "CommerceSetPaymentPayload",
+        "concreteType": "CommerceBuyerAcceptOfferPayload",
         "kind": "LinkedField",
-        "name": "commerceSetPayment",
+        "name": "commerceBuyerAcceptOffer",
         "plural": false,
         "selections": [
           {
@@ -116,9 +113,9 @@ return {
       {
         "alias": null,
         "args": (v1/*: any*/),
-        "concreteType": "CommerceSetPaymentPayload",
+        "concreteType": "CommerceBuyerAcceptOfferPayload",
         "kind": "LinkedField",
-        "name": "commerceSetPayment",
+        "name": "commerceBuyerAcceptOffer",
         "plural": false,
         "selections": [
           {
@@ -146,16 +143,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "6cae9d7e06bb4e667740befe070d36b0",
+    "cacheID": "d9b79bad02070c9dea1a5161979a273b",
     "id": null,
     "metadata": {},
     "name": "commitMutationTest1Mutation",
     "operationKind": "mutation",
-    "text": "mutation commitMutationTest1Mutation(\n  $input: CommerceSetPaymentInput!\n) {\n  commerceSetPayment(input: $input) {\n    orderOrError {\n      __typename\n      ... on CommerceOrderWithMutationFailure {\n        error {\n          code\n        }\n      }\n    }\n  }\n}\n"
+    "text": "mutation commitMutationTest1Mutation(\n  $input: CommerceBuyerAcceptOfferInput!\n) {\n  commerceBuyerAcceptOffer(input: $input) {\n    orderOrError {\n      __typename\n      ... on CommerceOrderWithMutationFailure {\n        error {\n          code\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "00dce5aa5f8ecdb281f7afb350b5d5b8";
+(node as any).hash = "31b6de2b6d6f0edf774fa6dd69877faf";
 
 export default node;

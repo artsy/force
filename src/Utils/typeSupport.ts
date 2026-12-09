@@ -37,11 +37,6 @@ interface DeepPartialMap<KeyType, ValueType>
 export type Only<T, U> = { [P in keyof T]: T[P] } & { [P in keyof U]?: never }
 
 /**
- * Returns either the first or the second type
- */
-export type Either<T, U> = Only<T, U> | Only<U, T>
-
-/**
  * Returns a type containing only the fields of the fragment
  */
 export type CleanRelayFragment<T> = Omit<

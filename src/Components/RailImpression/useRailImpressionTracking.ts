@@ -9,7 +9,6 @@ import {
   DEFAULT_RAIL_IMPRESSION_VISIBILITY_MS,
   DEFAULT_RAIL_VISIBILITY_COVERAGE_SLACK,
   RAIL_IMPRESSION_INTERSECTION_THRESHOLDS,
-  meetsRailVisibilityRequirement,
   useDwellImpressionTracking,
 } from "Components/RailImpression/useDwellImpressionTracking"
 import { useImpressionDedupe } from "Components/RailImpression/ImpressionDedupeContext"
@@ -20,7 +19,6 @@ export {
   DEFAULT_RAIL_IMPRESSION_VISIBILITY_MS,
   DEFAULT_RAIL_VISIBILITY_COVERAGE_SLACK,
   RAIL_IMPRESSION_INTERSECTION_THRESHOLDS,
-  meetsRailVisibilityRequirement,
 }
 
 export interface UseRailImpressionTrackingOptions {

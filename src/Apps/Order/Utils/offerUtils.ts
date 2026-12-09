@@ -1,4 +1,3 @@
-import { DEFUALT_OFFER_NOTE_PREFIX } from "Apps/Order/Routes/Offer"
 import type { PriceOptions_artwork$data } from "__generated__/PriceOptions_artwork.graphql"
 
 export interface OfferItem {
@@ -23,14 +22,6 @@ export const getOfferItemFromOrder = (orderLineItemsNode): OfferItem | null => {
     return offerItem
   }
   return null
-}
-
-export const lastOfferNote = (note: string) => {
-  if (note.startsWith(DEFUALT_OFFER_NOTE_PREFIX)) {
-    return ""
-  } else {
-    return note
-  }
 }
 
 export const getInitialOfferState = (

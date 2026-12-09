@@ -5,11 +5,13 @@ import { setupAnalytics } from "Server/analytics/helpers"
 import { patchDomForTranslation } from "System/Utils/patchDomForTranslation"
 import { initBrowserFeatureFlagsContext } from "System/FeatureFlags/unleashClient"
 import { setupClientRouter } from "System/Router/clientRouter"
+import { initializeAppRoutes } from "System/Router/Utils/initializeAppRoutes"
 import { setupSentryClient } from "System/Utils/setupSentryClient"
 import { setupWebVitals } from "System/Utils/setupWebVitals"
 import { hydrateRoot } from "react-dom/client"
 import { getAppRoutes } from "routes"
 
+initializeAppRoutes()
 patchDomForTranslation()
 setupAnalytics()
 setupSentryClient()
