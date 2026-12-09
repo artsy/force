@@ -16,6 +16,7 @@ import {
 } from "@artsy/palette"
 import { useVariant } from "@unleash/proxy-client-react"
 import { ArtistEditorialNewsEmptyState } from "Apps/Artist/Routes/Overview/Components/ArtistEditorialNewsEmptyState"
+import { useArtistStoryVariant } from "Apps/Artist/Utils/useArtistStoryVariant"
 import {
   CellArticleFragmentContainer,
   CellArticlePlaceholder,
@@ -99,6 +100,7 @@ const ArtistEditorialNewsGridLayout: FC<
   const { trackEvent } = useTracking()
 
   const variant = useVariant(ARTIST_EDITORIAL_RAIL_EXPERIMENT)
+  const { hasStory } = useArtistStoryVariant()
 
   useTrackFeatureVariantOnMount({
     experimentName: ARTIST_EDITORIAL_RAIL_EXPERIMENT,
@@ -144,6 +146,7 @@ const ArtistEditorialNewsGridLayout: FC<
       <Rail
         title={`Artsy Editorial Featuring ${artist.name}`}
         alignItems="flex-start"
+        showProgress={!hasStory}
         viewAllHref={viewAllHref}
         viewAllLabel="View All"
         viewAllOnClick={trackViewAllClick}

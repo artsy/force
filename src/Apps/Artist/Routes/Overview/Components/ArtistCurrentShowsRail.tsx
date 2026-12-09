@@ -1,6 +1,7 @@
 import { ContextModule, OwnerType, clickedEntityGroup } from "@artsy/cohesion"
 import * as DeprecatedAnalyticsSchema from "@artsy/cohesion/dist/DeprecatedSchema"
 import { Box, Skeleton } from "@artsy/palette"
+import { useArtistStoryVariant } from "Apps/Artist/Utils/useArtistStoryVariant"
 import {
   CellShowFragmentContainer,
   CellShowPlaceholder,
@@ -24,6 +25,7 @@ const ArtistCurrentShowsRail: React.FC<
   const tracking = useTracking()
   const { contextPageOwnerId, contextPageOwnerSlug, contextPageOwnerType } =
     useAnalyticsContext()
+  const { hasStory } = useArtistStoryVariant()
 
   const shows = extractNodes(artist.showsConnection)
 
@@ -36,6 +38,7 @@ const ArtistCurrentShowsRail: React.FC<
       <Rail
         title={`Shows Featuring ${artist.name}`}
         alignItems="flex-start"
+        showProgress={!hasStory}
         viewAllLabel="View All Shows"
         viewAllHref={`${artist.href}/shows`}
         viewAllOnClick={() => {
