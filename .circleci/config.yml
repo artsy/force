@@ -50,7 +50,7 @@ commands:
       step is most of the install time, so caching Yarn's package cache alone
       barely helps. Only main saves the cache, so a PR can't plant a
       node_modules that later runs restore. A branch that changes yarn.lock
-      misses the cache and does a full install.
+      or package.json misses the cache and does a full install.
     steps:
       - run:
           name: Compute install cache key
@@ -60,13 +60,15 @@ commands:
       - restore_cache:
           name: Restore node_modules
           keys:
-            - yarn-nm-measure-{{ arch }}-{{ checksum "/tmp/yarn-install-env" }}-{{ checksum "yarn.lock" }}-{{ checksum ".yarnrc.yml" }}
+            - yarn-nm-v1-{{ arch }}-{{ checksum "/tmp/yarn-install-env" }}-{{ checksum "yarn.lock" }}-{{ checksum "package.json" }}-{{ checksum ".yarnrc.yml" }}
       - run:
           name: Install packages
           command: |
-            # The cache key pins the exact lockfile, so a restored node_modules
-            # is already what this install would produce. Skipping it also skips
-            # re-downloading every package into Yarn's (uncached) package cache.
+            # The cache key pins yarn.lock, package.json and .yarnrc.yml, so a
+            # restored node_modules is exactly what this install would produce.
+            # Skipping it also skips re-downloading every package into Yarn's
+            # package cache (~12s). A package.json change misses the cache and
+            # still gets the --immutable lockfile check.
             if [ -f node_modules/.yarn-state.yml ]; then
               echo "node_modules restored for this lockfile; skipping yarn install"
             else
@@ -78,7 +80,7 @@ commands:
           steps:
             - save_cache:
                 name: Save node_modules
-                key: yarn-nm-measure-{{ arch }}-{{ checksum "/tmp/yarn-install-env" }}-{{ checksum "yarn.lock" }}-{{ checksum ".yarnrc.yml" }}
+                key: yarn-nm-v1-{{ arch }}-{{ checksum "/tmp/yarn-install-env" }}-{{ checksum "yarn.lock" }}-{{ checksum "package.json" }}-{{ checksum ".yarnrc.yml" }}
                 paths:
                   - node_modules
                   - .yarn/install-state.gz
