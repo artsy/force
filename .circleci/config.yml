@@ -90,7 +90,7 @@ jobs:
           steps:
             - slack/notify:
                 event: fail
-                channel: C02BC3HEJ
+                channel: C2TQ4PT8R
                 custom: |
                   {
                     "blocks": [
