@@ -62,6 +62,7 @@ export const ArtistStoryHeaderImage: React.FC<ArtistStoryHeaderImageProps> = ({
 
   const image = (
     <Image
+      key={source.src}
       src={source.src}
       srcSet={source.srcSet}
       alt={source.alt}
