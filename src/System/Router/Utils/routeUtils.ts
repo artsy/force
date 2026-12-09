@@ -4,17 +4,34 @@ import { type MatchResult, match } from "path-to-regexp"
 
 type AppRoutesGetter = () => RouteProps[]
 
-let appRoutesGetter: AppRoutesGetter = () => {
-  return []
-}
+let appRoutesGetter: AppRoutesGetter | null = null
+let hasWarnedUnregistered = false
 
 /**
  * The route table imports every app, so importing it from here would put every
  * app in the import graph of anything that uses this file (and every Jest test
  * that does). Entry points register it once at start-up instead.
+ * `routeUtils.importGraph.jest.ts` and a Biome rule keep it that way.
  */
 export function registerAppRoutes(getter: AppRoutesGetter): void {
   appRoutesGetter = getter
+}
+
+const getAppRoutes = (): RouteProps[] => {
+  if (appRoutesGetter) {
+    return appRoutesGetter()
+  }
+
+  // Without the route table, prefetching, route hooks and cache headers all
+  // quietly do nothing, so tell whoever added a new entry point.
+  if (process.env.NODE_ENV === "development" && !hasWarnedUnregistered) {
+    hasWarnedUnregistered = true
+    console.warn(
+      "[routeUtils] getRoutes() ran before registerAppRoutes(); returning no routes. Call initializeAppRoutes() from the entry point.",
+    )
+  }
+
+  return []
 }
 
 export function getRoutes(): {
@@ -22,7 +39,7 @@ export function getRoutes(): {
   routePaths: string[]
   flatRoutes: RouteProps[]
 } {
-  const routes = appRoutesGetter()
+  const routes = getAppRoutes()
 
   // Store all routes, including `children` routes, in a flat array. Useful for
   // lookup and other forms of introspection.
