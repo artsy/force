@@ -1,5 +1,5 @@
 import { ContextModule } from "@artsy/cohesion"
-import { Column, GridColumns, Spacer } from "@artsy/palette"
+import { Column, GridColumns } from "@artsy/palette"
 import {
   ArtistStylesAndTechniques,
   useHasArtistStylesAndTechniques,
@@ -32,21 +32,12 @@ export const ArtistStoryIntro: React.FC<ArtistStoryIntroProps> = ({
   const hasBiography = useHasArtistStoryBiography(artist)
   const hasStylesAndTechniques = useHasArtistStylesAndTechniques(artist)
   const hasRepresentation = useHasArtistStoryRepresentation(artist)
-  const hasBiographyRow = hasBiography || hasRepresentation
-  const hasContentAboveCV =
-    hasPullQuote || hasBiographyRow || hasStylesAndTechniques
 
   return (
-    <GridColumns data-testid="artist-story-intro" gridRowGap={0}>
+    <GridColumns data-testid="artist-story-intro" gridRowGap={2}>
       {hasPullQuote && (
         <Column span={[12, 10]}>
           <ArtistStoryPullQuote artist={artist} />
-        </Column>
-      )}
-
-      {hasPullQuote && hasBiographyRow && (
-        <Column span={12}>
-          <Spacer y={2} />
         </Column>
       )}
 
@@ -57,31 +48,17 @@ export const ArtistStoryIntro: React.FC<ArtistStoryIntroProps> = ({
       )}
 
       {hasRepresentation && (
-        <Column span={[12, 4]} start={[1, 9]} order={[1, 0]} pt={[4, 0]}>
+        <Column span={[12, 4]} start={[1, 9]} order={[1, 0]} pt={[2, 0]}>
           <ArtistStoryRepresentation artist={artist} />
         </Column>
       )}
 
       {hasStylesAndTechniques && (
-        <>
-          {(hasPullQuote || hasBiographyRow) && (
-            <Column span={12}>
-              <Spacer y={4} />
-            </Column>
-          )}
-
-          <Column span={[12, 6]}>
-            <ArtistStylesAndTechniques
-              artist={artist}
-              contextModule={ContextModule.artistHeader}
-            />
-          </Column>
-        </>
-      )}
-
-      {hasContentAboveCV && (
-        <Column span={12}>
-          <Spacer y={hasStylesAndTechniques ? 2 : 4} />
+        <Column span={[12, 6]} pt={2}>
+          <ArtistStylesAndTechniques
+            artist={artist}
+            contextModule={ContextModule.artistHeader}
+          />
         </Column>
       )}
 
