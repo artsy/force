@@ -5,6 +5,7 @@ import {
   OwnerType,
 } from "@artsy/cohesion"
 import { Box, Image, THEME, Text } from "@artsy/palette"
+import { ArtworkLightboxPlaceholder } from "Apps/Artwork/Components/ArtworkLightboxPlaceholder"
 import { isValidImage } from "Apps/Artist/Components/ArtistHeader/ArtistHeaderImage"
 import { RouterLink } from "System/Components/RouterLink"
 import { useAnalyticsContext } from "System/Hooks/useAnalyticsContext"
@@ -73,6 +74,8 @@ export const ArtistStoryHeaderImage: React.FC<ArtistStoryHeaderImageProps> = ({
 
   return (
     <>
+      <ArtworkLightboxPlaceholder src={source.src} lazyLoad={false} />
+
       <Box position="absolute" top={0} left={0} width="100%" height="100%">
         {source.artwork?.href ? (
           <RouterLink
