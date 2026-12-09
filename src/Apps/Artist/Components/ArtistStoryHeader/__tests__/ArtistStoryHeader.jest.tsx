@@ -247,6 +247,12 @@ describe("ArtistStoryHeader", () => {
       expect(screen.getByText("Photo: Studio")).toBeInTheDocument()
     })
 
+    it("shows a blurred low-res placeholder behind the Header Image", () => {
+      render({ story: { headerImage: IMAGE } })
+
+      expect(screen.getByAltText("Loading")).toBeInTheDocument()
+    })
+
     it("prefers the Header Image over the cover artwork", () => {
       render({
         story: { headerImage: IMAGE },

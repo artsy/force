@@ -2,7 +2,7 @@ import { Box, Image } from "@artsy/palette"
 import { resized } from "Utils/resized"
 import type * as React from "react"
 
-interface ArtworkLightboxPlaceholderProps {
+interface BlurredImagePlaceholderProps {
   src: string
   lazyLoad: boolean
 }
@@ -11,8 +11,8 @@ interface ArtworkLightboxPlaceholderProps {
  * Renders a highly compressed blurred image as a visual placeholder
  * while the full-quality artwork image loads.
  */
-export const ArtworkLightboxPlaceholder: React.FC<
-  React.PropsWithChildren<ArtworkLightboxPlaceholderProps>
+export const BlurredImagePlaceholder: React.FC<
+  React.PropsWithChildren<BlurredImagePlaceholderProps>
 > = ({ src, lazyLoad }) => {
   const placeholder = resized(src, { width: 100, height: 100, quality: 1 })
 
