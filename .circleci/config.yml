@@ -43,6 +43,38 @@ only_release: &only_release
     branches:
       only: release
 
+commands:
+  yarn-install:
+    description: >
+      Install packages with Yarn 4, reusing node_modules from main. The link
+      step is most of the install time, so caching Yarn's package cache alone
+      barely helps. Only main saves the cache, so a PR can't plant a
+      node_modules that later runs restore. A branch that changes yarn.lock
+      misses the cache and does a full install.
+    steps:
+      - run:
+          name: Compute install cache key
+          command: |
+            # node_modules must not cross Node versions or base images.
+            { node --version; grep -E '^(ID|VERSION_ID)=' /etc/os-release; } > /tmp/yarn-install-env
+      - restore_cache:
+          name: Restore node_modules
+          keys:
+            - yarn-nm-v1-{{ arch }}-{{ checksum "/tmp/yarn-install-env" }}-{{ checksum "yarn.lock" }}-{{ checksum ".yarnrc.yml" }}
+      - run:
+          name: Install packages
+          command: yarn install --immutable
+      - when:
+          condition:
+            equal: [main, << pipeline.git.branch >>]
+          steps:
+            - save_cache:
+                name: Save node_modules
+                key: yarn-nm-v1-{{ arch }}-{{ checksum "/tmp/yarn-install-env" }}-{{ checksum "yarn.lock" }}-{{ checksum ".yarnrc.yml" }}
+                paths:
+                  - node_modules
+                  - .yarn/install-state.gz
+
 jobs:
   detect-secrets:
     docker:
@@ -63,8 +95,7 @@ jobs:
         default: false
     steps:
       - checkout
-      - node/install-packages:
-          pkg-manager: yarn
+      - yarn-install
       - run:
           name: Run Jest Tests
           command: |
@@ -111,8 +142,7 @@ jobs:
     parallelism: 6
     steps:
       - checkout
-      - node/install-packages:
-          pkg-manager: yarn
+      - yarn-install
       - run:
           name: Run Playwright Smoke Tests
           command: |
@@ -132,8 +162,7 @@ jobs:
     executor: node-executor
     steps:
       - checkout
-      - node/install-packages:
-          pkg-manager: yarn
+      - yarn-install
       - run:
           name: Validate Production Schema
           command: node scripts/validateSchemas.js production
@@ -212,8 +241,7 @@ jobs:
     parallelism: 6
     steps:
       - checkout
-      - node/install-packages:
-          pkg-manager: yarn
+      - yarn-install
       - run:
           name: Run Playwright Smoke Tests on Live Environment
           command: |
@@ -275,8 +303,7 @@ jobs:
             else
               circleci-agent step halt
             fi
-      - node/install-packages:
-          pkg-manager: yarn
+      - yarn-install
       - run:
           name: Check for critical npm vulnerabilities
           command: yarn npm audit --severity critical --recursive
