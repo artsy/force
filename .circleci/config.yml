@@ -57,6 +57,10 @@ jobs:
     executor: node-executor
     working_directory: ~/app
     parallelism: 6
+    parameters:
+      notify-on-failure:
+        type: boolean
+        default: false
     steps:
       - checkout
       - node/install-packages:
@@ -79,23 +83,26 @@ jobs:
       - store_test_results:
           path: ./reports/junit/
       # PRs only run tests related to their changes, so some breakages first
-      # show up on main. Alert when that happens.
-      - slack/notify:
-          event: fail
-          branch_pattern: main
-          channel: C02BC3HEJ
-          custom: |
-            {
-              "blocks": [
-                {
-                  "type": "section",
-                  "text": {
-                    "type": "mrkdwn",
-                    "text": ":warning: *Jest failed on main* (shard $CIRCLE_NODE_INDEX): $CIRCLE_BUILD_URL"
+      # show up on main. Only the main workflow job (`test-main`) has the
+      # `slack-orb` context, so PR code never sees the Slack token.
+      - when:
+          condition: << parameters.notify-on-failure >>
+          steps:
+            - slack/notify:
+                event: fail
+                channel: C02BC3HEJ
+                custom: |
+                  {
+                    "blocks": [
+                      {
+                        "type": "section",
+                        "text": {
+                          "type": "mrkdwn",
+                          "text": ":warning: *Jest failed on main* (shard $CIRCLE_NODE_INDEX): $CIRCLE_BUILD_URL"
+                        }
+                      }
+                    ]
                   }
-                }
-              ]
-            }
 
   smoke-tests:
     docker:
@@ -310,10 +317,19 @@ workflows:
           version: 22.14.0
 
       # Jest Tests
+      # PR branches: no contexts, so PR code can't read secrets
       - test:
-          <<: *not_staging_or_release
+          <<: *not_main_or_staging_or_release
+
+      # main: same job, plus a Slack alert when it fails
+      - test:
+          name: test-main
+          notify-on-failure: true
           context:
             - slack-orb
+          filters:
+            branches:
+              only: main
 
       # Bundle stats for PRs
       - node/run:
@@ -347,7 +363,7 @@ workflows:
           requires:
             - build-and-push-docker
             - type-check
-            - test
+            - test-main
             - smoke-tests
           post-steps:
             - slack/notify:
