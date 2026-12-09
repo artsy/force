@@ -60,17 +60,20 @@ commands:
       - restore_cache:
           name: Restore node_modules
           keys:
-            - yarn-nm-v1-{{ arch }}-{{ checksum "/tmp/yarn-install-env" }}-{{ checksum "yarn.lock" }}-{{ checksum ".yarnrc.yml" }}
+            - yarn-nm-measure-{{ arch }}-{{ checksum "/tmp/yarn-install-env" }}-{{ checksum "yarn.lock" }}-{{ checksum ".yarnrc.yml" }}
       - run:
           name: Install packages
           command: yarn install --immutable
       - when:
           condition:
-            equal: [main, << pipeline.git.branch >>]
+            # TEMP: measure restore time on this branch; revert before merge.
+            or:
+              - equal: [main, << pipeline.git.branch >>]
+              - equal: [claude/ci-cache-node-modules, << pipeline.git.branch >>]
           steps:
             - save_cache:
                 name: Save node_modules
-                key: yarn-nm-v1-{{ arch }}-{{ checksum "/tmp/yarn-install-env" }}-{{ checksum "yarn.lock" }}-{{ checksum ".yarnrc.yml" }}
+                key: yarn-nm-measure-{{ arch }}-{{ checksum "/tmp/yarn-install-env" }}-{{ checksum "yarn.lock" }}-{{ checksum ".yarnrc.yml" }}
                 paths:
                   - node_modules
                   - .yarn/install-state.gz
