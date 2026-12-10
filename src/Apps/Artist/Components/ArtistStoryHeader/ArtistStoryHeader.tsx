@@ -36,7 +36,7 @@ export const ArtistStoryHeader: React.FC<ArtistStoryHeaderProps> = ({
       !!artist.featuredStory?.headerVideo,
   )
 
-  const isEditorialBesideRepresentation =
+  const shouldShowInlineEditorial =
     layout === "split" && hasSingleEditorial && hasRepresentation
 
   return (
@@ -48,7 +48,7 @@ export const ArtistStoryHeader: React.FC<ArtistStoryHeaderProps> = ({
       {layout === "split" && (
         <ArtistStorySplitHeader
           artist={artist}
-          isEditorialBesideRepresentation={isEditorialBesideRepresentation}
+          shouldShowInlineEditorial={shouldShowInlineEditorial}
         />
       )}
 
@@ -60,7 +60,7 @@ export const ArtistStoryHeader: React.FC<ArtistStoryHeaderProps> = ({
         </>
       )}
 
-      {hasEditorial && !isEditorialBesideRepresentation && (
+      {hasEditorial && !shouldShowInlineEditorial && (
         <>
           {layout !== "split" && <Spacer y={4} />}
 

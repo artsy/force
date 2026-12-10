@@ -31,12 +31,12 @@ import { graphql, useFragment } from "react-relay"
 
 interface ArtistStorySplitHeaderProps {
   artist: ArtistStorySplitHeader_artist$key
-  isEditorialBesideRepresentation?: boolean
+  shouldShowInlineEditorial?: boolean
 }
 
 export const ArtistStorySplitHeader: React.FC<ArtistStorySplitHeaderProps> = ({
   artist: artistRef,
-  isEditorialBesideRepresentation = false,
+  shouldShowInlineEditorial = false,
 }) => {
   const artist = useFragment(FRAGMENT, artistRef)
   const hasRepresentation = useHasArtistStoryRepresentation(artist)
@@ -131,11 +131,11 @@ export const ArtistStorySplitHeader: React.FC<ArtistStorySplitHeaderProps> = ({
 
           {hasRepresentation && (
             <GridColumns mt="auto" gridRowGap={2}>
-              <Column span={isEditorialBesideRepresentation ? [12, 5] : 12}>
+              <Column span={shouldShowInlineEditorial ? [12, 5] : 12}>
                 <ArtistStoryRepresentation artist={artist} isInline />
               </Column>
 
-              {isEditorialBesideRepresentation && (
+              {shouldShowInlineEditorial && (
                 <Column span={[12, 7]}>
                   <ArtistHeaderEditorial artist={artist} isInline />
                 </Column>
