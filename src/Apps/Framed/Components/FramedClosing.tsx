@@ -9,7 +9,7 @@ export const FramedClosing: React.FC = () => {
       <Text variant={["lg-display", "xl"]} color="mono0">
         Here’s to another
         <br />
-        <Box as="span" color={FRAMED_COLORS.cyan}>
+        <Box as="span" color={FRAMED_COLORS.sky}>
           year of art.
         </Box>
       </Text>

@@ -8,6 +8,10 @@ import {
   SECTION_GAP,
   SECTION_PADDING,
 } from "Apps/Framed/Utils/framedConstants"
+import {
+  getFramedWallAction,
+  isFramedArtworkUnavailable,
+} from "Apps/Framed/Utils/getFramedArtworkAction"
 import type {
   FramedArtwork,
   FramedGalleryWall as FramedGalleryWallData,
@@ -26,29 +30,41 @@ export const FramedGalleryWall: React.FC<FramedGalleryWallProps> = ({
   const entries = [
     {
       leadIn: "Where it started:",
-      rest: "an early discovery",
+      rest: <>an early discovery</>,
       artwork: galleryWall.firstDiscovery,
     },
     {
       leadIn: "The newest addition:",
-      rest: "your latest discovery",
+      rest: <>your latest find</>,
       artwork: galleryWall.newestAddition,
     },
     {
       leadIn: "The centerpiece:",
-      rest: "the work you kept coming back to",
+      rest: <>the work you kept coming back to</>,
       artwork: galleryWall.centerpiece,
     },
     {
       leadIn: "The common thread:",
-      rest: `your most-saved medium was ${topMedium}`,
+      rest: (
+        <>
+          your most-saved medium was{" "}
+          <Box as="span" color={FRAMED_COLORS.medium}>
+            {topMedium}
+          </Box>
+          .
+        </>
+      ),
       artwork: galleryWall.commonThread,
     },
-  ]
+  ].flatMap(entry => {
+    // A blank slot is skipped, so the wall can show fewer than four works
+    const { artwork } = entry
+    return artwork ? [{ ...entry, artwork }] : []
+  })
 
   return (
     <FramedBand
-      band={FRAMED_COLORS.galleryWall}
+      band={FRAMED_COLORS.cream}
       gap={SECTION_GAP}
       {...SECTION_PADDING}
     >
@@ -66,7 +82,7 @@ export const FramedGalleryWall: React.FC<FramedGalleryWallProps> = ({
         </Text>
       </Flex>
 
-      <Join separator={<Separator borderColor="mono10" />}>
+      <Join separator={<Separator borderColor={FRAMED_COLORS.paleBlue} />}>
         {entries.map(entry => {
           return (
             <FramedGalleryWallEntry
@@ -90,7 +106,7 @@ export const FramedGalleryWall: React.FC<FramedGalleryWallProps> = ({
 
 interface FramedGalleryWallEntryProps {
   leadIn: string
-  rest: string
+  rest: React.ReactNode
   artwork: FramedArtwork
 }
 
@@ -99,7 +115,9 @@ const FramedGalleryWallEntry: React.FC<FramedGalleryWallEntryProps> = ({
   rest,
   artwork,
 }) => {
-  const { title, date, artistNames, saleMessage, href, image } = artwork
+  const { title, date, artistNames, partner, saleMessage, href, image } =
+    artwork
+  const isUnavailable = isFramedArtworkUnavailable(artwork)
 
   return (
     <Flex
@@ -108,7 +126,7 @@ const FramedGalleryWallEntry: React.FC<FramedGalleryWallEntryProps> = ({
       data-testid="framed-gallery-wall-entry"
     >
       <Text variant={["md", "lg-display"]}>
-        <Box as="span" color="blue100">
+        <Box as="span" color={FRAMED_COLORS.deepBlue}>
           {leadIn}
         </Box>{" "}
         {rest}
@@ -119,13 +137,15 @@ const FramedGalleryWallEntry: React.FC<FramedGalleryWallEntryProps> = ({
         alignItems={["flex-start", "center"]}
         gap={2}
       >
-        <FramedImageBox
-          image={image}
-          alt={framedAlt(artwork)}
-          crop={{ width: 200, height: 240 }}
-          width={["100%", 200]}
-          height={[280, 240]}
-        />
+        <Box bg="mono0" p="12px" flexShrink={0} width={["100%", 208]}>
+          <FramedImageBox
+            image={image}
+            alt={framedAlt(artwork)}
+            crop={{ width: 184, height: 212 }}
+            width="100%"
+            height={[280, 212]}
+          />
+        </Box>
 
         <Box>
           <Text variant="sm">{artistNames}</Text>
@@ -133,9 +153,20 @@ const FramedGalleryWallEntry: React.FC<FramedGalleryWallEntryProps> = ({
             <i>{title}</i>
             {date ? `, ${date}` : ""}
           </Text>
-          {saleMessage && <Text variant="sm">{saleMessage}</Text>}
+          {partner && (
+            <Text variant="xs" color="mono60">
+              {partner.name}
+            </Text>
+          )}
+          {saleMessage && !isUnavailable && (
+            <Text variant="xs" color="mono60">
+              {saleMessage}
+            </Text>
+          )}
           <Box mt={1}>
-            <FramedTextLink to={href}>View the work</FramedTextLink>
+            <FramedTextLink to={href}>
+              {getFramedWallAction(artwork)}
+            </FramedTextLink>
           </Box>
         </Box>
       </Flex>

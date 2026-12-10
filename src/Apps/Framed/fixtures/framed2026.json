@@ -1,63 +1,84 @@
 {
   "user": {
     "firstName": "Maya",
-    "artworksViewed": 1284,
-    "artistsCaught": 163,
-    "daysWithArt": 94,
+    "artworksViewed": "1284",
+    "artistsCaught": "163",
+    "daysWithArt": "94",
     "busiestMonth": "October",
     "topMedium": "photography"
   },
   "hero": [
     {
-      "slug": "diambe-quando-eu-chegar-em-casa-ix",
-      "title": "Quando eu chegar em casa IX",
-      "date": "2026",
-      "artistNames": "Diambe",
-      "partner": {
-        "name": "Simões de Assis"
-      },
-      "saleMessage": "Price on request",
-      "image": {
-        "url": "https://d32dm0rphc51dk.cloudfront.net/GFHc3JyHDO6XSS61LJ3HYA/larger.jpg",
-        "aspectRatio": 0.67,
-        "width": 1280,
-        "height": 1920
-      },
-      "href": "/artwork/diambe-quando-eu-chegar-em-casa-ix"
+      "artwork": {
+        "slug": "wifredo-lam-animaux-fantastiques",
+        "title": "Animaux fantastiques",
+        "date": "1960-1970",
+        "artistNames": "Wifredo Lam",
+        "partner": {
+          "name": "ARTIN Space 樂藝居"
+        },
+        "saleMessage": "US$2,000",
+        "isSold": false,
+        "isForSale": true,
+        "isAcquireable": true,
+        "isOfferable": true,
+        "isInquireable": false,
+        "image": {
+          "url": "https://d32dm0rphc51dk.cloudfront.net/ujkaAywK8SwQUD4WAg2Lrg/larger.jpg",
+          "aspectRatio": 0.8,
+          "width": 2440,
+          "height": 3061
+        },
+        "href": "/artwork/wifredo-lam-animaux-fantastiques"
+      }
     },
     {
-      "slug": "paolo-pibi-liminal-1",
-      "title": "Liminal",
-      "date": "2025",
-      "artistNames": "Paolo Pibi",
-      "partner": {
-        "name": "Gallery Poulsen"
-      },
-      "saleMessage": "Price on request",
-      "image": {
-        "url": "https://d32dm0rphc51dk.cloudfront.net/dr88TKT2seHkl0WCP0vqSg/larger.jpg",
-        "aspectRatio": 0.8,
-        "width": 2400,
-        "height": 3000
-      },
-      "href": "/artwork/paolo-pibi-liminal-1"
+      "artwork": {
+        "slug": "diambe-quando-eu-chegar-em-casa-ix",
+        "title": "Quando eu chegar em casa IX",
+        "date": "2026",
+        "artistNames": "Diambe",
+        "partner": {
+          "name": "Simões de Assis"
+        },
+        "saleMessage": "Sold",
+        "isSold": true,
+        "isForSale": false,
+        "isAcquireable": false,
+        "isOfferable": false,
+        "isInquireable": true,
+        "image": {
+          "url": "https://d32dm0rphc51dk.cloudfront.net/GFHc3JyHDO6XSS61LJ3HYA/larger.jpg",
+          "aspectRatio": 0.67,
+          "width": 1280,
+          "height": 1920
+        },
+        "href": "/artwork/diambe-quando-eu-chegar-em-casa-ix"
+      }
     },
     {
-      "slug": "kriss-munsya-dreams-tonite-1",
-      "title": "Dreams Tonite",
-      "date": "2020",
-      "artistNames": "Kriss Munsya",
-      "partner": {
-        "name": "Galerie Robertson Arès"
-      },
-      "saleMessage": "US$3,250",
-      "image": {
-        "url": "https://d32dm0rphc51dk.cloudfront.net/D_j8XvfBsx_rC11XQMlRVA/larger.jpg",
-        "aspectRatio": 1,
-        "width": 1200,
-        "height": 1200
-      },
-      "href": "/artwork/kriss-munsya-dreams-tonite-1"
+      "artwork": {
+        "slug": "tracey-emin-just-waiting-2022",
+        "title": "Just Waiting (2022)",
+        "date": "2022",
+        "artistNames": "Tracey Emin",
+        "partner": {
+          "name": "Lougher Contemporary"
+        },
+        "saleMessage": "£5,950",
+        "isSold": false,
+        "isForSale": true,
+        "isAcquireable": false,
+        "isOfferable": true,
+        "isInquireable": false,
+        "image": {
+          "url": "https://d32dm0rphc51dk.cloudfront.net/zUhVayOqjY_lMmrKKzzStQ/larger.jpg",
+          "aspectRatio": 1,
+          "width": 2048,
+          "height": 2048
+        },
+        "href": "/artwork/tracey-emin-just-waiting-2022"
+      }
     }
   ],
   "topArtist": {
@@ -74,21 +95,26 @@
       }
     },
     "featureArtwork": {
-      "slug": "diambe-honeycomb-ii",
-      "title": "Honeycomb II",
-      "date": "2024",
+      "slug": "diambe-intentional-verticality-thinking-mountain",
+      "title": "Intentional verticality thinking mountain",
+      "date": "2025",
       "artistNames": "Diambe",
       "partner": {
         "name": "Simões de Assis"
       },
       "saleMessage": "Price on request",
+      "isSold": false,
+      "isForSale": true,
+      "isAcquireable": false,
+      "isOfferable": false,
+      "isInquireable": true,
       "image": {
-        "url": "https://d32dm0rphc51dk.cloudfront.net/2PHyYv0SGQR7saVAsfLt6Q/larger.jpg",
+        "url": "https://d32dm0rphc51dk.cloudfront.net/IYpogjzEgSuMa3rS7uyJtw/larger.jpg",
         "aspectRatio": 0.67,
         "width": 1280,
         "height": 1920
       },
-      "href": "/artwork/diambe-honeycomb-ii"
+      "href": "/artwork/diambe-intentional-verticality-thinking-mountain"
     }
   },
   "freshDiscoveries": [
@@ -139,6 +165,11 @@
         "name": "ARTIN Space 樂藝居"
       },
       "saleMessage": "US$2,000",
+      "isSold": false,
+      "isForSale": true,
+      "isAcquireable": true,
+      "isOfferable": true,
+      "isInquireable": false,
       "image": {
         "url": "https://d32dm0rphc51dk.cloudfront.net/ujkaAywK8SwQUD4WAg2Lrg/larger.jpg",
         "aspectRatio": 0.8,
@@ -156,6 +187,11 @@
         "name": "Lougher Contemporary"
       },
       "saleMessage": "£5,950",
+      "isSold": false,
+      "isForSale": true,
+      "isAcquireable": false,
+      "isOfferable": true,
+      "isInquireable": false,
       "image": {
         "url": "https://d32dm0rphc51dk.cloudfront.net/zUhVayOqjY_lMmrKKzzStQ/larger.jpg",
         "aspectRatio": 1,
@@ -172,7 +208,12 @@
       "partner": {
         "name": "Simões de Assis"
       },
-      "saleMessage": "Price on request",
+      "saleMessage": "Sold",
+      "isSold": true,
+      "isForSale": false,
+      "isAcquireable": false,
+      "isOfferable": false,
+      "isInquireable": true,
       "image": {
         "url": "https://d32dm0rphc51dk.cloudfront.net/GFHc3JyHDO6XSS61LJ3HYA/larger.jpg",
         "aspectRatio": 0.67,
@@ -190,6 +231,11 @@
         "name": "Galerie Robertson Arès"
       },
       "saleMessage": "US$3,250",
+      "isSold": false,
+      "isForSale": true,
+      "isAcquireable": true,
+      "isOfferable": true,
+      "isInquireable": false,
       "image": {
         "url": "https://d32dm0rphc51dk.cloudfront.net/D_j8XvfBsx_rC11XQMlRVA/larger.jpg",
         "aspectRatio": 1,
@@ -209,6 +255,11 @@
         "name": "Trium Art Gallery"
       },
       "saleMessage": "€470",
+      "isSold": false,
+      "isForSale": true,
+      "isAcquireable": true,
+      "isOfferable": true,
+      "isInquireable": false,
       "image": {
         "url": "https://d32dm0rphc51dk.cloudfront.net/5shDv0-AaB4DZSgAQ8o9hg/larger.jpg",
         "aspectRatio": 0.77,
@@ -226,6 +277,11 @@
         "name": "Alpha 137 Gallery"
       },
       "saleMessage": "US$5,500",
+      "isSold": false,
+      "isForSale": true,
+      "isAcquireable": true,
+      "isOfferable": true,
+      "isInquireable": false,
       "image": {
         "url": "https://d32dm0rphc51dk.cloudfront.net/66ruAYPhiowzNpLbWPno6Q/larger.jpg",
         "aspectRatio": 1.08,
@@ -243,6 +299,11 @@
         "name": "Soho Revue"
       },
       "saleMessage": "£850",
+      "isSold": false,
+      "isForSale": true,
+      "isAcquireable": true,
+      "isOfferable": true,
+      "isInquireable": false,
       "image": {
         "url": "https://d32dm0rphc51dk.cloudfront.net/xCVtUzdz6jnq4UdGA88CtA/larger.jpg",
         "aspectRatio": 1.16,
@@ -251,5 +312,6 @@
       },
       "href": "/artwork/sammi-lynch-embers-2"
     }
-  ]
+  ],
+  "hasPersonalRecommendations": true
 }

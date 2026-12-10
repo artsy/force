@@ -1,92 +1,140 @@
-import ArtsyLogoIcon from "@artsy/icons/ArtsyLogoIcon"
 import { Box, Flex, Text } from "@artsy/palette"
 import { FramedBand } from "Apps/Framed/Components/FramedBand"
 import { FramedImageBox } from "Apps/Framed/Components/FramedImageBox"
 import { framedAlt } from "Apps/Framed/Utils/framedAlt"
-import { FRAMED_COLORS, SECTION_GAP } from "Apps/Framed/Utils/framedConstants"
-import type { FramedArtwork, FramedUser } from "Apps/Framed/framedTypes"
+import {
+  FRAMED_COLORS,
+  FRAMED_FRAME_IMAGES,
+} from "Apps/Framed/Utils/framedConstants"
+import type { FramedHeroItem, FramedUser } from "Apps/Framed/framedTypes"
 import type * as React from "react"
 
 /**
- * Frame specs, left to right, from the v8 · Palette design. `width` is the
- * image width as a % of the mat's content box; `ratio` is width / height.
+ * The three works, left to right, from the v10 design. `width` is the image
+ * width as a % of the row; `ratio` is width / height.
  */
-const FRAMES = [
-  { color: "mono0", width: 21, ratio: "21 / 31", crop: [210, 310] },
-  { color: "mono100", width: 25, ratio: "25 / 36", crop: [250, 360] },
-  { color: "mono0", width: 26, ratio: "1 / 1", crop: [260, 260] },
+const SLOTS = [
+  { width: 23, ratio: "94 / 141", crop: [188, 282] },
+  { width: 28, ratio: "114 / 143", crop: [228, 286] },
+  { width: 28, ratio: "1 / 1", crop: [230, 230] },
 ] as const
 
 interface FramedHeroProps {
   user: FramedUser
-  artworks: FramedArtwork[]
+  items: FramedHeroItem[]
 }
 
-export const FramedHero: React.FC<FramedHeroProps> = ({ user, artworks }) => {
+export const FramedHero: React.FC<FramedHeroProps> = ({ user, items }) => {
   return (
-    <FramedBand band={FRAMED_COLORS.ink} gap={SECTION_GAP} py={4} px={[2, 4]}>
-      <ArtsyLogoIcon
-        fill="mono0"
-        height={20}
-        width={59}
-        alignSelf="center"
-        aria-label="Artsy"
-      />
-
-      <Flex flexDirection="column" gap={2} alignItems="center">
-        <Text
-          as="h1"
-          variant={["xl", "xxl"]}
-          color="mono0"
-          fontWeight="normal"
-          textAlign="center"
-        >
-          Your 2026,
-          <br />
-          <Box as="span" color={FRAMED_COLORS.cyan}>
-            Framed
-          </Box>
-        </Text>
-
-        <Text variant={["sm", "md"]} color="mono0" textAlign="center">
-          Hi {user.firstName}, here’s your year in art.
-        </Text>
-      </Flex>
-
+    <FramedBand band={FRAMED_COLORS.ink} px={[1, 0]} pt={[1, 0]}>
       <Flex
-        m={1}
-        p={[1, 2]}
-        bg={FRAMED_COLORS.yellow}
-        style={{ outline: `10px solid ${FRAMED_COLORS.cyan}` }}
-        justifyContent="center"
+        flexDirection="column"
         alignItems="center"
-        gap="4%"
+        gap={[2, 4]}
+        px={[2, 6]}
+        py={[4, 6]}
+        style={frameStyle(FRAMED_FRAME_IMAGES.header, 4)}
       >
-        {artworks.slice(0, FRAMES.length).map((artwork, index) => {
-          const frame = FRAMES[index]
+        <Box border="1.5px solid" borderColor="mono0" px={2} py={0.5}>
+          <Text
+            variant="sm-display"
+            color="mono0"
+            fontWeight="bold"
+            style={{ letterSpacing: "4px" }}
+          >
+            ARTSY
+          </Text>
+        </Box>
 
-          return (
-            <Box
-              key={artwork.slug}
-              bg={frame.color}
-              p={["5px", 1]}
-              width={[
-                `calc(${frame.width}% + 10px)`,
-                `calc(${frame.width}% + 20px)`,
-              ]}
-              flexShrink={0}
-            >
-              <FramedImageBox
-                image={artwork.image}
-                alt={framedAlt(artwork)}
-                crop={{ width: frame.crop[0], height: frame.crop[1] }}
-                width="100%"
-                style={{ aspectRatio: frame.ratio }}
-              />
+        <Flex flexDirection="column" alignItems="center" gap={[1, 2]}>
+          <Text
+            as="h1"
+            variant={["xl", "xxl"]}
+            color="mono0"
+            fontWeight="normal"
+            textAlign="center"
+          >
+            Your 2026
+            <br />
+            <Box as="span" color={FRAMED_COLORS.sky}>
+              Framed
             </Box>
-          )
-        })}
+          </Text>
+
+          <Text variant={["xs", "sm"]} color="mono0" textAlign="center">
+            Hi {user.firstName}, here’s your year in art.
+          </Text>
+        </Flex>
+
+        <Flex
+          width="100%"
+          maxWidth={424}
+          justifyContent="center"
+          alignItems="center"
+          gap="8%"
+          px={[2, 4]}
+          py={[2, 4]}
+          style={frameStyle(FRAMED_FRAME_IMAGES.works, 3)}
+        >
+          {items.slice(0, SLOTS.length).map((item, index) => {
+            const slot = SLOTS[index]
+            const { key, image, alt } = describeItem(item)
+
+            return (
+              <Box
+                key={key}
+                width={`${slot.width}%`}
+                flexShrink={0}
+                border="4px solid"
+                borderColor={FRAMED_COLORS.cream}
+              >
+                <FramedImageBox
+                  image={image}
+                  alt={alt}
+                  crop={{ width: slot.crop[0], height: slot.crop[1] }}
+                  width="100%"
+                  style={{ aspectRatio: slot.ratio }}
+                />
+              </Box>
+            )
+          })}
+        </Flex>
       </Flex>
     </FramedBand>
   )
+}
+
+/**
+ * The decorative frame image when it has been uploaded, otherwise a plain
+ * double sky-blue rule in its place.
+ */
+const frameStyle = (
+  imageUrl: string | null,
+  ruleWidth: number
+): React.CSSProperties => {
+  if (imageUrl) {
+    return {
+      backgroundImage: `url(${imageUrl})`,
+      backgroundSize: "100% 100%",
+      backgroundRepeat: "no-repeat",
+    }
+  }
+
+  return { border: `${ruleWidth}px double ${FRAMED_COLORS.sky}` }
+}
+
+const describeItem = (item: FramedHeroItem) => {
+  if (item.artwork) {
+    return {
+      key: item.artwork.slug,
+      image: item.artwork.image,
+      alt: framedAlt(item.artwork),
+    }
+  }
+
+  return {
+    key: item.artist.slug,
+    image: item.artist.image,
+    alt: `Artwork by ${item.artist.name}`,
+  }
 }

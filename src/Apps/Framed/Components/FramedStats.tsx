@@ -1,5 +1,6 @@
 import { Box, CSSGrid, Flex, Text } from "@artsy/palette"
 import { FramedBand } from "Apps/Framed/Components/FramedBand"
+import { formatFramedCount } from "Apps/Framed/Utils/formatFramedCount"
 import { FRAMED_COLORS } from "Apps/Framed/Utils/framedConstants"
 import type { FramedUser } from "Apps/Framed/framedTypes"
 import type * as React from "react"
@@ -11,22 +12,22 @@ interface FramedStatsProps {
 export const FramedStats: React.FC<FramedStatsProps> = ({ user }) => {
   const stats = [
     {
-      value: user.artworksViewed.toLocaleString("en-US"),
+      value: formatFramedCount({ count: user.artworksViewed, floor: 10 }),
       label: "artworks viewed, and counting",
     },
     {
-      value: user.artistsCaught.toLocaleString("en-US"),
+      value: formatFramedCount({ count: user.artistsCaught, floor: 10 }),
       label: "artists caught your eye",
     },
     {
-      value: user.daysWithArt.toLocaleString("en-US"),
+      value: formatFramedCount({ count: user.daysWithArt, floor: 30 }),
       label: "days spent with art",
     },
     { value: user.busiestMonth, label: "was your busiest month" },
   ]
 
   return (
-    <FramedBand band={FRAMED_COLORS.stats} gap={4} py={4} px={[2, 4]}>
+    <FramedBand band={FRAMED_COLORS.cream} gap={4} py={4} px={[2, 4]}>
       <CSSGrid
         // Columns size to their value so a month name at full size fits
         gridTemplateColumns={["repeat(2, auto)", "repeat(4, auto)"]}
@@ -42,12 +43,12 @@ export const FramedStats: React.FC<FramedStatsProps> = ({ user }) => {
               gap={1}
               borderLeftStyle="solid"
               borderLeftWidth={ruleWidth}
-              borderLeftColor="mono10"
+              borderLeftColor={FRAMED_COLORS.sky}
               pl={ruleWidth}
             >
               <Text
                 variant="xl"
-                color="blue100"
+                color={FRAMED_COLORS.deepBlue}
                 style={{ whiteSpace: "nowrap" }}
               >
                 {stat.value}
@@ -61,8 +62,7 @@ export const FramedStats: React.FC<FramedStatsProps> = ({ user }) => {
 
       <Box>
         <Text variant="sm" textAlign="center">
-          Any time spent with art is time well spent. Here’s a closer look at
-          the highlights.
+          Here’s a closer look at the highlights.
         </Text>
       </Box>
     </FramedBand>

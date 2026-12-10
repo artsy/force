@@ -30,7 +30,7 @@ export const FramedApp: React.FC<FramedAppProps> = ({ data = framed2026 }) => {
       {/* Break out of the shell's horizontal padding: each section's
           background runs edge to edge around a centred 600px column */}
       <FullBleed>
-        <FramedHero user={user} artworks={hero} />
+        <FramedHero user={user} items={hero} />
         <FramedStats user={user} />
         <FramedRoster
           topArtist={topArtist.artist}
@@ -41,7 +41,10 @@ export const FramedApp: React.FC<FramedAppProps> = ({ data = framed2026 }) => {
           galleryWall={galleryWall}
           topMedium={user.topMedium}
         />
-        <FramedNextYear artworks={data.recommendations} />
+        <FramedNextYear
+          artworks={data.recommendations}
+          hasPersonalRecommendations={data.hasPersonalRecommendations}
+        />
         <FramedClosing />
         <FramedFooter />
       </FullBleed>
