@@ -141,7 +141,7 @@ const FramedGalleryWallEntry: React.FC<FramedGalleryWallEntryProps> = ({
           <FramedImageBox
             image={image}
             alt={framedAlt(artwork)}
-            crop={{ width: 184, height: 212 }}
+            crop={{ width: 335, height: 280 }}
             width="100%"
             height={[280, 212]}
           />

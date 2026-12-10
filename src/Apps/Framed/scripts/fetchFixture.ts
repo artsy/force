@@ -15,7 +15,7 @@
  *   back-filled with the top artist, then new artists, when short
  * - feature work: the top artist's cover artwork
  * - rail: `recommended_artwork_ids` when the CSV has it (the sample does),
- *   otherwise none
+ *   back-filled to three from the Most Loved collection
  *
  * Usage:
  *   node -r @swc-node/register src/Apps/Framed/scripts/fetchFixture.ts \
@@ -35,7 +35,11 @@ import type {
 
 const METAPHYSICS_URL = "https://metaphysics-production.artsy.net/v2"
 const FIXTURES_DIR = join(__dirname, "..", "fixtures")
-const OUTPUT_PATH = join(FIXTURES_DIR, "framed2026.json")
+const SAMPLE_CSV_PATH = join(FIXTURES_DIR, "framed2026.sample.csv")
+/** Committed: only ever built from the sample row */
+const SAMPLE_OUTPUT_PATH = join(FIXTURES_DIR, "framed2026.json")
+/** Git-ignored: any other row, so a real user's data can't be committed */
+const LOCAL_OUTPUT_PATH = join(FIXTURES_DIR, "framed2026.local.json")
 
 /** Columns of the Braze export. Blank means “no pick” for that slot. */
 interface FramedCsvRow {
@@ -174,6 +178,8 @@ const splitIds = (value = ""): string[] => {
     .filter(Boolean)
 }
 
+class NotFoundError extends Error {}
+
 const query = async <T>(graphql: string): Promise<T> => {
   const response = await fetch(METAPHYSICS_URL, {
     method: "POST",
@@ -181,13 +187,28 @@ const query = async <T>(graphql: string): Promise<T> => {
     body: JSON.stringify({ query: graphql }),
   })
 
+  if (!response.ok) {
+    throw new Error(`Metaphysics responded ${response.status}`)
+  }
+
   const json = await response.json()
 
   if (json.errors?.length) {
-    throw new Error(JSON.stringify(json.errors, null, 2))
+    const isNotFound = json.errors.every((error: any) => {
+      return error.extensions?.httpStatusCodes?.includes(404)
+    })
+    const message = JSON.stringify(json.errors, null, 2)
+
+    throw isNotFound ? new NotFoundError(message) : new Error(message)
   }
 
   return json.data
+}
+
+/** Only “not found” (unpublished, deleted) empties a slot; anything else fails the run */
+const nullIfNotFound = (error: unknown) => {
+  if (error instanceof NotFoundError) return null
+  throw error
 }
 
 const toImage = (image: any): FramedImage | null => {
@@ -216,17 +237,32 @@ const toArtwork = (artwork: any): FramedArtwork => {
   }
 }
 
-/** A blank ID, or one Metaphysics can't return, is a skipped slot */
+/** A blank ID, or one Metaphysics can't find, is a skipped slot */
 const fetchArtwork = async (id: string): Promise<FramedArtwork | null> => {
   if (!id) return null
 
-  const { artwork } = await query<{ artwork: any }>(
+  const data = await query<{ artwork: any }>(
     `{ artwork(id: ${JSON.stringify(id)}) { ${ARTWORK_FIELDS} } }`
-  ).catch(() => {
-    return { artwork: null }
-  })
+  ).catch(nullIfNotFound)
 
-  return artwork ? toArtwork(artwork) : null
+  return data?.artwork ? toArtwork(data.artwork) : null
+}
+
+/** The same for everyone: back-fills the “On to 2027” rail */
+const fetchMostLoved = async (count: number): Promise<FramedArtwork[]> => {
+  if (count <= 0) return []
+
+  const { marketingCollection } = await query<{ marketingCollection: any }>(
+    `{ marketingCollection(slug: "most-loved") {
+      artworksConnection(first: ${count}) { edges { node { ${ARTWORK_FIELDS} } } }
+    } }`
+  )
+
+  return (marketingCollection?.artworksConnection?.edges ?? []).map(
+    (edge: any) => {
+      return toArtwork(edge.node)
+    }
+  )
 }
 
 interface FetchedArtist {
@@ -243,12 +279,11 @@ const fetchArtist = async ({
 }): Promise<FetchedArtist | null> => {
   if (!id) return null
 
-  const { artist } = await query<{ artist: any }>(
+  const data = await query<{ artist: any }>(
     `{ artist(id: ${JSON.stringify(id)}) { ${ARTIST_FIELDS} } }`
-  ).catch(() => {
-    return { artist: null }
-  })
+  ).catch(nullIfNotFound)
 
+  const artist = data?.artist
   if (!artist) return null
 
   const coverArtwork = artist.coverArtwork
@@ -320,7 +355,9 @@ const buildFixture = async (row: FramedCsvRow): Promise<FramedFixture> => {
     }),
   ].slice(0, 3)
 
-  const personalRecommendations = recommendations.filter(isPresent)
+  // Up to three “We Think You'll Love” works, back-filled from Most Loved
+  const personalRecommendations = recommendations.filter(isPresent).slice(0, 3)
+  const mostLoved = await fetchMostLoved(3 - personalRecommendations.length)
 
   return {
     user: {
@@ -338,14 +375,13 @@ const buildFixture = async (row: FramedCsvRow): Promise<FramedFixture> => {
     },
     freshDiscoveries,
     galleryWall: { firstDiscovery, newestAddition, centerpiece, commonThread },
-    recommendations: personalRecommendations,
+    recommendations: [...personalRecommendations, ...mostLoved],
     hasPersonalRecommendations: personalRecommendations.length > 0,
   }
 }
 
 const main = async () => {
-  const [csvPath = join(FIXTURES_DIR, "framed2026.sample.csv"), userId] =
-    process.argv.slice(2)
+  const [csvPath = SAMPLE_CSV_PATH, userId] = process.argv.slice(2)
 
   const rows = parseCsv(
     readFileSync(csvPath, "utf8")
@@ -361,8 +397,12 @@ const main = async () => {
 
   const fixture = await buildFixture(row)
 
-  writeFileSync(OUTPUT_PATH, `${JSON.stringify(fixture, null, 2)}\n`)
-  process.stdout.write(`Wrote ${OUTPUT_PATH}\n`)
+  const isSample =
+    csvPath === SAMPLE_CSV_PATH && row.external_id === "sample-maya"
+  const outputPath = isSample ? SAMPLE_OUTPUT_PATH : LOCAL_OUTPUT_PATH
+
+  writeFileSync(outputPath, `${JSON.stringify(fixture, null, 2)}\n`)
+  process.stdout.write(`Wrote ${outputPath}\n`)
 }
 
 main().catch(error => {

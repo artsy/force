@@ -69,7 +69,7 @@ export const FramedRoster: React.FC<FramedRosterProps> = ({
         <FramedImageBox
           image={featureArtwork.image}
           alt={framedAlt(featureArtwork)}
-          crop={{ width: 240, height: 340 }}
+          crop={{ width: 335, height: 340 }}
           width={["100%", 240]}
           height={[320, 340]}
         />

@@ -16,7 +16,15 @@ interface FramedAppProps {
 }
 
 export const FramedApp: React.FC<FramedAppProps> = ({ data = framed2026 }) => {
-  const { user, hero, topArtist, freshDiscoveries, galleryWall } = data
+  const {
+    user,
+    hero,
+    topArtist,
+    freshDiscoveries,
+    galleryWall,
+    recommendations,
+    hasPersonalRecommendations,
+  } = data
 
   return (
     <>
@@ -42,8 +50,8 @@ export const FramedApp: React.FC<FramedAppProps> = ({ data = framed2026 }) => {
           topMedium={user.topMedium}
         />
         <FramedNextYear
-          artworks={data.recommendations}
-          hasPersonalRecommendations={data.hasPersonalRecommendations}
+          artworks={recommendations}
+          hasPersonalRecommendations={hasPersonalRecommendations}
         />
         <FramedClosing />
         <FramedFooter />

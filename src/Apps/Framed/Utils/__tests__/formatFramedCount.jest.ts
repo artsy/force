@@ -13,6 +13,14 @@ describe("formatFramedCount", () => {
     )
   })
 
+  it("reads counts that already have thousands separators", () => {
+    expect(formatFramedCount({ count: "1,284", floor: 10 })).toEqual("1,284")
+  })
+
+  it("shows unexpected text as given", () => {
+    expect(formatFramedCount({ count: "n/a", floor: 10 })).toEqual("n/a")
+  })
+
   it("adds thousands separators", () => {
     expect(formatFramedCount({ count: "1284", floor: 10 })).toEqual("1,284")
     expect(formatFramedCount({ count: 10, floor: 10 })).toEqual("10")
