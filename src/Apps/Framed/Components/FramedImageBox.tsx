@@ -8,6 +8,8 @@ export interface FramedImageBoxProps extends BoxProps {
   alt: string
   /** Pixel size the image is cropped to (1x; a 2x srcSet is added) */
   crop: { width: number; height: number }
+  /** Above-the-fold images (the header) load straight away */
+  isLazy?: boolean
   /** Only for `aspectRatio`, which Palette's Box has no prop for */
   style?: React.CSSProperties
 }
@@ -20,6 +22,7 @@ export const FramedImageBox: React.FC<FramedImageBoxProps> = ({
   image,
   alt,
   crop,
+  isLazy = true,
   ...rest
 }) => {
   const sized = image ? cropped(image.url, crop) : null
@@ -33,7 +36,7 @@ export const FramedImageBox: React.FC<FramedImageBoxProps> = ({
           alt={alt}
           width="100%"
           height="100%"
-          lazyLoad
+          lazyLoad={isLazy}
           style={{ display: "block", objectFit: "cover" }}
         />
       )}

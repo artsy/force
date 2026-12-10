@@ -104,6 +104,7 @@ export const FramedHero: React.FC<FramedHeroProps> = ({ user, items }) => {
                   alt={alt}
                   crop={{ width: slot.crop[0], height: slot.crop[1] }}
                   width="100%"
+                  isLazy={false}
                   style={{ aspectRatio: slot.ratio }}
                 />
               </Box>

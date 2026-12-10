@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import { FramedApp } from "Apps/Framed/FramedApp"
 import { framed2026 } from "Apps/Framed/framedFixture"
 import { HeadProvider } from "react-head"
@@ -72,8 +72,11 @@ describe("FramedApp", () => {
       </HeadProvider>
     )
 
-    expect(screen.queryByText("US$1,234")).not.toBeInTheDocument()
-    expect(screen.getAllByText("See It Again").length).toBeGreaterThan(0)
+    const [firstEntry] = screen.getAllByTestId("framed-gallery-wall-entry")
+
+    expect(within(firstEntry).queryByText("US$1,234")).not.toBeInTheDocument()
+    expect(within(firstEntry).getByText("See It Again")).toBeInTheDocument()
+    expect(within(firstEntry).queryByText("Shop Now")).not.toBeInTheDocument()
   })
 
   it("links to Most Loved when no recommendation is personal", () => {
