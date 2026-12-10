@@ -70,10 +70,11 @@ export const ArtistApp: React.FC<React.PropsWithChildren<ArtistAppProps>> = ({
 }
 
 const artistAppLayoutFragment = graphql`
-  fragment ArtistApp_artist on Artist {
+  fragment ArtistApp_artist on Artist
+  @argumentDefinitions(articlesFirst: { type: "Int", defaultValue: 3 }) {
     ...ArtistMeta_artist
-    ...ArtistHeader_artist
-    ...ArtistStoryHeader_artist
+    ...ArtistHeader_artist @arguments(articlesFirst: $articlesFirst)
+    ...ArtistStoryHeader_artist @arguments(articlesFirst: $articlesFirst)
     ...ArtistStoryHeaderImage_artist
     ...ArtistStoryBiography_artist
     internalID

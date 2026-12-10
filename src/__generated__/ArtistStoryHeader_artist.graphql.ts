@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4e806c9d294e2297823173be56a96d5d>>
+ * @generated SignedSource<<25e152b446895922811aeb47488d8de2>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -25,7 +25,13 @@ export type ArtistStoryHeader_artist$key = {
 };
 
 const node: ReaderFragment = {
-  "argumentDefinitions": [],
+  "argumentDefinitions": [
+    {
+      "defaultValue": 3,
+      "kind": "LocalArgument",
+      "name": "articlesFirst"
+    }
+  ],
   "kind": "Fragment",
   "metadata": null,
   "name": "ArtistStoryHeader_artist",
@@ -80,7 +86,13 @@ const node: ReaderFragment = {
       "name": "ArtistStoryIntro_artist"
     },
     {
-      "args": null,
+      "args": [
+        {
+          "kind": "Variable",
+          "name": "articlesFirst",
+          "variableName": "articlesFirst"
+        }
+      ],
       "kind": "FragmentSpread",
       "name": "ArtistHeaderEditorial_artist"
     }
@@ -89,6 +101,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "80ebab931782b9aade657ab3352f75ae";
+(node as any).hash = "7f0389fd5de56817f8dcc9c98a8c78cf";
 
 export default node;

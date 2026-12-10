@@ -75,6 +75,7 @@ describe("artistRoutes", () => {
         expect(prepare(variantName)).toEqual({
           artistID: "example-artist",
           isArtistStoryEnabled: true,
+          articlesFirst: 4,
         })
       },
     )
@@ -85,6 +86,7 @@ describe("artistRoutes", () => {
         expect(prepare(variantName)).toEqual({
           artistID: "example-artist",
           isArtistStoryEnabled: false,
+          articlesFirst: 3,
         })
       },
     )

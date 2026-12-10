@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a2e692077ca41f47e7d532e6466d83ff>>
+ * @generated SignedSource<<9a706d80b39f5e3b836cbc262b1af564>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -132,7 +132,7 @@ return {
               {
                 "kind": "Literal",
                 "name": "first",
-                "value": 4
+                "value": 3
               },
               {
                 "kind": "Literal",
@@ -253,7 +253,7 @@ return {
                 "storageKey": null
               }
             ],
-            "storageKey": "articlesConnection(first:4,sort:\"PUBLISHED_AT_DESC\")"
+            "storageKey": "articlesConnection(first:3,sort:\"PUBLISHED_AT_DESC\")"
           },
           (v4/*: any*/)
         ],
@@ -262,7 +262,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "6aa9db04796908cee6a57221b3411f38",
+    "cacheID": "88178d6440b907244a05976dc973d6a5",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -326,7 +326,7 @@ return {
     },
     "name": "ArtistHeaderEditorial_Test_Query",
     "operationKind": "query",
-    "text": "query ArtistHeaderEditorial_Test_Query {\n  artist(id: \"example\") {\n    ...ArtistHeaderEditorial_artist\n    id\n  }\n}\n\nfragment ArtistHeaderEditorialItem_article on Article {\n  internalID\n  slug\n  href\n  byline\n  title\n  publishedAt(format: \"MMM D, YYYY\")\n  thumbnailImage {\n    small: cropped(width: 100, height: 100) {\n      src\n      srcSet\n    }\n  }\n}\n\nfragment ArtistHeaderEditorial_artist on Artist {\n  internalID\n  slug\n  name\n  href\n  articlesConnection(first: 4, sort: PUBLISHED_AT_DESC) {\n    totalCount\n    edges {\n      node {\n        ...ArtistHeaderEditorialItem_article\n        internalID\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query ArtistHeaderEditorial_Test_Query {\n  artist(id: \"example\") {\n    ...ArtistHeaderEditorial_artist\n    id\n  }\n}\n\nfragment ArtistHeaderEditorialItem_article on Article {\n  internalID\n  slug\n  href\n  byline\n  title\n  publishedAt(format: \"MMM D, YYYY\")\n  thumbnailImage {\n    small: cropped(width: 100, height: 100) {\n      src\n      srcSet\n    }\n  }\n}\n\nfragment ArtistHeaderEditorial_artist on Artist {\n  internalID\n  slug\n  name\n  href\n  articlesConnection(first: 3, sort: PUBLISHED_AT_DESC) {\n    totalCount\n    edges {\n      node {\n        ...ArtistHeaderEditorialItem_article\n        internalID\n        id\n      }\n    }\n  }\n}\n"
   }
 };
 })();

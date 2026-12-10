@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<fd99692c553ab411f1310132fb9ba8d8>>
+ * @generated SignedSource<<78d36969c739cbaf58ca42c12782f753>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -117,7 +117,13 @@ v5 = [
   }
 ];
 return {
-  "argumentDefinitions": [],
+  "argumentDefinitions": [
+    {
+      "defaultValue": 3,
+      "kind": "LocalArgument",
+      "name": "articlesFirst"
+    }
+  ],
   "kind": "Fragment",
   "metadata": null,
   "name": "ArtistHeader_artist",
@@ -229,9 +235,9 @@ return {
       "alias": null,
       "args": [
         {
-          "kind": "Literal",
+          "kind": "Variable",
           "name": "first",
-          "value": 4
+          "variableName": "articlesFirst"
         },
         {
           "kind": "Literal",
@@ -252,10 +258,16 @@ return {
           "storageKey": null
         }
       ],
-      "storageKey": "articlesConnection(first:4,sort:\"PUBLISHED_AT_DESC\")"
+      "storageKey": null
     },
     {
-      "args": null,
+      "args": [
+        {
+          "kind": "Variable",
+          "name": "articlesFirst",
+          "variableName": "articlesFirst"
+        }
+      ],
       "kind": "FragmentSpread",
       "name": "ArtistHeaderEditorial_artist"
     },
@@ -438,6 +450,6 @@ return {
 };
 })();
 
-(node as any).hash = "9724b254ff40317300a8452873e489be";
+(node as any).hash = "12763b9db180f22d37adb52a3553a7f3";
 
 export default node;

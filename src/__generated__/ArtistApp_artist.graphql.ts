@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c1c2964745b0c2eb9aa3f81ae67b0e59>>
+ * @generated SignedSource<<f8ca4eca297bd7220dd28ddf6730b8ab>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -22,8 +22,22 @@ export type ArtistApp_artist$key = {
   readonly " $fragmentSpreads": FragmentRefs<"ArtistApp_artist">;
 };
 
-const node: ReaderFragment = {
-  "argumentDefinitions": [],
+const node: ReaderFragment = (function(){
+var v0 = [
+  {
+    "kind": "Variable",
+    "name": "articlesFirst",
+    "variableName": "articlesFirst"
+  }
+];
+return {
+  "argumentDefinitions": [
+    {
+      "defaultValue": 3,
+      "kind": "LocalArgument",
+      "name": "articlesFirst"
+    }
+  ],
   "kind": "Fragment",
   "metadata": null,
   "name": "ArtistApp_artist",
@@ -34,12 +48,12 @@ const node: ReaderFragment = {
       "name": "ArtistMeta_artist"
     },
     {
-      "args": null,
+      "args": (v0/*: any*/),
       "kind": "FragmentSpread",
       "name": "ArtistHeader_artist"
     },
     {
-      "args": null,
+      "args": (v0/*: any*/),
       "kind": "FragmentSpread",
       "name": "ArtistStoryHeader_artist"
     },
@@ -78,7 +92,8 @@ const node: ReaderFragment = {
   "type": "Artist",
   "abstractKey": null
 };
+})();
 
-(node as any).hash = "6ae8be05c99346e1f3c5c242074ccfcb";
+(node as any).hash = "d0474530dad78f30587ff48b420f2516";
 
 export default node;

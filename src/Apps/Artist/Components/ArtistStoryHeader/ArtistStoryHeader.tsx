@@ -71,7 +71,8 @@ const getLayout = (isMobile: boolean, shouldShowVideo: boolean) => {
 }
 
 const FRAGMENT = graphql`
-  fragment ArtistStoryHeader_artist on Artist {
+  fragment ArtistStoryHeader_artist on Artist
+  @argumentDefinitions(articlesFirst: { type: "Int", defaultValue: 3 }) {
     featuredStory {
       headerVideo {
         internalID
@@ -81,6 +82,6 @@ const FRAGMENT = graphql`
     ...ArtistStorySplitHeader_artist
     ...ArtistStoryVideoHeader_artist
     ...ArtistStoryIntro_artist
-    ...ArtistHeaderEditorial_artist
+    ...ArtistHeaderEditorial_artist @arguments(articlesFirst: $articlesFirst)
   }
 `
