@@ -2,14 +2,12 @@ import { fireEvent, screen } from "@testing-library/react"
 import { ArtistHeaderEditorial } from "Apps/Artist/Components/ArtistHeader/ArtistHeaderEditorial"
 import { setupTestWrapperTL } from "DevTools/setupTestWrapperTL"
 import { useRouter } from "System/Hooks/useRouter"
-import { __internal__useMatchMedia } from "Utils/Hooks/useMatchMedia"
 import { graphql } from "react-relay"
 import { useTracking } from "react-tracking"
 
 jest.unmock("react-relay")
 jest.mock("react-tracking")
 jest.mock("System/Hooks/useRouter")
-jest.mock("Utils/Hooks/useMatchMedia")
 jest.mock("System/Hooks/useAnalyticsContext", () => ({
   useAnalyticsContext: jest.fn(() => ({
     contextPageOwnerId: "4d8b92b34eb68a1b2c0003f4",
@@ -20,8 +18,6 @@ jest.mock("System/Hooks/useAnalyticsContext", () => ({
 
 const mockUseTracking = useTracking as jest.Mock
 const trackEvent = jest.fn()
-const mockUseMatchMedia = __internal__useMatchMedia as jest.Mock
-let isInFeaturedStory = false
 
 beforeAll(() => {
   mockUseTracking.mockImplementation(() => ({ trackEvent }))
@@ -36,18 +32,11 @@ beforeAll(() => {
 
 beforeEach(() => {
   trackEvent.mockClear()
-  mockUseMatchMedia.mockReset()
-  isInFeaturedStory = false
 })
 
 const { renderWithRelay } = setupTestWrapperTL({
   Component: (props: any) => {
-    return (
-      <ArtistHeaderEditorial
-        artist={props.artist}
-        isInFeaturedStory={isInFeaturedStory}
-      />
-    )
+    return <ArtistHeaderEditorial artist={props.artist} />
   },
   query: graphql`
     query ArtistHeaderEditorial_Test_Query @relay_test_operation {
@@ -244,42 +233,6 @@ describe("ArtistHeaderEditorial", () => {
       destination_page_owner_id: "artist-id",
       destination_page_owner_slug: "pablo-picasso",
       type: "viewAll",
-    })
-  })
-
-  describe("article count", () => {
-    const fiveArticles = {
-      Artist: () => ({
-        name: "Pablo Picasso",
-        articlesConnection: {
-          totalCount: 5,
-          edges: [1, 2, 3, 4, 5].map(article),
-        },
-      }),
-    }
-
-    it("shows four articles on desktop in the featured story", () => {
-      isInFeaturedStory = true
-      renderWithRelay(fiveArticles)
-
-      expect(screen.getByText("Article 4")).toBeInTheDocument()
-      expect(screen.queryByText("Article 5")).not.toBeInTheDocument()
-    })
-
-    it("shows three articles on mobile in the featured story", () => {
-      isInFeaturedStory = true
-      mockUseMatchMedia.mockImplementation(() => true)
-      renderWithRelay(fiveArticles)
-
-      expect(screen.getByText("Article 3")).toBeInTheDocument()
-      expect(screen.queryByText("Article 4")).not.toBeInTheDocument()
-    })
-
-    it("shows three articles outside the featured story", () => {
-      renderWithRelay(fiveArticles)
-
-      expect(screen.getByText("Article 3")).toBeInTheDocument()
-      expect(screen.queryByText("Article 4")).not.toBeInTheDocument()
     })
   })
 })

@@ -37,10 +37,7 @@ export const ArtistHeaderEditorial: React.FC<ArtistHeaderEditorialProps> = ({
   const { contextPageOwnerId, contextPageOwnerSlug, contextPageOwnerType } =
     useAnalyticsContext()
 
-  const articles = extractNodes(artist.articlesConnection).slice(
-    0,
-    isInFeaturedStory && !isMobile ? 4 : 3,
-  )
+  const articles = extractNodes(artist.articlesConnection)
   const totalCount = artist.articlesConnection?.totalCount ?? 0
 
   if (articles.length === 0) return null
