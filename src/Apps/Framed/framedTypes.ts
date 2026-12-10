@@ -22,6 +22,12 @@ export interface FramedArtwork {
   partner: { name: string } | null
   /** Price display, as Metaphysics' `saleMessage` */
   saleMessage: string | null
+  /** Sold, or bidding closed: show “See It Again” instead of a price */
+  isSold: boolean
+  isForSale: boolean
+  isAcquireable: boolean
+  isOfferable: boolean
+  isInquireable: boolean
   image: FramedImage | null
   href: string
 }
@@ -35,32 +41,53 @@ export interface FramedArtist {
   image: FramedImage | null
 }
 
-/** Personal stats; these come from the Redshift CSV, not Metaphysics */
+/**
+ * Personal stats; these come from the Redshift export, not Metaphysics.
+ * Counts may already be bucketed by the export (“<10”), so they are kept as
+ * given and formatted by `formatFramedCount`.
+ */
 export interface FramedUser {
   firstName: string
-  artworksViewed: number
-  artistsCaught: number
-  daysWithArt: number
+  artworksViewed: number | string
+  artistsCaught: number | string
+  daysWithArt: number | string
   busiestMonth: string
+  /** Cleaned up for display; “uncategorizable” for Gravity’s “Other” */
   topMedium: string
 }
 
+/** A blank slot is skipped, so the wall can show fewer than four works */
 export interface FramedGalleryWall {
-  firstDiscovery: FramedArtwork
-  newestAddition: FramedArtwork
-  centerpiece: FramedArtwork
-  commonThread: FramedArtwork
+  firstDiscovery: FramedArtwork | null
+  newestAddition: FramedArtwork | null
+  centerpiece: FramedArtwork | null
+  commonThread: FramedArtwork | null
 }
+
+/**
+ * A header slot: normally an artwork, back-filled with an artist (shown with
+ * one of their works) when the user is short on works.
+ */
+export type FramedHeroItem =
+  | { artwork: FramedArtwork; artist?: never }
+  | { artist: FramedArtist; artwork?: never }
 
 export interface FramedFixture {
   user: FramedUser
-  /** The 3 framed works on the hero mat, left to right */
-  hero: FramedArtwork[]
+  /** The 3 framed works in the header, left to right */
+  hero: FramedHeroItem[]
   topArtist: {
     artist: FramedArtist
     featureArtwork: FramedArtwork
   }
+  /** Two or three; the top artist never repeats here */
   freshDiscoveries: FramedArtist[]
   galleryWall: FramedGalleryWall
+  /** Up to three; none means the rail is hidden */
   recommendations: FramedArtwork[]
+  /**
+   * True when at least one recommendation is personal (“We Think You’ll
+   * Love”); false when all are back-filled from the Most Loved collection.
+   */
+  hasPersonalRecommendations: boolean
 }

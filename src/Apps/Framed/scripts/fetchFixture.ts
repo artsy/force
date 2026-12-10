@@ -1,14 +1,25 @@
 /**
- * One-off: build the "Your 2026, Framed" fixture from a CSV row.
+ * One-off: build the "Your 2026, Framed" fixture from one row of the Braze
+ * export (the BRAZE tab of the Framed data sheet, saved as CSV).
  *
- * The CSV (exported from Redshift) holds a user's personal stats plus the
- * artist and artwork slugs picked for them. This script hydrates those slugs
- * from Metaphysics (production, public fields, no auth) and writes
- * `fixtures/framed2026.json`.
+ * The row holds a user's stats plus the Gravity IDs picked for them. This
+ * script hydrates those IDs from Metaphysics (production, public fields, no
+ * auth) and writes `fixtures/framed2026.json`.
+ *
+ * Force is public: only ever commit the fixture built from the sample row
+ * (`fixtures/framed2026.sample.csv`), never one from a real user's row.
+ *
+ * The export has no columns for the header works, the top artist's feature
+ * work or the “On to 2027” rail, so this script derives them:
+ * - header: earliest save, most viewed, most recent save, then top medium,
+ *   back-filled with the top artist, then new artists, when short
+ * - feature work: the top artist's cover artwork
+ * - rail: `recommended_artwork_ids` when the CSV has it (the sample does),
+ *   otherwise none
  *
  * Usage:
  *   node -r @swc-node/register src/Apps/Framed/scripts/fetchFixture.ts \
- *     [path/to/export.csv] [user_id]
+ *     [path/to/export.csv] [external_id]
  *
  * Defaults to `fixtures/framed2026.sample.csv` and its first row.
  */
@@ -26,24 +37,32 @@ const METAPHYSICS_URL = "https://metaphysics-production.artsy.net/v2"
 const FIXTURES_DIR = join(__dirname, "..", "fixtures")
 const OUTPUT_PATH = join(FIXTURES_DIR, "framed2026.json")
 
-/** Columns expected in the CSV. Multi-value columns are `|`-separated. */
+/** Columns of the Braze export. Blank means “no pick” for that slot. */
 interface FramedCsvRow {
-  user_id: string
-  first_name: string
-  artworks_viewed: string
-  artists_caught: string
-  days_with_art: string
-  busiest_month: string
-  top_medium: string
-  top_artist_slug: string
-  top_artist_feature_artwork_slug: string
-  hero_artwork_slugs: string
-  fresh_discovery_artist_slugs: string
-  gallery_first_artwork_slug: string
-  gallery_newest_artwork_slug: string
-  gallery_centerpiece_artwork_slug: string
-  gallery_common_thread_artwork_slug: string
-  recommended_artwork_slugs: string
+  external_id: string
+  fr26_first_name: string
+  /** A number, or “Under 10” */
+  fr26_artworks_viewed: string
+  /** A number, or “Under 10” */
+  fr26_artists_viewed: string
+  /** A number, or “Less than 30” */
+  fr26_days_active: string
+  fr26_busiest_month: string
+  fr26_top_artist_id: string
+  fr26_top_artist_nationality: string
+  fr26_new_artist_1_id: string
+  fr26_new_artist_1_nationality: string
+  fr26_new_artist_2_id: string
+  fr26_new_artist_2_nationality: string
+  fr26_new_artist_3_id: string
+  fr26_new_artist_3_nationality: string
+  fr26_early_artwork_id: string
+  fr26_latest_artwork_id: string
+  fr26_centerpiece_artwork_id: string
+  fr26_top_medium: string
+  fr26_medium_artwork_id: string
+  /** Not in the Braze export; `|`-separated, sample only */
+  recommended_artwork_ids?: string
 }
 
 const IMAGE_FIELDS = `
@@ -60,6 +79,11 @@ const ARTWORK_FIELDS = `
   artistNames
   partner { name }
   saleMessage
+  isSold
+  isForSale
+  isAcquireable
+  isOfferable
+  isInquireable
   href
   image { ${IMAGE_FIELDS} }
 `
@@ -69,7 +93,7 @@ const ARTIST_FIELDS = `
   name
   nationality
   href
-  coverArtwork { image { ${IMAGE_FIELDS} } }
+  coverArtwork { ${ARTWORK_FIELDS} }
 `
 
 /** Minimal CSV parser: handles quoted fields, escaped quotes and CRLF. */
@@ -143,10 +167,10 @@ const parseCsv = (text: string): Record<string, string>[] => {
   })
 }
 
-const splitSlugs = (value: string): string[] => {
+const splitIds = (value = ""): string[] => {
   return value
     .split("|")
-    .map(slug => slug.trim())
+    .map(id => id.trim())
     .filter(Boolean)
 }
 
@@ -174,13 +198,7 @@ const toImage = (image: any): FramedImage | null => {
   return { url, aspectRatio, width: width ?? null, height: height ?? null }
 }
 
-const fetchArtwork = async (slug: string): Promise<FramedArtwork> => {
-  const { artwork } = await query<{ artwork: any }>(
-    `{ artwork(id: ${JSON.stringify(slug)}) { ${ARTWORK_FIELDS} } }`
-  )
-
-  if (!artwork) throw new Error(`Artwork not found: ${slug}`)
-
+const toArtwork = (artwork: any): FramedArtwork => {
   return {
     slug: artwork.slug,
     title: artwork.title,
@@ -188,64 +206,140 @@ const fetchArtwork = async (slug: string): Promise<FramedArtwork> => {
     artistNames: artwork.artistNames,
     partner: artwork.partner ? { name: artwork.partner.name } : null,
     saleMessage: artwork.saleMessage ?? null,
+    isSold: Boolean(artwork.isSold),
+    isForSale: Boolean(artwork.isForSale),
+    isAcquireable: Boolean(artwork.isAcquireable),
+    isOfferable: Boolean(artwork.isOfferable),
+    isInquireable: Boolean(artwork.isInquireable),
     image: toImage(artwork.image),
     href: artwork.href,
   }
 }
 
-const fetchArtist = async (slug: string): Promise<FramedArtist> => {
-  const { artist } = await query<{ artist: any }>(
-    `{ artist(id: ${JSON.stringify(slug)}) { ${ARTIST_FIELDS} } }`
-  )
+/** A blank ID, or one Metaphysics can't return, is a skipped slot */
+const fetchArtwork = async (id: string): Promise<FramedArtwork | null> => {
+  if (!id) return null
 
-  if (!artist) throw new Error(`Artist not found: ${slug}`)
+  const { artwork } = await query<{ artwork: any }>(
+    `{ artwork(id: ${JSON.stringify(id)}) { ${ARTWORK_FIELDS} } }`
+  ).catch(() => {
+    return { artwork: null }
+  })
+
+  return artwork ? toArtwork(artwork) : null
+}
+
+interface FetchedArtist {
+  artist: FramedArtist
+  coverArtwork: FramedArtwork | null
+}
+
+const fetchArtist = async ({
+  id,
+  nationality,
+}: {
+  id: string
+  nationality: string
+}): Promise<FetchedArtist | null> => {
+  if (!id) return null
+
+  const { artist } = await query<{ artist: any }>(
+    `{ artist(id: ${JSON.stringify(id)}) { ${ARTIST_FIELDS} } }`
+  ).catch(() => {
+    return { artist: null }
+  })
+
+  if (!artist) return null
+
+  const coverArtwork = artist.coverArtwork
+    ? toArtwork(artist.coverArtwork)
+    : null
 
   return {
-    slug: artist.slug,
-    name: artist.name,
-    nationality: artist.nationality ?? null,
-    href: artist.href,
-    image: toImage(artist.coverArtwork?.image),
+    artist: {
+      slug: artist.slug,
+      name: artist.name,
+      // The export's nationality is what the email shows
+      nationality: nationality || artist.nationality || null,
+      href: artist.href,
+      image: coverArtwork?.image ?? null,
+    },
+    coverArtwork,
   }
 }
 
+const isPresent = <T>(value: T | null): value is T => value !== null
+
 const buildFixture = async (row: FramedCsvRow): Promise<FramedFixture> => {
   const [
-    hero,
     topArtist,
-    featureArtwork,
-    freshDiscoveries,
+    newArtists,
     firstDiscovery,
     newestAddition,
     centerpiece,
     commonThread,
     recommendations,
   ] = await Promise.all([
-    Promise.all(splitSlugs(row.hero_artwork_slugs).map(fetchArtwork)),
-    fetchArtist(row.top_artist_slug),
-    fetchArtwork(row.top_artist_feature_artwork_slug),
-    Promise.all(splitSlugs(row.fresh_discovery_artist_slugs).map(fetchArtist)),
-    fetchArtwork(row.gallery_first_artwork_slug),
-    fetchArtwork(row.gallery_newest_artwork_slug),
-    fetchArtwork(row.gallery_centerpiece_artwork_slug),
-    fetchArtwork(row.gallery_common_thread_artwork_slug),
-    Promise.all(splitSlugs(row.recommended_artwork_slugs).map(fetchArtwork)),
+    fetchArtist({
+      id: row.fr26_top_artist_id,
+      nationality: row.fr26_top_artist_nationality,
+    }),
+    Promise.all(
+      ([1, 2, 3] as const).map(index => {
+        return fetchArtist({
+          id: row[`fr26_new_artist_${index}_id`],
+          nationality: row[`fr26_new_artist_${index}_nationality`],
+        })
+      })
+    ),
+    fetchArtwork(row.fr26_early_artwork_id),
+    fetchArtwork(row.fr26_latest_artwork_id),
+    fetchArtwork(row.fr26_centerpiece_artwork_id),
+    fetchArtwork(row.fr26_medium_artwork_id),
+    Promise.all(splitIds(row.recommended_artwork_ids).map(fetchArtwork)),
   ])
+
+  if (!topArtist?.coverArtwork) {
+    throw new Error(`No top artist or cover artwork for ${row.external_id}`)
+  }
+
+  const freshDiscoveries = newArtists.filter(isPresent).map(({ artist }) => {
+    return artist
+  })
+
+  // Earliest save, most viewed, most recent save, then top medium; artists
+  // fill any gap
+  const hero = [
+    ...[firstDiscovery, centerpiece, newestAddition, commonThread]
+      .filter(isPresent)
+      .map(artwork => {
+        return { artwork }
+      }),
+    ...[topArtist.artist, ...freshDiscoveries].map(artist => {
+      return { artist }
+    }),
+  ].slice(0, 3)
+
+  const personalRecommendations = recommendations.filter(isPresent)
 
   return {
     user: {
-      firstName: row.first_name,
-      artworksViewed: Number(row.artworks_viewed),
-      artistsCaught: Number(row.artists_caught),
-      daysWithArt: Number(row.days_with_art),
-      busiestMonth: row.busiest_month,
-      topMedium: row.top_medium,
+      firstName: row.fr26_first_name,
+      artworksViewed: row.fr26_artworks_viewed,
+      artistsCaught: row.fr26_artists_viewed,
+      daysWithArt: row.fr26_days_active,
+      busiestMonth: row.fr26_busiest_month,
+      topMedium: row.fr26_top_medium,
     },
     hero,
-    topArtist: { artist: topArtist, featureArtwork },
+    topArtist: {
+      artist: topArtist.artist,
+      featureArtwork: topArtist.coverArtwork,
+    },
     freshDiscoveries,
     galleryWall: { firstDiscovery, newestAddition, centerpiece, commonThread },
-    recommendations,
+    recommendations: personalRecommendations,
+    hasPersonalRecommendations: personalRecommendations.length > 0,
   }
 }
 
@@ -259,7 +353,7 @@ const main = async () => {
 
   const row = userId
     ? rows.find(candidate => {
-        return candidate.user_id === userId
+        return candidate.external_id === userId
       })
     : rows[0]
 

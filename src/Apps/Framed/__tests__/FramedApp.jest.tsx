@@ -16,7 +16,7 @@ describe("FramedApp", () => {
     renderApp()
 
     expect(
-      screen.getByRole("heading", { level: 1, name: /Your 2026,\s*Framed/ })
+      screen.getByRole("heading", { level: 1, name: /Your 2026\s*Framed/ })
     ).toBeInTheDocument()
   })
 
@@ -35,5 +35,72 @@ describe("FramedApp", () => {
     renderApp()
 
     expect(screen.getAllByTestId("framed-gallery-wall-entry")).toHaveLength(4)
+  })
+
+  it("skips blank gallery wall slots", () => {
+    render(
+      <HeadProvider>
+        <FramedApp
+          data={{
+            ...framed2026,
+            galleryWall: { ...framed2026.galleryWall, commonThread: null },
+          }}
+        />
+      </HeadProvider>
+    )
+
+    expect(screen.getAllByTestId("framed-gallery-wall-entry")).toHaveLength(3)
+    expect(screen.queryByText("The common thread:")).not.toBeInTheDocument()
+  })
+
+  it("shows “See It Again” and no price for a sold work", () => {
+    const sold = {
+      ...framed2026.galleryWall.firstDiscovery!,
+      isSold: true,
+      isForSale: false,
+      saleMessage: "US$1,234",
+    }
+
+    render(
+      <HeadProvider>
+        <FramedApp
+          data={{
+            ...framed2026,
+            galleryWall: { ...framed2026.galleryWall, firstDiscovery: sold },
+          }}
+        />
+      </HeadProvider>
+    )
+
+    expect(screen.queryByText("US$1,234")).not.toBeInTheDocument()
+    expect(screen.getAllByText("See It Again").length).toBeGreaterThan(0)
+  })
+
+  it("links to Most Loved when no recommendation is personal", () => {
+    render(
+      <HeadProvider>
+        <FramedApp
+          data={{ ...framed2026, hasPersonalRecommendations: false }}
+        />
+      </HeadProvider>
+    )
+
+    expect(screen.getByRole("link", { name: "See More" })).toHaveAttribute(
+      "href",
+      "/collection/most-loved"
+    )
+  })
+
+  it("hides the rail when there are no recommendations", () => {
+    render(
+      <HeadProvider>
+        <FramedApp data={{ ...framed2026, recommendations: [] }} />
+      </HeadProvider>
+    )
+
+    expect(
+      screen.getByRole("heading", { name: "On to 2027" })
+    ).toBeInTheDocument()
+    expect(screen.queryByText("Purchase")).not.toBeInTheDocument()
   })
 })
