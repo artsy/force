@@ -76,6 +76,26 @@
       "linter": { "rules": { "suspicious": { "noConsole": "off" } } }
     },
     {
+      "include": ["src/System/Router/Utils/routeUtils.ts"],
+      "linter": {
+        "rules": {
+          "nursery": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "routes": "Keep the route table out of routeUtils' import graph: entry points call registerAppRoutes() instead. See routeUtils.importGraph.jest.ts.",
+                  "../../../routes": "Keep the route table out of routeUtils' import graph: entry points call registerAppRoutes() instead. See routeUtils.importGraph.jest.ts.",
+                  "System/Router/Utils/initializeAppRoutes": "initializeAppRoutes imports the route table; only entry points may import it.",
+                  "./initializeAppRoutes": "initializeAppRoutes imports the route table; only entry points may import it."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "include": ["*.test.ts", "*.test.tsx", "*.jest.ts", "**/*.jest.tsx"],
       "linter": { "rules": { "style": { "noNonNullAssertion": "off" } } }
     }

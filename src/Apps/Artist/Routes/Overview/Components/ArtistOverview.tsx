@@ -1,5 +1,5 @@
 import { ActionType, type ClickedCV, ContextModule } from "@artsy/cohesion"
-import { Stack } from "@artsy/palette"
+import { Join, Separator, Stack } from "@artsy/palette"
 import { getArtistHeaderNumberOfInsights } from "Apps/Artist/Components/ArtistHeader/ArtistHeader"
 import { getArtistAboutContent } from "Apps/Artist/Routes/Overview/Utils/getArtistAboutContent"
 import { useArtistStoryVariant } from "Apps/Artist/Utils/useArtistStoryVariant"
@@ -115,7 +115,7 @@ export const ArtistOverview: React.FC<
     }
 
     return (
-      <Stack gap={6}>
+      <Join separator={<Separator my={4} />}>
         {content.hasAchievements && (
           <ArtistCareerHighlightsQueryRenderer id={artist.internalID} />
         )}
@@ -130,7 +130,7 @@ export const ArtistOverview: React.FC<
         {content.hasCurrentShows && (
           <ArtistCurrentShowsRailQueryRenderer id={artist.internalID} />
         )}
-      </Stack>
+      </Join>
     )
   }
 

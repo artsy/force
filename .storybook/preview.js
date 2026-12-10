@@ -4,6 +4,13 @@ import { createRelaySSREnvironment } from "System/Relay/createRelaySSREnvironmen
 import { SystemContextProvider } from "System/Contexts/SystemContext"
 import { track } from "react-tracking"
 import { createBrowserRouter, makeRouteConfig, Route } from "found"
+import { registerAppRoutes } from "System/Router/Utils/routeUtils"
+
+// Stories render outside the app's routes on purpose; this also silences the
+// development warning for an unregistered route table.
+registerAppRoutes(() => {
+  return []
+})
 
 const { GlobalStyles } = injectGlobalStyles()
 
