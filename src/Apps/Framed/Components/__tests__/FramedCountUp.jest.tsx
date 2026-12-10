@@ -21,13 +21,20 @@ describe("FramedCountUp", () => {
     expect(screen.getByText("October")).toBeInTheDocument()
   })
 
+  it("keeps the final number in the layout so the columns don't move", () => {
+    render(<FramedCountUp display="1,284" />)
+
+    // Once for screen readers, once (hidden) to hold the width
+    expect(screen.getAllByText("1,284")).toHaveLength(2)
+  })
+
   it("shows the final number when IntersectionObserver is unavailable", () => {
     // @ts-expect-error -- simulating a browser without IntersectionObserver
     delete window.IntersectionObserver
 
     render(<FramedCountUp display="1,284" />)
 
-    expect(screen.getByLabelText("1,284")).toHaveTextContent("1,284")
+    expect(screen.getByTestId("framed-count-up")).toHaveTextContent("1,284")
   })
 
   it("counts up to the number once it scrolls into view", () => {
@@ -41,7 +48,7 @@ describe("FramedCountUp", () => {
 
     render(<FramedCountUp display="1,284" />)
 
-    expect(screen.getByLabelText("1,284")).toHaveTextContent("0")
+    expect(screen.getByTestId("framed-count-up")).toHaveTextContent("0")
 
     act(() => {
       onIntersect(
@@ -51,6 +58,6 @@ describe("FramedCountUp", () => {
       jest.advanceTimersByTime(2000)
     })
 
-    expect(screen.getByLabelText("1,284")).toHaveTextContent("1,284")
+    expect(screen.getByTestId("framed-count-up")).toHaveTextContent("1,284")
   })
 })
