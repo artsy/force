@@ -17,6 +17,7 @@ import { useTracking } from "react-tracking"
 interface ArtistHeaderEditorialProps {
   artist: ArtistHeaderEditorial_artist$key
   isInFeaturedStory?: boolean
+  isInline?: boolean
 }
 
 export const useHasArtistHeaderEditorial = (
@@ -27,9 +28,18 @@ export const useHasArtistHeaderEditorial = (
   return extractNodes(data.articlesConnection).length > 0
 }
 
+export const useHasSingleArtistHeaderEditorial = (
+  artist: ArtistHeaderEditorial_artist$key,
+) => {
+  const data = useFragment(fragment, artist)
+
+  return extractNodes(data.articlesConnection).length === 1
+}
+
 export const ArtistHeaderEditorial: React.FC<ArtistHeaderEditorialProps> = ({
   artist: artistRef,
   isInFeaturedStory = false,
+  isInline = false,
 }) => {
   const artist = useFragment(fragment, artistRef)
   const isMobile = __internal__useMatchMedia(THEME.mediaQueries.xs)
@@ -65,7 +75,7 @@ export const ArtistHeaderEditorial: React.FC<ArtistHeaderEditorialProps> = ({
         flexDirection="row"
         justifyContent="space-between"
         alignItems="top"
-        pt={isInFeaturedStory ? 0 : 2}
+        pt={isInFeaturedStory || isInline ? 0 : 2}
       >
         <Text variant="sm-display">
           Artsy Editorial Featuring {artist.name}
@@ -89,7 +99,7 @@ export const ArtistHeaderEditorial: React.FC<ArtistHeaderEditorialProps> = ({
         alignItems="stretch"
         gap={1}
         fullBleed={!!isMobile}
-        showProgress={!isInFeaturedStory}
+        showProgress={!isInFeaturedStory && !isInline}
       >
         {articles.map(article => {
           return (

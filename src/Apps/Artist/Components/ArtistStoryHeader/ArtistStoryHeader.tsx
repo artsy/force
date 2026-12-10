@@ -2,7 +2,9 @@ import { FullBleed, Spacer } from "@artsy/palette"
 import {
   ArtistHeaderEditorial,
   useHasArtistHeaderEditorial,
+  useHasSingleArtistHeaderEditorial,
 } from "Apps/Artist/Components/ArtistHeader/ArtistHeaderEditorial"
+import { useHasArtistStoryRepresentation } from "Apps/Artist/Components/ArtistStoryHeader/ArtistStoryRepresentation"
 import { ArtistStoryIntro } from "Apps/Artist/Components/ArtistStoryHeader/ArtistStoryIntro"
 import { ArtistStoryMobileHeader } from "Apps/Artist/Components/ArtistStoryHeader/ArtistStoryMobileHeader"
 import { ArtistStorySplitHeader } from "Apps/Artist/Components/ArtistStoryHeader/ArtistStorySplitHeader"
@@ -25,6 +27,8 @@ export const ArtistStoryHeader: React.FC<ArtistStoryHeaderProps> = ({
 }) => {
   const artist = useFragment(FRAGMENT, artistRef)
   const hasEditorial = useHasArtistHeaderEditorial(artist)
+  const hasSingleEditorial = useHasSingleArtistHeaderEditorial(artist)
+  const hasRepresentation = useHasArtistStoryRepresentation(artist)
   const { variantName } = useArtistStoryVariant()
   const layout = getLayout(
     !!getENV("IS_MOBILE"),
@@ -32,13 +36,21 @@ export const ArtistStoryHeader: React.FC<ArtistStoryHeaderProps> = ({
       !!artist.featuredStory?.headerVideo,
   )
 
+  const isEditorialBesideRepresentation =
+    layout === "split" && hasSingleEditorial && hasRepresentation
+
   return (
     <>
       {layout === "mobile" && <ArtistStoryMobileHeader artist={artist} />}
 
       {layout === "video" && <ArtistStoryVideoHeader artist={artist} />}
 
-      {layout === "split" && <ArtistStorySplitHeader artist={artist} />}
+      {layout === "split" && (
+        <ArtistStorySplitHeader
+          artist={artist}
+          isEditorialBesideRepresentation={isEditorialBesideRepresentation}
+        />
+      )}
 
       {layout !== "split" && (
         <>
@@ -48,7 +60,7 @@ export const ArtistStoryHeader: React.FC<ArtistStoryHeaderProps> = ({
         </>
       )}
 
-      {hasEditorial && (
+      {hasEditorial && !isEditorialBesideRepresentation && (
         <>
           {layout !== "split" && <Spacer y={4} />}
 
@@ -82,5 +94,6 @@ const FRAGMENT = graphql`
     ...ArtistStoryVideoHeader_artist
     ...ArtistStoryIntro_artist
     ...ArtistHeaderEditorial_artist
+    ...ArtistStoryRepresentation_artist
   }
 `

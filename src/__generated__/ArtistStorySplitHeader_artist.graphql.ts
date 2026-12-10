@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<42dcdb7904451679be860b2edfba8ac0>>
+ * @generated SignedSource<<8ceca54696dab9054a9895bee002b8ea>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -20,7 +20,7 @@ export type ArtistStorySplitHeader_artist$data = {
   readonly name: string | null | undefined;
   readonly slug: string;
   readonly vanguardYear: string | null | undefined;
-  readonly " $fragmentSpreads": FragmentRefs<"ArtistStoryBiography_artist" | "ArtistStoryHeaderImage_artist" | "ArtistStoryPullQuote_artist" | "ArtistStoryRepresentation_artist" | "ArtistStoryVanguardBadge_artist" | "ArtistStylesAndTechniques_artist">;
+  readonly " $fragmentSpreads": FragmentRefs<"ArtistHeaderEditorial_artist" | "ArtistStoryBiography_artist" | "ArtistStoryHeaderImage_artist" | "ArtistStoryPullQuote_artist" | "ArtistStoryRepresentation_artist" | "ArtistStoryVanguardBadge_artist" | "ArtistStylesAndTechniques_artist">;
   readonly " $fragmentType": "ArtistStorySplitHeader_artist";
 };
 export type ArtistStorySplitHeader_artist$key = {
@@ -123,12 +123,17 @@ const node: ReaderFragment = {
       "args": null,
       "kind": "FragmentSpread",
       "name": "ArtistStoryRepresentation_artist"
+    },
+    {
+      "args": null,
+      "kind": "FragmentSpread",
+      "name": "ArtistHeaderEditorial_artist"
     }
   ],
   "type": "Artist",
   "abstractKey": null
 };
 
-(node as any).hash = "cf2902f0c7589fb45de9c91431d1ebf9";
+(node as any).hash = "ba8b5de9b2bf489fd1a8983be0437f56";
 
 export default node;

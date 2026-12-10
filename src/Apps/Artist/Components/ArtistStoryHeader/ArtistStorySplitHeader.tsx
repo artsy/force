@@ -10,6 +10,7 @@ import {
   Text,
   Theme,
 } from "@artsy/palette"
+import { ArtistHeaderEditorial } from "Apps/Artist/Components/ArtistHeader/ArtistHeaderEditorial"
 import { ArtistHeaderSocialLink } from "Apps/Artist/Components/ArtistHeader/ArtistHeaderSocialLink"
 import {
   ArtistStylesAndTechniques,
@@ -30,10 +31,12 @@ import { graphql, useFragment } from "react-relay"
 
 interface ArtistStorySplitHeaderProps {
   artist: ArtistStorySplitHeader_artist$key
+  isEditorialBesideRepresentation?: boolean
 }
 
 export const ArtistStorySplitHeader: React.FC<ArtistStorySplitHeaderProps> = ({
   artist: artistRef,
+  isEditorialBesideRepresentation = false,
 }) => {
   const artist = useFragment(FRAGMENT, artistRef)
   const hasRepresentation = useHasArtistStoryRepresentation(artist)
@@ -127,9 +130,17 @@ export const ArtistStorySplitHeader: React.FC<ArtistStorySplitHeaderProps> = ({
           )}
 
           {hasRepresentation && (
-            <Box mt="auto">
-              <ArtistStoryRepresentation artist={artist} isInline />
-            </Box>
+            <GridColumns mt="auto" gridRowGap={2}>
+              <Column span={isEditorialBesideRepresentation ? [12, 5] : 12}>
+                <ArtistStoryRepresentation artist={artist} isInline />
+              </Column>
+
+              {isEditorialBesideRepresentation && (
+                <Column span={[12, 7]}>
+                  <ArtistHeaderEditorial artist={artist} isInline />
+                </Column>
+              )}
+            </GridColumns>
           )}
         </Column>
       </GridColumns>
@@ -154,5 +165,6 @@ const FRAGMENT = graphql`
     ...ArtistStoryBiography_artist
     ...ArtistStylesAndTechniques_artist
     ...ArtistStoryRepresentation_artist
+    ...ArtistHeaderEditorial_artist
   }
 `

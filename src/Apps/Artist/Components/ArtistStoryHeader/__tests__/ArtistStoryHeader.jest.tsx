@@ -31,7 +31,12 @@ jest.mock(
 jest.mock(
   "Apps/Artist/Components/ArtistHeader/ArtistHeaderEditorialItem",
   () => ({
-    ArtistHeaderEditorialItem: () => <div data-testid="editorial-item" />,
+    ArtistHeaderEditorialItem: ({ isInFeaturedStory }) => (
+      <div
+        data-testid="editorial-item"
+        data-in-featured-story={String(!!isInFeaturedStory)}
+      />
+    ),
   }),
 )
 jest.mock("Components/LoopingVimeoVideo/LoopingVimeoVideo", () => ({
@@ -96,6 +101,24 @@ const VANGUARD_ARTICLE = {
 }
 
 const BIO = "<p>Opening paragraph.</p><p>Second paragraph.</p>"
+
+const GALLERY = {
+  partner: {
+    internalID: "partner-id",
+    name: "Example Gallery",
+    href: "/partner/example-gallery",
+    profile: null,
+  },
+}
+
+const articles = (count: number) => {
+  return {
+    totalCount: count,
+    edges: Array.from({ length: count }, (_, index) => {
+      return { node: { internalID: `article-${index}` } }
+    }),
+  }
+}
 
 const render = ({
   story = {},
@@ -537,15 +560,6 @@ describe("ArtistStoryHeader", () => {
   })
 
   describe("Featured representation", () => {
-    const GALLERY = {
-      partner: {
-        internalID: "partner-id",
-        name: "Example Gallery",
-        href: "/partner/example-gallery",
-        profile: null,
-      },
-    }
-
     it("links to each verified representative and tracks the click", () => {
       render({
         story: { headerVideo: VIDEO },
@@ -628,6 +642,30 @@ describe("ArtistStoryHeader", () => {
         screen.queryByText(/Artsy Editorial Featuring/),
       ).not.toBeInTheDocument()
     })
+
+    it.each([
+      ["a single article and a representative", 1, [GALLERY], false, "false"],
+      ["several articles", 2, [GALLERY], false, "true"],
+      ["no representative", 1, [], false, "true"],
+      ["the video layout", 1, [GALLERY], true, "true"],
+    ] as const)(
+      "sits beside the representation only for a single article and a representative, not with %s",
+      (_, count, representatives, hasVideo, isInFeaturedStory) => {
+        render({
+          story: hasVideo ? { headerVideo: VIDEO } : {},
+          artist: {
+            articlesConnection: articles(count),
+            verifiedRepresentatives: representatives,
+          },
+        })
+
+        expect(screen.getAllByTestId("editorial-item")).toHaveLength(count)
+        expect(screen.getAllByTestId("editorial-item")[0]).toHaveAttribute(
+          "data-in-featured-story",
+          isInFeaturedStory,
+        )
+      },
+    )
   })
 
   describe("intro", () => {
