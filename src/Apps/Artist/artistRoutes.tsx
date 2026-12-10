@@ -23,14 +23,11 @@ const artistWithCanonicalSlugRedirect = canonicalSlugRedirect({
 })
 
 const prepareArtistVariables = (params, { context }) => {
-  const isArtistStoryEnabled = isArtistStoryVariant(
-    context.featureFlags?.getVariant(ARTIST_STORY_EXPERIMENT)?.name,
-  )
-
   return {
     artistID: params.artistID,
-    isArtistStoryEnabled,
-    articlesFirst: isArtistStoryEnabled ? 4 : 3,
+    isArtistStoryEnabled: isArtistStoryVariant(
+      context.featureFlags?.getVariant(ARTIST_STORY_EXPERIMENT)?.name,
+    ),
   }
 }
 
@@ -117,11 +114,10 @@ export const artistRoutes: RouteProps[] = [
       query artistRoutes_ArtistAppQuery(
         $artistID: String!
         $isArtistStoryEnabled: Boolean!
-        $articlesFirst: Int!
       ) @cacheable {
         artist(id: $artistID) @principalField {
           slug
-          ...ArtistApp_artist @arguments(articlesFirst: $articlesFirst)
+          ...ArtistApp_artist
           ...ArtistCombinedRoute_artist
             @arguments(isArtistStoryEnabled: $isArtistStoryEnabled)
         }

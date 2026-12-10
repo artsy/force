@@ -106,13 +106,12 @@ export const ArtistHeaderEditorial: React.FC<ArtistHeaderEditorialProps> = ({
 }
 
 const fragment = graphql`
-  fragment ArtistHeaderEditorial_artist on Artist
-  @argumentDefinitions(articlesFirst: { type: "Int", defaultValue: 3 }) {
+  fragment ArtistHeaderEditorial_artist on Artist {
     internalID
     slug
     name
     href
-    articlesConnection(first: $articlesFirst, sort: PUBLISHED_AT_DESC) {
+    articlesConnection(first: 4, sort: PUBLISHED_AT_DESC) {
       totalCount
       edges {
         node {

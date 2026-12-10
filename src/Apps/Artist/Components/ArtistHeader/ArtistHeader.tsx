@@ -371,8 +371,7 @@ export const ArtistHeaderFragmentContainer = createFragmentContainer(
   ArtistHeader,
   {
     artist: graphql`
-      fragment ArtistHeader_artist on Artist
-      @argumentDefinitions(articlesFirst: { type: "Int", defaultValue: 3 }) {
+      fragment ArtistHeader_artist on Artist {
         internalID
         slug
         name
@@ -391,11 +390,10 @@ export const ArtistHeaderFragmentContainer = createFragmentContainer(
           description(format: HTML)
           ...ArtistCareerHighlight_insight
         }
-        articlesConnection(first: $articlesFirst, sort: PUBLISHED_AT_DESC) {
+        articlesConnection(first: 4, sort: PUBLISHED_AT_DESC) {
           totalCount
         }
         ...ArtistHeaderEditorial_artist
-          @arguments(articlesFirst: $articlesFirst)
         ...ArtistHeaderSeries_artist
         ...ArtistStylesAndTechniques_artist
         verifiedRepresentatives {
