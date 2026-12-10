@@ -37,7 +37,10 @@ export const ArtistHeaderEditorial: React.FC<ArtistHeaderEditorialProps> = ({
   const { contextPageOwnerId, contextPageOwnerSlug, contextPageOwnerType } =
     useAnalyticsContext()
 
-  const articles = extractNodes(artist.articlesConnection)
+  const articles = extractNodes(artist.articlesConnection).slice(
+    0,
+    isInFeaturedStory && !isMobile ? 4 : 3,
+  )
   const totalCount = artist.articlesConnection?.totalCount ?? 0
 
   if (articles.length === 0) return null
@@ -111,7 +114,7 @@ const fragment = graphql`
     slug
     name
     href
-    articlesConnection(first: 3, sort: PUBLISHED_AT_DESC) {
+    articlesConnection(first: 4, sort: PUBLISHED_AT_DESC) {
       totalCount
       edges {
         node {
