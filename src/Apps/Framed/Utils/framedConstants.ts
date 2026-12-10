@@ -18,18 +18,10 @@ export const FRAMED_COLORS = {
 } as const
 
 /**
- * The decorative frame images around the header and its three works. They
- * live in Figma (“nocturne-frame-transparent” and “cyanotype-frame-transparent”)
- * and need uploading to files.artsy.net; until then the page draws a plain
- * sky-blue frame instead.
+ * The ornate frame around the header, exported from the Figma file
+ * (“nocturne-frame-transparent”) at 600 × 658
  */
-export const FRAMED_FRAME_IMAGES: {
-  header: string | null
-  works: string | null
-} = {
-  header: null,
-  works: null,
-}
+export const FRAMED_FRAME_IMAGE = "/images/framed/nocturne-frame.png"
 
 export const FRAMED_LINKS = {
   recommendations: "/recommendations/artworks",

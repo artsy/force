@@ -1,5 +1,6 @@
 import { Box, CSSGrid, Flex, Text } from "@artsy/palette"
 import { FramedBand } from "Apps/Framed/Components/FramedBand"
+import { FramedCountUp } from "Apps/Framed/Components/FramedCountUp"
 import { formatFramedCount } from "Apps/Framed/Utils/formatFramedCount"
 import { FRAMED_COLORS } from "Apps/Framed/Utils/framedConstants"
 import type { FramedUser } from "Apps/Framed/framedTypes"
@@ -51,7 +52,7 @@ export const FramedStats: React.FC<FramedStatsProps> = ({ user }) => {
                 color={FRAMED_COLORS.deepBlue}
                 style={{ whiteSpace: "nowrap" }}
               >
-                {stat.value}
+                <FramedCountUp display={stat.value} />
               </Text>
 
               <Text variant="xs">{stat.label}</Text>

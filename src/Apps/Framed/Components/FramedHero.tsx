@@ -4,19 +4,20 @@ import { FramedImageBox } from "Apps/Framed/Components/FramedImageBox"
 import { framedAlt } from "Apps/Framed/Utils/framedAlt"
 import {
   FRAMED_COLORS,
-  FRAMED_FRAME_IMAGES,
+  FRAMED_FRAME_IMAGE,
 } from "Apps/Framed/Utils/framedConstants"
 import type { FramedHeroItem, FramedUser } from "Apps/Framed/framedTypes"
 import type * as React from "react"
 
 /**
- * The three works, left to right, from the v10 design. `width` is the image
- * width as a % of the row; `ratio` is width / height.
+ * The three works, left to right, from the v10 design (a 403px row in a
+ * 600px header). `width` is a % of the row, borders included; `ratio` is
+ * width / height.
  */
 const SLOTS = [
-  { width: 23, ratio: "94 / 141", crop: [188, 282] },
-  { width: 28, ratio: "114 / 143", crop: [228, 286] },
-  { width: 28, ratio: "1 / 1", crop: [230, 230] },
+  { width: "23.3%", ratio: "94 / 141", crop: [188, 282] },
+  { width: "28.3%", ratio: "114 / 143", crop: [228, 286] },
+  { width: "28.5%", ratio: "1 / 1", crop: [230, 230] },
 ] as const
 
 interface FramedHeroProps {
@@ -24,16 +25,25 @@ interface FramedHeroProps {
   items: FramedHeroItem[]
 }
 
+/**
+ * The header sits inside the ornate frame, which keeps the design's 600 × 658
+ * proportions at every width. Spacing is in % of the width so the content
+ * scales with the frame and stays centred in it.
+ */
 export const FramedHero: React.FC<FramedHeroProps> = ({ user, items }) => {
   return (
-    <FramedBand band={FRAMED_COLORS.ink} px={[1, 0]} pt={[1, 0]}>
+    <FramedBand band={FRAMED_COLORS.ink}>
       <Flex
         flexDirection="column"
         alignItems="center"
-        gap={[2, 4]}
-        px={[2, 6]}
-        py={[4, 6]}
-        style={frameStyle(FRAMED_FRAME_IMAGES.header, 4)}
+        width="100%"
+        pt="14.3%"
+        style={{
+          aspectRatio: "600 / 658",
+          backgroundImage: `url(${FRAMED_FRAME_IMAGE})`,
+          backgroundSize: "100% 100%",
+          backgroundRepeat: "no-repeat",
+        }}
       >
         <Box border="1.5px solid" borderColor="mono0" px={2} py={0.5}>
           <Text
@@ -46,35 +56,35 @@ export const FramedHero: React.FC<FramedHeroProps> = ({ user, items }) => {
           </Text>
         </Box>
 
-        <Flex flexDirection="column" alignItems="center" gap={[1, 2]}>
-          <Text
-            as="h1"
-            variant={["xl", "xxl"]}
-            color="mono0"
-            fontWeight="normal"
-            textAlign="center"
-          >
-            Your 2026
-            <br />
-            <Box as="span" color={FRAMED_COLORS.sky}>
-              Framed
-            </Box>
-          </Text>
+        <Text
+          as="h1"
+          variant="xxl"
+          color="mono0"
+          fontWeight="normal"
+          textAlign="center"
+          mt="4%"
+          style={{
+            fontSize: "clamp(40px, 13.3vw, 80px)",
+            lineHeight: 0.96,
+            letterSpacing: "-0.04em",
+          }}
+        >
+          Your 2026
+          <br />
+          <Box as="span" color={FRAMED_COLORS.sky}>
+            Framed
+          </Box>
+        </Text>
 
-          <Text variant={["xs", "sm"]} color="mono0" textAlign="center">
-            Hi {user.firstName}, here’s your year in art.
-          </Text>
-        </Flex>
+        <Text variant={["xs", "sm"]} color="mono0" textAlign="center" mt="3%">
+          Hi {user.firstName}, here’s your year in art.
+        </Text>
 
         <Flex
-          width="100%"
-          maxWidth={424}
-          justifyContent="center"
+          width="67%"
+          justifyContent="space-between"
           alignItems="center"
-          gap="8%"
-          px={[2, 4]}
-          py={[2, 4]}
-          style={frameStyle(FRAMED_FRAME_IMAGES.works, 3)}
+          mt="9%"
         >
           {items.slice(0, SLOTS.length).map((item, index) => {
             const slot = SLOTS[index]
@@ -82,8 +92,9 @@ export const FramedHero: React.FC<FramedHeroProps> = ({ user, items }) => {
 
             return (
               <Box
-                key={key}
-                width={`${slot.width}%`}
+                // The same work may fill two slots
+                key={`${index}-${key}`}
+                width={slot.width}
                 flexShrink={0}
                 border="4px solid"
                 borderColor={FRAMED_COLORS.cream}
@@ -102,25 +113,6 @@ export const FramedHero: React.FC<FramedHeroProps> = ({ user, items }) => {
       </Flex>
     </FramedBand>
   )
-}
-
-/**
- * The decorative frame image when it has been uploaded, otherwise a plain
- * double sky-blue rule in its place.
- */
-const frameStyle = (
-  imageUrl: string | null,
-  ruleWidth: number
-): React.CSSProperties => {
-  if (imageUrl) {
-    return {
-      backgroundImage: `url(${imageUrl})`,
-      backgroundSize: "100% 100%",
-      backgroundRepeat: "no-repeat",
-    }
-  }
-
-  return { border: `${ruleWidth}px double ${FRAMED_COLORS.sky}` }
 }
 
 const describeItem = (item: FramedHeroItem) => {
