@@ -2,9 +2,11 @@
 # Links shared files from the main checkout into a git worktree. Run by start.sh; safe to re-run.
 set -e
 
-here=$(git rev-parse --show-toplevel)
+# No-op outside a git checkout (e.g. Docker). Avoid --path-format: it needs git 2.31+.
+here=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 cd "$here"
-common=$(git rev-parse --path-format=absolute --git-common-dir)
+here=$(pwd -P)
+common=$(cd "$(git rev-parse --git-common-dir 2>/dev/null)" 2>/dev/null && pwd -P) || exit 0
 main=$(dirname "$common")
 
 [ "$here" = "$main" ] && exit 0
