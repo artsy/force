@@ -12,15 +12,6 @@ export const stringifyRgba = (color: RGBA): string => {
   return `rgba(${color.r}, ${color.g}, ${color.b}, ${color.a})`
 }
 
-export const compareColors = (color1: RGBA, color2: RGBA): boolean => {
-  return (
-    color1.r === color2.r &&
-    color1.g === color2.g &&
-    color1.b === color2.b &&
-    color1.a === color2.a
-  )
-}
-
 export const adjustAlpha = (color: RGBA, alpha: number): RGBA => {
   return { ...color, a: alpha }
 }
@@ -58,13 +49,6 @@ export const luminance = ({ r, g, b }: RGB): number => {
     return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
   })
   return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722
-}
-
-export const getContrastRatio = (color1: RGBA, color2: RGBA): number => {
-  const l1 = luminance(rgbaToRgb(color1, color2))
-  const l2 = luminance(rgbaToRgb(color2, color1))
-
-  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
 }
 
 export const rgbaToRgb = (color: RGBA, background: RGBA): RGB => {

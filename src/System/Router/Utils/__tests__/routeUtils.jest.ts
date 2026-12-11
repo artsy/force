@@ -2,14 +2,54 @@ import {
   findCurrentRoute,
   findRoutesByPath,
   getRoutes,
+  registerAppRoutes,
 } from "System/Router/Utils/routeUtils"
 import type { Match, Router } from "found"
-import { getAppRoutes } from "routes"
-
-jest.mock("routes", () => ({ getAppRoutes: jest.fn() }))
 
 describe("routeUtils", () => {
-  const mockgetAppRoutes = getAppRoutes as jest.Mock
+  const mockgetAppRoutes = jest.fn()
+
+  beforeEach(() => {
+    mockgetAppRoutes.mockReset()
+    registerAppRoutes(mockgetAppRoutes)
+  })
+
+  describe("before registerAppRoutes", () => {
+    const originalNodeEnv = process.env.NODE_ENV
+
+    afterEach(() => {
+      process.env.NODE_ENV = originalNodeEnv
+      jest.restoreAllMocks()
+    })
+
+    const loadUnregistered = () => {
+      let routeUtils!: typeof import("System/Router/Utils/routeUtils")
+      jest.isolateModules(() => {
+        routeUtils = require("System/Router/Utils/routeUtils")
+      })
+      return routeUtils
+    }
+
+    it("returns no routes and warns once in development", () => {
+      process.env.NODE_ENV = "development"
+      const warn = jest.spyOn(console, "warn").mockImplementation(() => {})
+      const { getRoutes } = loadUnregistered()
+
+      expect(getRoutes().routes).toEqual([])
+      getRoutes()
+
+      expect(warn).toHaveBeenCalledTimes(1)
+      expect(warn.mock.calls[0][0]).toContain("registerAppRoutes")
+    })
+
+    it("does not warn outside development", () => {
+      const warn = jest.spyOn(console, "warn").mockImplementation(() => {})
+      const { getRoutes } = loadUnregistered()
+
+      expect(getRoutes().routes).toEqual([])
+      expect(warn).not.toHaveBeenCalled()
+    })
+  })
 
   it("filters * and / routes", () => {
     const routes = [
@@ -229,8 +269,6 @@ describe("routeUtils", () => {
     })
 
     describe("findRoutesByPath", () => {
-      const mockgetAppRoutes = getAppRoutes as jest.Mock
-
       it("matches routes by path", () => {
         const routes = [
           {

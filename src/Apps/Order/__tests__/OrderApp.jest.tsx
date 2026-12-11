@@ -14,7 +14,6 @@ import {
   OfferWithTotals,
   PrivateSaleOrderWithShippingDetails,
   UntouchedBuyOrder,
-  UntouchedBuyOrderWithShippingQuotes,
   UntouchedOfferOrder,
 } from "Apps/__tests__/Fixtures/Order"
 import { MockBoot } from "DevTools/MockBoot"
@@ -34,28 +33,8 @@ jest.mock("System/Hooks/useSystemContext", () => ({
   }),
 }))
 
-jest.mock("@unleash/proxy-client-react", () => ({
-  useFlag: jest.fn(() => false),
-  useVariant: jest.fn(() => ({ enabled: false, name: "control" })),
-  useFlagsStatus: jest.fn(() => ({ flagsReady: true })),
-}))
-
-jest.mock("System/Hooks/useTrackFeatureVariant", () => ({
-  useTrackFeatureVariantOnMount: jest.fn(),
-}))
-
-jest.mock(
-  "Components/BankDebitForm/BankDebitProvider",
-  // not sure why this is neccessary :(
-  // should just work without this extra argument
-  () => {
-    return jest.requireActual("../Components/__mocks__/BankDebitProvider")
-  },
-)
-
 const featureFlags = {
   isEnabled: jest.fn(() => false),
-  getVariant: jest.fn(() => ({ enabled: false, name: "control" })),
 }
 
 describe("OrderApp routing redirects", () => {
@@ -97,126 +76,69 @@ describe("OrderApp routing redirects", () => {
     }),
   })
 
-  describe("new checkout flow redirects", () => {
-    beforeEach(() => {
-      featureFlags.getVariant.mockReturnValue({
-        enabled: true,
-        name: "experiment",
+  describe.each(["offer", "shipping", "payment", "review"])(
+    "visiting the legacy /%s checkout page",
+    step => {
+      it("redirects a pending buy order to the Order2 checkout", async () => {
+        const { redirect } = await render(
+          `/orders/2939023/${step}`,
+          mockResolver({ ...UntouchedBuyOrder, state: "PENDING" }),
+        )
+        expect(redirect.url).toBe("/orders2/2939023/checkout")
       })
-    })
 
-    it("redirects from the legacy shipping step to the new checkout flow if in experiment variant", async () => {
-      const res = await render(
-        "/orders/2939023/shipping",
-        mockResolver({
-          ...BuyOrderPickup,
-          state: "PENDING",
-          mode: "BUY",
-        }),
-      )
-      expect(res.redirect.url).toBe("/orders2/2939023/checkout")
-    })
+      it("redirects a pending offer order to the Order2 checkout", async () => {
+        const { redirect } = await render(
+          `/orders/2939023/${step}`,
+          mockResolver({ ...UntouchedOfferOrder, state: "PENDING" }),
+        )
+        expect(redirect.url).toBe("/orders2/2939023/checkout")
+      })
 
-    it("redirects from the legacy payment step to the new checkout flow if in experiment variant", async () => {
-      const res = await render(
-        "/orders/2939023/payment",
-        mockResolver({
-          ...BuyOrderPickup,
-          state: "PENDING",
-          mode: "BUY",
-        }),
-      )
-      expect(res.redirect.url).toBe("/orders2/2939023/checkout")
-    })
+      it("redirects a private sale order to the Order2 checkout", async () => {
+        const { redirect } = await render(
+          `/orders/2939023/${step}`,
+          mockResolver({ ...PrivateSaleOrderWithShippingDetails }),
+        )
+        expect(redirect.url).toBe("/orders2/2939023/checkout")
+      })
 
-    it("redirects from the legacy review step to the new checkout flow if in experiment variant", async () => {
-      const res = await render(
-        "/orders/2939023/review",
-        mockResolver({
-          ...BuyOrderPickup,
-          state: "PENDING",
-          mode: "BUY",
-        }),
-      )
-      expect(res.redirect.url).toBe("/orders2/2939023/checkout")
-    })
+      it("redirects to the details route if the order is not pending", async () => {
+        const { redirect } = await render(
+          `/orders/2939023/${step}`,
+          mockResolver({
+            ...BuyOrderWithShippingDetails,
+            state: "SUBMITTED",
+            displayState: "SUBMITTED",
+          }),
+        )
+        expect(redirect.url).toBe("/orders/2939023/details")
+      })
+    },
+  )
 
-    it("redirects from the legacy offer step to the new checkout flow if in experiment variant", async () => {
-      const res = await render(
-        "/orders/2939023/offer",
-        mockResolver({
-          ...BuyOrderPickup,
-          state: "PENDING",
-          mode: "OFFER",
-        }),
-      )
-      expect(res.redirect.url).toBe("/orders2/2939023/checkout")
-    })
-
-    it("redirects from the legacy status page to the new details page for a submitted order if the order is BUY mode", async () => {
-      featureFlags.isEnabled.mockReturnValue(true)
-      const res = await render(
-        "/orders/2939023/status",
-        mockResolver({
-          ...BuyOrderPickup,
-          state: "SUBMITTED",
-        }),
-      )
-      expect(res.redirect.url).toBe("/orders/2939023/details")
-    })
-
-    it("redirects from the legacy status page to the new details page for a submitted order if the order is OFFER mode", async () => {
-      featureFlags.isEnabled.mockReturnValue(true)
-      const res = await render(
-        "/orders/2939023/status",
-        mockResolver({
-          ...BuyOrderPickup,
-          mode: "OFFER",
-          state: "SUBMITTED",
-          displayState: "SUBMITTED",
-        }),
-      )
-      expect(res.redirect.url).toBe("/orders/2939023/details")
-    })
-  })
-
-  it("does not redirect to the status route if the order is pending", async () => {
-    try {
-      await render(
-        "/orders/2939023/shipping",
-        mockResolver({
-          ...BuyOrderPickup,
-          state: "PENDING",
-        }),
-      )
-    } catch (error) {
-      // eslint-disable-next-line jest/no-conditional-expect, jest/no-try-expect
-      expect(error.message).toBe("No redirect found for order")
-    }
-  })
-
-  it("redirects to the details route if the order is not pending", async () => {
+  it("redirects from the legacy status page to the new details page for a submitted order if the order is BUY mode", async () => {
     const res = await render(
-      "/orders/2939023/shipping",
+      "/orders/2939023/status",
       mockResolver({
         ...BuyOrderPickup,
+        state: "SUBMITTED",
+      }),
+    )
+    expect(res.redirect.url).toBe("/orders/2939023/details")
+  })
+
+  it("redirects from the legacy status page to the new details page for a submitted order if the order is OFFER mode", async () => {
+    const res = await render(
+      "/orders/2939023/status",
+      mockResolver({
+        ...BuyOrderPickup,
+        mode: "OFFER",
         state: "SUBMITTED",
         displayState: "SUBMITTED",
       }),
     )
-
     expect(res.redirect.url).toBe("/orders/2939023/details")
-  })
-
-  it("redirects to the payment route if order is private sale", async () => {
-    const res = await render(
-      "/orders/2939023/shipping",
-      mockResolver({
-        ...PrivateSaleOrderWithShippingDetails,
-      }),
-    )
-
-    expect(res.redirect.url).toBe("/orders/2939023/payment")
   })
 
   it("redirects to the artwork page if the order is abandoned", async () => {
@@ -259,155 +181,12 @@ describe("OrderApp routing redirects", () => {
     expect(redirect.url).toBe("/")
   })
 
-  it("stays on the shipping route if no shipping option is set", async () => {
-    try {
-      await render(
-        "/orders/2939023/shipping",
-        mockResolver({
-          ...UntouchedBuyOrder,
-          requestedFulfillment: null,
-          state: "PENDING",
-        }),
-      )
-    } catch (error) {
-      // eslint-disable-next-line jest/no-conditional-expect, jest/no-try-expect
-      expect(error.message).toBe("No redirect found for order")
-    }
-  })
-
-  it("redirects to the shipping route from the payment route if no shipping option was set", async () => {
-    const { redirect } = await render(
-      "/orders/2939023/payment",
-      mockResolver({
-        ...UntouchedBuyOrder,
-        requestedFulfillment: null,
-        state: "PENDING",
-      }),
-    )
-    expect(redirect.url).toBe("/orders/2939023/shipping")
-  })
-
-  it("redirects to the shipping route from the payment route if no shipping quote was set", async () => {
-    const { redirect } = await render(
-      "/orders/2939023/payment",
-      mockResolver({
-        ...UntouchedBuyOrderWithShippingQuotes,
-        state: "PENDING",
-      }),
-    )
-    expect(redirect.url).toBe("/orders/2939023/shipping")
-  })
-
-  it("stays on the payment route if there is shipping but no payment info", async () => {
-    try {
-      await render(
-        "/orders/2939023/payment",
-        mockResolver({
-          ...UntouchedBuyOrder,
-          creditCard: null,
-          requestedFulfillment: {
-            __typename: "CommerceShip",
-          },
-          state: "PENDING",
-        }),
-      )
-    } catch (error) {
-      // eslint-disable-next-line jest/no-conditional-expect, jest/no-try-expect
-      expect(error.message).toBe("No redirect found for order")
-    }
-  })
-
-  it("redirects to the shipping route from the review route if no shipping option was set", async () => {
-    const { redirect } = await render(
-      "/orders/2939023/review",
-      mockResolver({
-        ...UntouchedBuyOrder,
-        creditCard: null,
-        requestedFulfillment: null,
-        state: "PENDING",
-      }),
-    )
-    expect(redirect.url).toBe("/orders/2939023/shipping")
-  })
-
-  it("redirects to the shipping route from the review route if no shipping quote was set", async () => {
-    const { redirect } = await render(
-      "/orders/2939023/review",
-      mockResolver({
-        ...UntouchedBuyOrderWithShippingQuotes,
-        state: "PENDING",
-      }),
-    )
-    expect(redirect.url).toBe("/orders/2939023/shipping")
-  })
-
-  it("redirects to the payment route from the review route if no credit card is set", async () => {
-    const { redirect } = await render(
-      "/orders/2939023/review",
-      mockResolver({
-        ...UntouchedBuyOrder,
-        paymentSet: false,
-        paymentMethodDetails: null,
-        requestedFulfillment: {
-          __typename: "CommerceShip",
-        },
-        state: "PENDING",
-      }),
-    )
-    expect(redirect.url).toBe("/orders/2939023/payment")
-  })
-
-  it("does not redirect to the payment route from the review route if credit card was set but later deleted", async () => {
-    const { redirect } = await render(
-      "/orders/2939023/review",
-      mockResolver({
-        ...UntouchedBuyOrder,
-        paymentSet: true,
-        paymentMethodDetails: null,
-        requestedFulfillment: {
-          __typename: "CommerceShip",
-        },
-        state: "APPROVED",
-      }),
-    )
-    expect(redirect.url).toBe("/orders/2939023/details")
-  })
-
-  it("stays on the review route if there are payment and shipping options set", async () => {
-    try {
-      await render(
-        "/orders/2939023/review",
-        mockResolver({
-          ...UntouchedBuyOrder,
-          ...CreditCardPaymentDetails,
-          requestedFulfillment: {
-            __typename: "CommerceShip",
-          },
-          state: "PENDING",
-        }),
-      )
-    } catch (error) {
-      // eslint-disable-next-line jest/no-conditional-expect, jest/no-try-expect
-      expect(error.message).toBe("No redirect found for order")
-    }
-  })
-
-  it("redirects from the details route to the review route if the order is pending", async () => {
+  it("redirects from the details route to the Order2 checkout if the order is pending", async () => {
     const { redirect } = await render(
       "/orders/2939023/details",
-      mockResolver({
-        ...UntouchedBuyOrder,
-        creditCard: {
-          id: "",
-          internalID: "12345",
-        },
-        requestedFulfillment: {
-          __typename: "CommerceShip",
-        },
-        state: "PENDING",
-      }),
+      mockResolver({ ...UntouchedBuyOrder, state: "PENDING" }),
     )
-    expect(redirect.url).toBe("/orders/2939023/review")
+    expect(redirect.url).toBe("/orders2/2939023/checkout")
   })
 
   it("stays on the details page if the order is submitted", async () => {
@@ -427,46 +206,6 @@ describe("OrderApp routing redirects", () => {
       // eslint-disable-next-line jest/no-conditional-expect, jest/no-try-expect
       expect(error.message).toBe("No redirect found for order")
     }
-  })
-
-  it("stays on the offer route if the order is an offer order", async () => {
-    try {
-      await render(
-        "/orders/2939023/offer",
-        mockResolver({
-          ...UntouchedOfferOrder,
-
-          requestedFulfillment: null,
-        }),
-      )
-    } catch (error) {
-      // eslint-disable-next-line jest/no-conditional-expect, jest/no-try-expect
-      expect(error.message).toBe("No redirect found for order")
-    }
-  })
-
-  it("redirects from the offer route to the shipping route if the order is not an offer order", async () => {
-    const { redirect } = await render(
-      "/orders/2939023/offer",
-      mockResolver({
-        ...UntouchedBuyOrder,
-
-        requestedFulfillment: null,
-      }),
-    )
-    expect(redirect.url).toBe("/orders/2939023/shipping")
-  })
-
-  it("redirects from the offer route to the details route if the order is not pending", async () => {
-    const { redirect } = await render(
-      "/orders/2939023/offer",
-      mockResolver({
-        ...BuyOrderWithShippingDetails,
-
-        state: "SUBMITTED",
-      }),
-    )
-    expect(redirect.url).toBe("/orders/2939023/details")
   })
 
   it("redirects from the respond route to the details route if not offer order", async () => {
@@ -691,11 +430,6 @@ describe("OrderApp", () => {
   })
 
   const mockGetENV = getENV as jest.Mock
-  const mockUseVariant = require("@unleash/proxy-client-react")
-    .useVariant as jest.Mock
-  const mockUseTrackFeatureVariantOnMount =
-    require("System/Hooks/useTrackFeatureVariant")
-      .useTrackFeatureVariantOnMount as jest.Mock
 
   const getWrapper = ({ props, context, breakpoint = "lg" }: any) => {
     return render(
@@ -776,28 +510,6 @@ describe("OrderApp", () => {
     })
 
     expect(screen.getByTestId("error-page")).toBeInTheDocument()
-  })
-
-  describe("experiment tracking", () => {
-    it("tracks the experiment variant on mount", () => {
-      mockUseVariant.mockReturnValue({ enabled: true, name: "experiment" })
-      const props = getProps() as any
-      getWrapper({ props })
-      expect(mockUseTrackFeatureVariantOnMount).toHaveBeenCalledWith({
-        experimentName: "emerald_checkout-redesign",
-        variantName: "experiment",
-      })
-    })
-
-    it("tracks the control variant on mount", () => {
-      mockUseVariant.mockReturnValue({ enabled: true, name: "control" })
-      const props = getProps() as any
-      getWrapper({ props })
-      expect(mockUseTrackFeatureVariantOnMount).toHaveBeenCalledWith({
-        experimentName: "emerald_checkout-redesign",
-        variantName: "control",
-      })
-    })
   })
 
   describe("chat bubble", () => {

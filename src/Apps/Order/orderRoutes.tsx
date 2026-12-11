@@ -43,27 +43,6 @@ const RespondRoute = loadable(
   },
 )
 
-const OfferRoute = loadable(
-  () => import(/* webpackChunkName: "orderBundle" */ "./Routes/Offer"),
-  {
-    resolveComponent: component => component.OfferFragmentContainer,
-  },
-)
-
-const ShippingRoute = loadable(
-  () => import(/* webpackChunkName: "orderBundle" */ "./Routes/Shipping"),
-  {
-    resolveComponent: component => component.ShippingRouteWithDialog,
-  },
-)
-
-const PaymentRoute = loadable(
-  () => import(/* webpackChunkName: "orderBundle" */ "./Routes/Payment"),
-  {
-    resolveComponent: component => component.PaymentFragmentContainer,
-  },
-)
-
 const NewPaymentRoute = loadable(
   () => import(/* webpackChunkName: "orderBundle" */ "./Routes/NewPayment"),
   {
@@ -75,13 +54,6 @@ const CounterRoute = loadable(
   () => import(/* webpackChunkName: "orderBundle" */ "./Routes/Counter"),
   {
     resolveComponent: component => component.CounterFragmentContainer,
-  },
-)
-
-const ReviewRoute = loadable(
-  () => import(/* webpackChunkName: "orderBundle" */ "./Routes/Review"),
-  {
-    resolveComponent: component => component.ReviewFragmentContainer,
   },
 )
 
@@ -129,7 +101,6 @@ export const orderRoutes: RouteProps[] = [
     Component: OrderApp,
     onPreloadJS: () => {
       OrderApp.preload()
-      OfferRoute.preload()
     },
 
     // TODO: Better support `@principalField` in Metaphysics.
@@ -201,6 +172,11 @@ export const orderRoutes: RouteProps[] = [
       return <Component {...props} />
     },
     children: [
+      // Legacy checkout URLs; the parent's redirects send them to Order2
+      { path: "offer" },
+      { path: "shipping" },
+      { path: "payment" },
+      { path: "review" },
       {
         path: "respond",
         Component: RespondRoute,
@@ -210,63 +186,6 @@ export const orderRoutes: RouteProps[] = [
           query orderRoutes_RespondQuery($orderID: ID!) {
             order: commerceOrder(id: $orderID) {
               ...Respond_order
-            }
-          }
-        `,
-        cacheConfig: {
-          force: true,
-        },
-        render: renderWithErrorHandling,
-      },
-      {
-        path: "offer",
-        Component: OfferRoute,
-        shouldWarnBeforeLeaving: true,
-        layout: "LogoOnly",
-        query: graphql`
-          query orderRoutes_OfferQuery($orderID: ID!) {
-            order: commerceOrder(id: $orderID) {
-              ...Offer_order
-            }
-          }
-        `,
-        cacheConfig: {
-          force: true,
-        },
-        render: renderWithErrorHandling,
-      },
-      {
-        path: "shipping",
-        Component: ShippingRoute,
-        shouldWarnBeforeLeaving: true,
-        layout: "LogoOnly",
-        query: graphql`
-          query orderRoutes_ShippingQuery($orderID: ID!) {
-            order: commerceOrder(id: $orderID) {
-              ...Shipping_order
-            }
-            me {
-              ...Shipping_me
-            }
-          }
-        `,
-        cacheConfig: {
-          force: true,
-        },
-        render: renderWithErrorHandling,
-      },
-      {
-        path: "payment",
-        Component: PaymentRoute,
-        shouldWarnBeforeLeaving: true,
-        layout: "LogoOnly",
-        query: graphql`
-          query orderRoutes_PaymentQuery($orderID: ID!) {
-            me {
-              ...Payment_me
-            }
-            order: commerceOrder(id: $orderID) {
-              ...Payment_order
             }
           }
         `,
@@ -304,23 +223,6 @@ export const orderRoutes: RouteProps[] = [
           query orderRoutes_CounterQuery($orderID: ID!) {
             order: commerceOrder(id: $orderID) {
               ...Counter_order
-            }
-          }
-        `,
-        cacheConfig: {
-          force: true,
-        },
-        render: renderWithErrorHandling,
-      },
-      {
-        path: "review",
-        Component: ReviewRoute,
-        shouldWarnBeforeLeaving: true,
-        layout: "LogoOnly",
-        query: graphql`
-          query orderRoutes_ReviewQuery($orderID: ID!) {
-            order: commerceOrder(id: $orderID) {
-              ...Review_order
             }
           }
         `,

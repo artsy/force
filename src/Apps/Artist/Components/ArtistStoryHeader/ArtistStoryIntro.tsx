@@ -1,5 +1,5 @@
 import { ContextModule } from "@artsy/cohesion"
-import { Box, Column, GridColumns, Spacer } from "@artsy/palette"
+import { Column, GridColumns } from "@artsy/palette"
 import {
   ArtistStylesAndTechniques,
   useHasArtistStylesAndTechniques,
@@ -32,59 +32,40 @@ export const ArtistStoryIntro: React.FC<ArtistStoryIntroProps> = ({
   const hasBiography = useHasArtistStoryBiography(artist)
   const hasStylesAndTechniques = useHasArtistStylesAndTechniques(artist)
   const hasRepresentation = useHasArtistStoryRepresentation(artist)
-  const hasBiographyRow = hasBiography || hasRepresentation
-  const hasContentAboveCV =
-    hasPullQuote || hasBiographyRow || hasStylesAndTechniques
 
   return (
-    <Box data-testid="artist-story-intro">
+    <GridColumns data-testid="artist-story-intro" gridRowGap={2}>
       {hasPullQuote && (
-        <GridColumns>
-          <Column span={[12, 10]}>
-            <ArtistStoryPullQuote artist={artist} />
-          </Column>
-        </GridColumns>
+        <Column span={[12, 10]}>
+          <ArtistStoryPullQuote artist={artist} />
+        </Column>
       )}
 
-      {hasBiographyRow && (
-        <>
-          {hasPullQuote && <Spacer y={2} />}
+      {hasBiography && (
+        <Column span={[12, 8]}>
+          <ArtistStoryBiography artist={artist} />
+        </Column>
+      )}
 
-          <GridColumns gridRowGap={4}>
-            {hasBiography && (
-              <Column span={[12, 8]}>
-                <ArtistStoryBiography artist={artist} />
-              </Column>
-            )}
-
-            {hasRepresentation && (
-              <Column span={[12, 4]} start={[1, 9]}>
-                <ArtistStoryRepresentation artist={artist} />
-              </Column>
-            )}
-          </GridColumns>
-        </>
+      {hasRepresentation && (
+        <Column span={[12, 4]} start={[1, 9]} order={[1, 0]} pt={[2, 0]}>
+          <ArtistStoryRepresentation artist={artist} />
+        </Column>
       )}
 
       {hasStylesAndTechniques && (
-        <>
-          {(hasPullQuote || hasBiographyRow) && <Spacer y={4} />}
-
-          <GridColumns>
-            <Column span={[12, 6]}>
-              <ArtistStylesAndTechniques
-                artist={artist}
-                contextModule={ContextModule.artistHeader}
-              />
-            </Column>
-          </GridColumns>
-        </>
+        <Column span={[12, 6]} pt={2}>
+          <ArtistStylesAndTechniques
+            artist={artist}
+            contextModule={ContextModule.artistHeader}
+          />
+        </Column>
       )}
 
-      {hasContentAboveCV && <Spacer y={hasStylesAndTechniques ? 2 : 4} />}
-
-      <ArtistStoryCVLink slug={artist.slug} />
-    </Box>
+      <Column span={12}>
+        <ArtistStoryCVLink slug={artist.slug} />
+      </Column>
+    </GridColumns>
   )
 }
 

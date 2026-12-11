@@ -48,35 +48,3 @@ export const validateAddress = (address: Address) => {
     hasErrors,
   }
 }
-
-export const validatePhoneNumber = (phoneNumber: string) => {
-  let error: string | null = null
-
-  if (phoneNumber == null || isEmpty(phoneNumber.trim())) {
-    error = "This field is required"
-  }
-
-  // allow only 0-9 and '+'
-  const numberRegex = /^[+\-\d]*$/g
-
-  if (!error && !numberRegex.test(phoneNumber)) {
-    error = "Please add a valid phone number"
-  }
-
-  const hasError = error !== null
-
-  return {
-    error,
-    hasError,
-  }
-}
-
-/**
- * Removes attributes with empty value:
- * `{name: null, address: 'invalid'} => {address: 'invalid'}`
- */
-export const removeEmptyKeys = obj => {
-  return Object.entries(obj)
-    .filter(([_, v]) => v != null && v !== false)
-    .reduce((acc, [k, v]) => ({ ...acc, [k]: v }), {})
-}

@@ -174,6 +174,7 @@
 - **One component per file**: Each component should live in its own file. The only exception is small, simple helper components that are exclusively used by the main component in that file — in that case, the main (primary) component must be defined first, with the helpers below it.
 - **Custom hooks location**: Co-locate hooks near the feature that uses them in a `hooks/` subfolder within the feature folder. Don't put all hooks in a global `hooks/` directory. Only move the hook to the global `hooks/` directory if it's used in multiple features.
 - **Error Handling**: Surface async errors to the user via a toast and log them with `console.error`. Use error boundaries in React for render errors.
+- **Loading states**: Render a skeleton component that mirrors the final layout instead of plain "Loading…" text, for consistency with other pages. Co-locate it with the component it stands in for (e.g. `EmailBodySkeleton` next to `EmailBody`) and build it from the design system's existing skeleton primitives.
 - **Skeleton Components**: After UI layout, copy, or spacing changes, update the matching skeleton components (e.g. page or feature skeletons) so the loading state mirrors the rendered page.
 
 ### Naming

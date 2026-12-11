@@ -9,14 +9,6 @@ function typedArray<T extends string>(...elems: T[]): T[] {
   return elems
 }
 
-export const offerFlowSteps = typedArray(
-  "Offer",
-  "Shipping",
-  "Payment",
-  "Review",
-)
-export const buyNowFlowSteps = typedArray("Shipping", "Payment", "Review")
-export const privateFlowSteps = typedArray("Payment", "Review")
 export const counterofferFlowSteps = typedArray("Respond", "Review")
 
 export interface OrderStepperProps {

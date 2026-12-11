@@ -1,6 +1,6 @@
 import { ContextModule } from "@artsy/cohesion"
 import { Flex, Message, Spacer, Stack, Sup, Text } from "@artsy/palette"
-import { shippingQuoteDisplayNames } from "Apps/Order/Routes/Shipping/Components/ShippingQuotes"
+import { shippingQuoteDisplayNames } from "Apps/Order/Utils/shippingQuoteDisplayNames"
 import { appendCurrencySymbol } from "Apps/Order/Utils/currencyUtils"
 import { DownloadAppBadges } from "Components/DownloadAppBadges/DownloadAppBadges"
 import {
@@ -101,10 +101,8 @@ export const TransactionDetailsSummaryItem: FC<
   }
 
   const getShippingLabel = shippingQuoteType => {
-    const artsyShippingLabel =
-      shippingQuoteDisplayNames[shippingQuoteType] + " delivery"
     const suffix = offerShippingCostSubjectToChange() ? "*" : ""
-    return artsyShippingLabel + suffix
+    return `${shippingQuoteDisplayNames[shippingQuoteType]} delivery${suffix}`
   }
 
   const shippingDisplayLabel = shippingNotCalculated => {

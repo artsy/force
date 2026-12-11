@@ -1,4 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react"
+import { useVariant } from "@unleash/proxy-client-react"
 import { ArtistStoryHeader } from "Apps/Artist/Components/ArtistStoryHeader/ArtistStoryHeader"
 import { setupTestWrapperTL } from "DevTools/setupTestWrapperTL"
 import { getENV } from "Utils/getENV"
@@ -82,6 +83,9 @@ const IMAGE = {
 }
 
 const COVER_ARTWORK = {
+  internalID: "cover-artwork-id",
+  slug: "cover-artwork-slug",
+  href: "/artwork/cover-artwork-slug",
   imageTitle: "Cover artwork title",
   image: { src: "https://example.com/cover.jpg", width: 800, height: 1000 },
 }
@@ -140,6 +144,7 @@ const render = ({
 }
 
 beforeEach(() => {
+  ;(useVariant as jest.Mock).mockReturnValue({ name: "video-experiment" })
   ;(useTracking as jest.Mock).mockImplementation(() => ({ trackEvent }))
   trackEvent.mockClear()
 })
@@ -179,6 +184,35 @@ describe("ArtistStoryHeader", () => {
     },
   )
 
+  describe("variants", () => {
+    it("shows the video layout in the video variant for an artist with a video", () => {
+      render({ story: { headerVideo: VIDEO } })
+
+      expect(
+        screen.getByTestId("artist-story-video-header"),
+      ).toBeInTheDocument()
+    })
+
+    it("falls back to the split layout in the video variant for an artist without a video", () => {
+      render({ story: {} })
+
+      expect(
+        screen.getByTestId("artist-story-split-header"),
+      ).toBeInTheDocument()
+    })
+
+    it("shows the split layout in the image variant, even for an artist with a video", () => {
+      ;(useVariant as jest.Mock).mockReturnValue({ name: "image-experiment" })
+
+      render({ story: { headerVideo: VIDEO, headerImage: IMAGE } })
+
+      expect(
+        screen.getByTestId("artist-story-split-header"),
+      ).toBeInTheDocument()
+      expect(screen.queryByTestId("looping-video")).not.toBeInTheDocument()
+    })
+  })
+
   describe("media", () => {
     it("shows the Header Video, with the Header Image as its poster", () => {
       render({ story: { headerVideo: VIDEO, headerImage: IMAGE } })
@@ -213,6 +247,12 @@ describe("ArtistStoryHeader", () => {
       expect(screen.getByText("Photo: Studio")).toBeInTheDocument()
     })
 
+    it("shows a blurred low-res placeholder behind the Header Image", () => {
+      render({ story: { headerImage: IMAGE } })
+
+      expect(screen.getByAltText("Loading")).toBeInTheDocument()
+    })
+
     it("prefers the Header Image over the cover artwork", () => {
       render({
         story: { headerImage: IMAGE },
@@ -222,6 +262,38 @@ describe("ArtistStoryHeader", () => {
       expect(screen.getByAltText(IMAGE.altText)).toBeInTheDocument()
       expect(
         screen.queryByAltText("Cover artwork title"),
+      ).not.toBeInTheDocument()
+    })
+
+    it("links the cover artwork to its page and tracks the click", () => {
+      render({ artist: { coverArtwork: COVER_ARTWORK } })
+
+      const link = screen.getByRole("link", { name: "Cover artwork title" })
+
+      expect(link).toHaveAttribute("href", "/artwork/cover-artwork-slug")
+
+      fireEvent.click(link)
+
+      expect(trackEvent).toHaveBeenCalledWith({
+        action: "clickedArtistArtworkImage",
+        context_module: "artistHeader",
+        context_page_owner_type: "artist",
+        context_page_owner_id: "artist-id",
+        context_page_owner_slug: "jane-example",
+        destination_page_owner_type: "artwork",
+        destination_page_owner_id: "cover-artwork-id",
+        destination_page_owner_slug: "cover-artwork-slug",
+      })
+    })
+
+    it("does not link the Header Image", () => {
+      render({
+        story: { headerImage: IMAGE },
+        artist: { coverArtwork: COVER_ARTWORK },
+      })
+
+      expect(
+        screen.queryByRole("link", { name: IMAGE.altText }),
       ).not.toBeInTheDocument()
     })
 

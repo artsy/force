@@ -2,7 +2,6 @@ import type {
   ArtsyRequest,
   ArtsyResponse,
 } from "Server/middleware/artsyExpress"
-import type { NextFunction } from "express"
 
 export interface PassportOptions {
   APP_URL?: string
@@ -99,12 +98,6 @@ export interface PassportRequest extends ArtsyRequest {
 }
 
 export type PassportResponse = ArtsyResponse
-
-export type Middleware = (
-  req: PassportRequest,
-  res: PassportResponse,
-  next: NextFunction,
-) => void
 
 export type PassportDone = (
   error?: Error | null,

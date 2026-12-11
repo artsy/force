@@ -5,10 +5,7 @@ import { AppContainer } from "Apps/Components/AppContainer"
 import { StickyFooterWithInquiry } from "Apps/Order/Components/StickyFooter"
 import { ErrorPage } from "Components/ErrorPage"
 import { SalesforceWrapper } from "Components/SalesforceWrapper"
-import { useVariant } from "@unleash/proxy-client-react"
-import { CHECKOUT_REDESIGN_FLAG } from "Apps/Order/redirects"
 import { useSystemContext } from "System/Hooks/useSystemContext"
-import { useTrackFeatureVariantOnMount } from "System/Hooks/useTrackFeatureVariant"
 import { findCurrentRoute } from "System/Router/Utils/routeUtils"
 import { Media } from "Utils/Responsive"
 import { exceedsChatSupportThreshold } from "Utils/exceedsChatSupportThreshold"
@@ -23,7 +20,6 @@ import styled from "styled-components"
 // eslint-disable-next-line no-restricted-imports
 import { Provider } from "unstated"
 import { ConnectedModalDialog } from "./Dialogs"
-import { OrderPaymentContextProvider } from "./Routes/Payment/PaymentContext/OrderPaymentContext"
 
 export interface OrderAppProps extends RouterState {
   params: {
@@ -45,13 +41,6 @@ export const preventHardReload = event => {
 const OrderApp: FC<React.PropsWithChildren<OrderAppProps>> = props => {
   const { order, children, match, router } = props
   const { isEigen } = useSystemContext()
-  const variant = useVariant(CHECKOUT_REDESIGN_FLAG)
-
-  useTrackFeatureVariantOnMount({
-    experimentName: CHECKOUT_REDESIGN_FLAG,
-    variantName: variant?.name,
-  })
-
   const removeNavigationListenerRef = useRef<null | (() => void)>(null)
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
@@ -139,11 +128,9 @@ const OrderApp: FC<React.PropsWithChildren<OrderAppProps>> = props => {
         {!isEigen && !isModal && renderChatSupportScript()}
 
         <SafeAreaContainer>
-          <OrderPaymentContextProvider>
-            <Elements stripe={stripePromise}>
-              <AppContainer>{children}</AppContainer>
-            </Elements>
-          </OrderPaymentContextProvider>
+          <Elements stripe={stripePromise}>
+            <AppContainer>{children}</AppContainer>
+          </Elements>
         </SafeAreaContainer>
 
         {!isOrderDetails && !isModal && (

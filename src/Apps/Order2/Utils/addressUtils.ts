@@ -16,22 +16,3 @@ export function getShippableCountries(
     lowercaseCountryCodes.includes(country.value),
   )
 }
-
-export const isShippableAddress = (
-  address: { country: string },
-  availableShippingCountries: ReadonlyArray<string>,
-): boolean => {
-  if (!address || !address.country) {
-    return false
-  }
-  return availableShippingCountries
-    .map(code => code.toLowerCase())
-    .includes(address.country.toLowerCase())
-}
-
-export const countryCodePrefix = (alpha2Code: string): string => {
-  const country = COUNTRIES.find(
-    country => country.value.toLowerCase() === alpha2Code.toLowerCase(),
-  )
-  return country?.countryCode ? `+${country.countryCode}` : ""
-}

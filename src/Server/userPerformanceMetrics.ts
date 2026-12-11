@@ -56,32 +56,6 @@ export function measure(
 }
 
 /**
- * Aggregates all marks and measures into a single report
- */
-export function getUserTiming() {
-  if (typeof PerformanceMark === "undefined") return null
-
-  const marks = perf?.getEntriesByType("mark").map(mark => {
-    return {
-      type: "mark",
-      name: mark.name,
-      startTime: Math.round(mark.startTime),
-    }
-  })
-
-  const measures = perf?.getEntriesByType("measure").map(measure => {
-    return {
-      type: "measure",
-      name: measure.name,
-      startTime: Math.round(measure.startTime),
-      duration: Math.round(measure.duration),
-    }
-  })
-
-  return marks?.concat(measures || [])
-}
-
-/**
  * The time it takes to render something visually different then what was on
  * the screen during the last navigation
  */
@@ -114,17 +88,6 @@ export function getFirstContentfulPaint() {
 export function getLoadEventEnd() {
   if (!timingAvailable) return null
   return sanitizedMetrics(perf.timing.requestStart, perf.timing.loadEventEnd)
-}
-
-/**
- * Time it takes for the dom to finish parsing and building the initial dom tree.
- * Subresources like css, images will start processing after this event
- *
- * https://varvy.com/performance/dominteractive.html
- */
-export function getDomInteractive() {
-  if (!timingAvailable) return null
-  return sanitizedMetrics(perf.timing.requestStart, perf.timing.domInteractive)
 }
 
 /**

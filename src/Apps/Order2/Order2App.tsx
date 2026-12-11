@@ -1,6 +1,3 @@
-import { useVariant } from "@unleash/proxy-client-react"
-import { CHECKOUT_REDESIGN_FLAG } from "Apps/Order/redirects"
-import { useTrackFeatureVariantOnMount } from "System/Hooks/useTrackFeatureVariant"
 import { findCurrentRoute } from "System/Router/Utils/routeUtils"
 import { useRouter } from "System/Hooks/useRouter"
 import { getENV } from "Utils/getENV"
@@ -27,13 +24,6 @@ export const preventHardReload = (event: BeforeUnloadEvent) => {
 }
 
 export const Order2App: FC<PropsWithChildren> = ({ children }) => {
-  const variant = useVariant(CHECKOUT_REDESIGN_FLAG)
-
-  useTrackFeatureVariantOnMount({
-    experimentName: CHECKOUT_REDESIGN_FLAG,
-    variantName: variant?.name,
-  })
-
   const { router, match } = useRouter()
 
   const removeNavigationListenerRef = useRef<null | (() => void)>(null)

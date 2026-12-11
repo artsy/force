@@ -7,6 +7,10 @@ import { ArtistStoryIntro } from "Apps/Artist/Components/ArtistStoryHeader/Artis
 import { ArtistStoryMobileHeader } from "Apps/Artist/Components/ArtistStoryHeader/ArtistStoryMobileHeader"
 import { ArtistStorySplitHeader } from "Apps/Artist/Components/ArtistStoryHeader/ArtistStorySplitHeader"
 import { ArtistStoryVideoHeader } from "Apps/Artist/Components/ArtistStoryHeader/ArtistStoryVideoHeader"
+import {
+  ARTIST_STORY_VIDEO_VARIANT,
+  useArtistStoryVariant,
+} from "Apps/Artist/Utils/useArtistStoryVariant"
 import { AppContainer } from "Apps/Components/AppContainer"
 import { getENV } from "Utils/getENV"
 import type { ArtistStoryHeader_artist$key } from "__generated__/ArtistStoryHeader_artist.graphql"
@@ -21,9 +25,11 @@ export const ArtistStoryHeader: React.FC<ArtistStoryHeaderProps> = ({
 }) => {
   const artist = useFragment(FRAGMENT, artistRef)
   const hasEditorial = useHasArtistHeaderEditorial(artist)
+  const { variantName } = useArtistStoryVariant()
   const layout = getLayout(
     !!getENV("IS_MOBILE"),
-    !!artist.featuredStory?.headerVideo,
+    variantName === ARTIST_STORY_VIDEO_VARIANT &&
+      !!artist.featuredStory?.headerVideo,
   )
 
   return (
@@ -57,9 +63,9 @@ export const ArtistStoryHeader: React.FC<ArtistStoryHeaderProps> = ({
   )
 }
 
-const getLayout = (isMobile: boolean, hasHeaderVideo: boolean) => {
+const getLayout = (isMobile: boolean, shouldShowVideo: boolean) => {
   if (isMobile) return "mobile"
-  if (hasHeaderVideo) return "video"
+  if (shouldShowVideo) return "video"
 
   return "split"
 }

@@ -1,8 +1,8 @@
 import { ActionType, type ClickedCV, ContextModule } from "@artsy/cohesion"
-import { Stack } from "@artsy/palette"
-import { useFlag } from "@unleash/proxy-client-react"
+import { Join, Separator, Stack } from "@artsy/palette"
 import { getArtistHeaderNumberOfInsights } from "Apps/Artist/Components/ArtistHeader/ArtistHeader"
 import { getArtistAboutContent } from "Apps/Artist/Routes/Overview/Utils/getArtistAboutContent"
+import { useArtistStoryVariant } from "Apps/Artist/Utils/useArtistStoryVariant"
 import {
   ArtistSeriesRailPlaceholder,
   ArtistSeriesRailQueryRenderer,
@@ -36,7 +36,7 @@ export const ArtistOverviewQueryRenderer: React.FC<
   ArtistOverviewQueryRendererProps
 > = ({ id, lazyLoad, onReady }) => {
   const { handleReady } = useSectionReady({ onReady })
-  const isArtistStoryEnabled = useFlag("fireworksq4_artist-story")
+  const { hasStory } = useArtistStoryVariant()
 
   return (
     <SystemQueryRenderer<ArtistOverviewQueryRendererQuery>
@@ -53,7 +53,7 @@ export const ArtistOverviewQueryRenderer: React.FC<
           }
         }
       `}
-      variables={{ artistID: id, isArtistStoryEnabled }}
+      variables={{ artistID: id, isArtistStoryEnabled: hasStory }}
       render={({ error, props }) => {
         if (error) {
           handleReady()
@@ -85,7 +85,7 @@ export const ArtistOverview: React.FC<
   const { contextPageOwnerType, contextPageOwnerId, contextPageOwnerSlug } =
     useAnalyticsContext()
 
-  const isArtistStoryEnabled = useFlag("fireworksq4_artist-story")
+  const { hasStory } = useArtistStoryVariant()
   const hasArtistSeries = (artist.artistSeries?.totalCount ?? 0) > 0
   const hasCurrentShows = (artist.currentShows?.totalCount ?? 0) > 0
   const hasRelatedArtists = (artist.counts?.relatedArtists ?? 0) > 0
@@ -107,7 +107,7 @@ export const ArtistOverview: React.FC<
   }
 
   // With the flag on, the combined route renders the related rails below Editorial
-  if (isArtistStoryEnabled) {
+  if (hasStory) {
     const content = getArtistAboutContent(artist)
 
     if (!content.hasAbout) {
@@ -115,7 +115,7 @@ export const ArtistOverview: React.FC<
     }
 
     return (
-      <Stack gap={6}>
+      <Join separator={<Separator my={4} />}>
         {content.hasAchievements && (
           <ArtistCareerHighlightsQueryRenderer id={artist.internalID} />
         )}
@@ -130,7 +130,7 @@ export const ArtistOverview: React.FC<
         {content.hasCurrentShows && (
           <ArtistCurrentShowsRailQueryRenderer id={artist.internalID} />
         )}
-      </Stack>
+      </Join>
     )
   }
 
@@ -138,7 +138,7 @@ export const ArtistOverview: React.FC<
   const hasCareerHighlights =
     Array.isArray(artist.insights) &&
     artist.insights.length >
-      getArtistHeaderNumberOfInsights({ hasEditorial, isArtistStoryEnabled })
+      getArtistHeaderNumberOfInsights({ hasEditorial, hasStory })
 
   if (
     !hasCareerHighlights &&

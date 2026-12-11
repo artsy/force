@@ -13,6 +13,7 @@ import { graphql, useFragment } from "react-relay"
 import { useTracking } from "react-tracking"
 
 const CARD_WIDTH = 380
+const FEATURED_STORY_MOBILE_CARD_WIDTH = 320
 // Matches the `cropped` dimensions requested in the fragment
 const THUMBNAIL_SIZE = 100
 
@@ -41,7 +42,11 @@ export const ArtistHeaderEditorialItem: React.FC<
       flexDirection="row"
       gap={[1, 2]}
       flexShrink={0}
-      width={CARD_WIDTH}
+      width={
+        isInFeaturedStory
+          ? [FEATURED_STORY_MOBILE_CARD_WIDTH, CARD_WIDTH]
+          : CARD_WIDTH
+      }
       height="100%"
       as={RouterLink}
       to={article.href}

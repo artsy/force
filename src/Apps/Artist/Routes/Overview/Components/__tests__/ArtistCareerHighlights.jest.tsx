@@ -1,5 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react"
-import { useFlag } from "@unleash/proxy-client-react"
+import { useVariant } from "@unleash/proxy-client-react"
 import { ArtistCareerHighlightsFragmentContainer } from "Apps/Artist/Routes/Overview/Components/ArtistCareerHighlights"
 import { MockBoot } from "DevTools/MockBoot"
 import { setupTestWrapperTL } from "DevTools/setupTestWrapperTL"
@@ -44,7 +44,7 @@ describe("ArtistCareerHighlights", () => {
 
   beforeEach(() => {
     trackEvent.mockClear()
-    ;(useFlag as jest.Mock).mockReturnValue(true)
+    ;(useVariant as jest.Mock).mockReturnValue({ name: "image-experiment" })
   })
 
   const insights = [
@@ -55,7 +55,7 @@ describe("ArtistCareerHighlights", () => {
     { kind: "TRENDING_NOW", label: "Insight 4", entities: ["Foo Museum"] },
   ]
 
-  it("shows every insight when the flag is on", () => {
+  it("shows every insight in an experiment variant", () => {
     renderWithRelay({
       Artist: () => ({ insights, articlesConnection: { totalCount: 0 } }),
     })
@@ -64,8 +64,8 @@ describe("ArtistCareerHighlights", () => {
     expect(screen.getByText("Insight 4")).toBeInTheDocument()
   })
 
-  it("leaves the header’s insights out when the flag is off", () => {
-    ;(useFlag as jest.Mock).mockReturnValue(false)
+  it("leaves the header’s insights out in the control variant", () => {
+    ;(useVariant as jest.Mock).mockReturnValue({ name: "control" })
 
     renderWithRelay({
       Artist: () => ({ insights, articlesConnection: { totalCount: 0 } }),
@@ -484,8 +484,8 @@ describe("ArtistCareerHighlights", () => {
       },
     )
 
-    it("leaves out the show rows when the flag is off", () => {
-      ;(useFlag as jest.Mock).mockReturnValue(false)
+    it("leaves out the show rows in the control variant", () => {
+      ;(useVariant as jest.Mock).mockReturnValue({ name: "control" })
 
       renderDesktop({ Artist: () => ({ insights, ...shows }) })
 

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1d3e0dc535c0b98c46e0fd98a6cc3fa9>>
+ * @generated SignedSource<<e40d403f1ee5e3c8790bd00193e680f4>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -73,7 +73,7 @@ return {
         {
           "kind": "Literal",
           "name": "first",
-          "value": 3
+          "value": 4
         },
         {
           "kind": "Literal",
@@ -122,7 +122,7 @@ return {
           "storageKey": null
         }
       ],
-      "storageKey": "articlesConnection(first:3,sort:\"PUBLISHED_AT_DESC\")"
+      "storageKey": "articlesConnection(first:4,sort:\"PUBLISHED_AT_DESC\")"
     }
   ],
   "type": "Artist",
@@ -130,6 +130,6 @@ return {
 };
 })();
 
-(node as any).hash = "de46277fe757bc24b8d6707602ab147e";
+(node as any).hash = "a7eedbbc1ad5f0b56f457618c0896fb3";
 
 export default node;

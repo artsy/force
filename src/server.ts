@@ -19,12 +19,15 @@ import {
   createSSRFeatureFlags,
   getOrInitUnleashServer,
 } from "System/FeatureFlags/unleashServer"
+import { initializeAppRoutes } from "System/Router/Utils/initializeAppRoutes"
 import { getRoutes } from "System/Router/Utils/routeUtils"
 import { renderServerApp } from "System/Router/renderServerApp"
 import { setupServerRouter } from "System/Router/serverRouter"
 import express from "express"
 import type { NextFunction } from "express"
 import { initializeMiddleware } from "middleware"
+
+initializeAppRoutes()
 
 const app = express()
 
