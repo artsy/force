@@ -6,6 +6,10 @@ set -e
 OPT=("--max_old_space_size=${MAX_OLD_SPACE_SIZE:-3072}")
 
 if [ "${NODE_ENV}" != "production" ]; then
+  # In a git worktree: link shared files and pick a free port
+  "$(dirname "$0")/worktree-setup.sh"
+  source "$(dirname "$0")/dev-ports.sh"
+
   if [ ! -f "./.env" ]; then
     echo -e "\033[1;31m WARNING: Missing .env file, see CONTRIBUTING.md. \033[0m"
   fi
