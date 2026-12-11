@@ -390,7 +390,7 @@ export const ArtistHeaderFragmentContainer = createFragmentContainer(
           description(format: HTML)
           ...ArtistCareerHighlight_insight
         }
-        articlesConnection(first: 3, sort: PUBLISHED_AT_DESC) {
+        articlesConnection(first: 4, sort: PUBLISHED_AT_DESC) {
           totalCount
         }
         ...ArtistHeaderEditorial_artist
