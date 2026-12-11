@@ -14,8 +14,9 @@ import { RouterLink } from "System/Components/RouterLink"
 import type * as React from "react"
 
 interface FramedRosterProps {
-  topArtist: FramedArtist
-  featureArtwork: FramedArtwork
+  /** Null hides the top-artist panel */
+  topArtist: FramedArtist | null
+  featureArtwork: FramedArtwork | null
   freshDiscoveries: FramedArtist[]
 }
 
@@ -32,62 +33,68 @@ export const FramedRoster: React.FC<FramedRosterProps> = ({
 
       {/* Desktop: text and button beside the image. Mobile: the image runs
           full width between the text and a centred button. */}
-      <CSSGrid
-        gridTemplateColumns={["1fr", "1fr 240px"]}
-        gridTemplateAreas={[
-          `"text" "image" "button"`,
-          `"text image" "button image"`,
-        ]}
-        alignItems="center"
-        gridColumnGap={2}
-        gridRowGap={2}
-        p={2}
-        bg={FRAMED_COLORS.paleBlue}
-      >
-        <Flex flexDirection="column" gap={1} gridArea="text" alignSelf="end">
-          <Text variant={["lg-display", "xl"]}>Your Top Artist of 2026</Text>
-          <Text variant="sm" color="mono60">
-            The one you returned to again and again.
-          </Text>
-
-          <Box mt={1}>
-            <Text variant="xl" color={FRAMED_COLORS.deepBlue}>
-              {topArtist.name}
-            </Text>
-            {topArtist.nationality && (
-              <Text variant="sm" color="mono60">
-                {topArtist.nationality}
-              </Text>
-            )}
-          </Box>
-        </Flex>
-
-        <Box gridArea="image">
-          <FramedImageBox
-            image={featureArtwork.image}
-            alt={framedAlt(featureArtwork)}
-            crop={{ width: 335, height: 340 }}
-            width="100%"
-            height={[320, 340]}
-          />
-        </Box>
-
-        <Box
-          gridArea="button"
-          alignSelf="start"
-          justifySelf={["center", "start"]}
+      {topArtist && (
+        <CSSGrid
+          gridTemplateColumns={["1fr", "1fr 240px"]}
+          gridTemplateAreas={[
+            `"text" "image" "button"`,
+            `"text image" "button image"`,
+          ]}
+          alignItems="center"
+          gridColumnGap={2}
+          gridRowGap={2}
+          p={2}
+          bg={FRAMED_COLORS.paleBlue}
         >
-          <Button
-            // @ts-ignore -- Palette's Button doesn't type polymorphic `as` props
-            as={RouterLink}
-            to={topArtist.href}
-            variant="secondaryBlack"
-            size="large"
+          <Flex flexDirection="column" gap={1} gridArea="text" alignSelf="end">
+            <Text variant={["lg-display", "xl"]}>Your Top Artist of 2026</Text>
+            <Text variant="sm" color="mono60">
+              The one you returned to again and again.
+            </Text>
+
+            <Box mt={1}>
+              <Text variant="xl" color={FRAMED_COLORS.deepBlue}>
+                {topArtist.name}
+              </Text>
+              {topArtist.nationality && (
+                <Text variant="sm" color="mono60">
+                  {topArtist.nationality}
+                </Text>
+              )}
+            </Box>
+          </Flex>
+
+          <Box gridArea="image">
+            <FramedImageBox
+              image={featureArtwork?.image ?? null}
+              alt={
+                featureArtwork
+                  ? framedAlt(featureArtwork)
+                  : `Artwork by ${topArtist.name}`
+              }
+              crop={{ width: 335, height: 340 }}
+              width="100%"
+              height={[320, 340]}
+            />
+          </Box>
+
+          <Box
+            gridArea="button"
+            alignSelf="start"
+            justifySelf={["center", "start"]}
           >
-            See {getArtistLastName(topArtist.name)}’s Work
-          </Button>
-        </Box>
-      </CSSGrid>
+            <Button
+              // @ts-ignore -- Palette's Button doesn't type polymorphic `as` props
+              as={RouterLink}
+              to={topArtist.href}
+              variant="secondaryBlack"
+              size="large"
+            >
+              See {getArtistLastName(topArtist.name)}’s Work
+            </Button>
+          </Box>
+        </CSSGrid>
+      )}
 
       <Flex flexDirection="column" gap={1} textAlign="center" mt={2}>
         <Text as="h3" variant={["md", "lg-display"]}>
