@@ -20,7 +20,7 @@ import type * as React from "react"
 
 interface FramedGalleryWallProps {
   galleryWall: FramedGalleryWallData
-  topMedium: string
+  topMedium: string | null
 }
 
 export const FramedGalleryWall: React.FC<FramedGalleryWallProps> = ({
@@ -45,7 +45,7 @@ export const FramedGalleryWall: React.FC<FramedGalleryWallProps> = ({
     },
     {
       leadIn: "The common thread:",
-      rest: (
+      rest: topMedium ? (
         <>
           your most-saved medium was{" "}
           <Box as="span" color={FRAMED_COLORS.medium}>
@@ -53,6 +53,8 @@ export const FramedGalleryWall: React.FC<FramedGalleryWallProps> = ({
           </Box>
           .
         </>
+      ) : (
+        <>a work in your most-saved medium</>
       ),
       artwork: galleryWall.commonThread,
     },

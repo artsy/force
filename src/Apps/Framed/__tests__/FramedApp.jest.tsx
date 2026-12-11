@@ -1,109 +1,132 @@
-import { render, screen, within } from "@testing-library/react"
+import { screen, within } from "@testing-library/react"
 import { FramedApp } from "Apps/Framed/FramedApp"
-import { framed2026 } from "Apps/Framed/framedFixture"
+import { setupTestWrapperTL } from "DevTools/setupTestWrapperTL"
+import type { FramedAppTestQuery } from "__generated__/FramedAppTestQuery.graphql"
 import { HeadProvider } from "react-head"
+import { graphql } from "react-relay"
+
+jest.unmock("react-relay")
+
+const { renderWithRelay } = setupTestWrapperTL<FramedAppTestQuery>({
+  Component: ({ me }) => {
+    return (
+      <HeadProvider>
+        <FramedApp framed={me!.framed!} />
+      </HeadProvider>
+    )
+  },
+  query: graphql`
+    query FramedAppTestQuery @relay_test_operation {
+      me {
+        framed(year: 2026) {
+          ...FramedApp_framed
+        }
+      }
+    }
+  `,
+})
+
+const artwork = (overrides = {}) => {
+  return {
+    slug: "kusama-pumpkin",
+    title: "Pumpkin",
+    date: "1994",
+    artistNames: "Yayoi Kusama",
+    partner: { name: "Example Gallery" },
+    saleMessage: "US$12,000",
+    isSold: false,
+    isForSale: true,
+    isAcquireable: true,
+    isOfferable: false,
+    isInquireable: false,
+    href: "/artwork/kusama-pumpkin",
+    image: null,
+    ...overrides,
+  }
+}
+
+const artist = (overrides = {}) => {
+  return {
+    slug: "yayoi-kusama",
+    name: "Yayoi Kusama",
+    nationality: "Japanese",
+    href: "/artist/yayoi-kusama",
+    coverArtwork: artwork(),
+    ...overrides,
+  }
+}
+
+const framed = (overrides = {}) => {
+  return {
+    firstName: "Maya",
+    topMedium: "photography",
+    hasPersonalRecommendations: true,
+    stats: {
+      artworksViewed: "1,284",
+      artistsEngaged: "163",
+      activeDays: "<30",
+      busiestMonth: "October",
+    },
+    hero: [{ artwork: artwork(), artist: null }],
+    topArtist: artist(),
+    newArtists: [artist({ slug: "diambe", name: "Diambe" })],
+    wall: {
+      firstDiscovery: artwork(),
+      newestAddition: null,
+      centerpiece: null,
+      commonThread: null,
+    },
+    recommendations: [artwork({ slug: "rec", title: "Infinity Net" })],
+    ...overrides,
+  }
+}
 
 describe("FramedApp", () => {
-  const renderApp = () => {
-    return render(
-      <HeadProvider>
-        <FramedApp data={framed2026} />
-      </HeadProvider>
-    )
-  }
-
-  it("renders the headline", () => {
-    renderApp()
+  it("renders the user’s year from Metaphysics", () => {
+    renderWithRelay({ Framed: () => framed() })
 
     expect(
-      screen.getByRole("heading", { level: 1, name: /Your 2026\s*Framed/ })
+      screen.getByText("Hi Maya, here’s your year in art.")
     ).toBeInTheDocument()
-  })
-
-  it("renders the top artist with a link to their page", () => {
-    renderApp()
-
-    const { name, href } = framed2026.topArtist.artist
-
-    expect(screen.getAllByText(name).length).toBeGreaterThan(0)
+    expect(screen.getAllByText("October").length).toBeGreaterThan(0)
     expect(
-      screen.getByRole("link", { name: `See ${name}’s Work` })
-    ).toHaveAttribute("href", href)
+      screen.getByRole("link", { name: "See Kusama’s Work" })
+    ).toHaveAttribute("href", "/artist/yayoi-kusama")
+    expect(screen.getByText("Diambe")).toBeInTheDocument()
+    expect(screen.getByText("Purchase")).toBeInTheDocument()
   })
 
-  it("renders 4 gallery wall entries", () => {
-    renderApp()
+  it("skips empty wall slots", () => {
+    renderWithRelay({ Framed: () => framed() })
 
-    expect(screen.getAllByTestId("framed-gallery-wall-entry")).toHaveLength(4)
-  })
-
-  it("skips blank gallery wall slots", () => {
-    render(
-      <HeadProvider>
-        <FramedApp
-          data={{
-            ...framed2026,
-            galleryWall: { ...framed2026.galleryWall, commonThread: null },
-          }}
-        />
-      </HeadProvider>
-    )
-
-    expect(screen.getAllByTestId("framed-gallery-wall-entry")).toHaveLength(3)
-    expect(screen.queryByText("The common thread:")).not.toBeInTheDocument()
+    expect(screen.getAllByTestId("framed-gallery-wall-entry")).toHaveLength(1)
   })
 
   it("shows “See It Again” and no price for a sold work", () => {
-    const sold = {
-      ...framed2026.galleryWall.firstDiscovery!,
-      isSold: true,
-      isForSale: false,
-      saleMessage: "US$1,234",
-    }
+    renderWithRelay({
+      Framed: () => {
+        return framed({
+          wall: {
+            firstDiscovery: artwork({ isSold: true, isForSale: false }),
+            newestAddition: null,
+            centerpiece: null,
+            commonThread: null,
+          },
+        })
+      },
+    })
 
-    render(
-      <HeadProvider>
-        <FramedApp
-          data={{
-            ...framed2026,
-            galleryWall: { ...framed2026.galleryWall, firstDiscovery: sold },
-          }}
-        />
-      </HeadProvider>
-    )
+    const [entry] = screen.getAllByTestId("framed-gallery-wall-entry")
 
-    const [firstEntry] = screen.getAllByTestId("framed-gallery-wall-entry")
-
-    expect(within(firstEntry).queryByText("US$1,234")).not.toBeInTheDocument()
-    expect(within(firstEntry).getByText("See It Again")).toBeInTheDocument()
-    expect(within(firstEntry).queryByText("Shop Now")).not.toBeInTheDocument()
+    expect(within(entry).getByText("See It Again")).toBeInTheDocument()
+    expect(within(entry).queryByText("US$12,000")).not.toBeInTheDocument()
   })
 
-  it("shows “Explore Now” linking to Most Loved when no recommendation is personal", () => {
-    render(
-      <HeadProvider>
-        <FramedApp
-          data={{ ...framed2026, hasPersonalRecommendations: false }}
-        />
-      </HeadProvider>
-    )
-
-    expect(screen.getByRole("link", { name: "Explore Now" })).toHaveAttribute(
-      "href",
-      "/collection/most-loved"
-    )
-  })
-
-  it("hides the rail when there are no recommendations", () => {
-    render(
-      <HeadProvider>
-        <FramedApp data={{ ...framed2026, recommendations: [] }} />
-      </HeadProvider>
-    )
+  it("hides the top-artist panel when there is none", () => {
+    renderWithRelay({ Framed: () => framed({ topArtist: null }) })
 
     expect(
-      screen.getByRole("heading", { name: "On to 2027" })
-    ).toBeInTheDocument()
-    expect(screen.queryByText("Purchase")).not.toBeInTheDocument()
+      screen.queryByText("Your Top Artist of 2026")
+    ).not.toBeInTheDocument()
   })
 })

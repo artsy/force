@@ -76,5 +76,3 @@ manifest-legacy-artwork-dll.json
 
 size-plugin.json
 
-# Framed fixtures built from real users’ rows (see fetchFixture.ts)
-src/Apps/Framed/fixtures/*.local.json

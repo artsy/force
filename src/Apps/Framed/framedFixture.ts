@@ -1,8 +1,8 @@
-import type { FramedFixture } from "Apps/Framed/framedTypes"
+import type { FramedPageData } from "Apps/Framed/framedTypes"
 import framed2026Json from "./fixtures/framed2026.json"
 
 /**
- * Static snapshot of real Artsy records plus one user's CSV stats.
- * Regenerate with `scripts/fetchFixture.ts`.
+ * Sample page data for tests: the fake “Maya” stats with real public Artsy
+ * artworks and artists. The live page reads `me.framed` from Metaphysics.
  */
-export const framed2026: FramedFixture = framed2026Json
+export const framed2026: FramedPageData = framed2026Json

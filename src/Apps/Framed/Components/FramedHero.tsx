@@ -31,6 +31,8 @@ interface FramedHeroProps {
  * scales with the frame and stays centred in it.
  */
 export const FramedHero: React.FC<FramedHeroProps> = ({ user, items }) => {
+  const greeting = user.firstName ? `Hi ${user.firstName},` : "Hi,"
+
   return (
     <FramedBand band={FRAMED_COLORS.ink}>
       <Flex
@@ -77,7 +79,7 @@ export const FramedHero: React.FC<FramedHeroProps> = ({ user, items }) => {
         </Text>
 
         <Text variant={["xs", "sm"]} color="mono0" textAlign="center" mt="3%">
-          Hi {user.firstName}, here’s your year in art.
+          {greeting} here’s your year in art.
         </Text>
 
         <Flex

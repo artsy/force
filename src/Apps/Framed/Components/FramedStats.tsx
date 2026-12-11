@@ -25,7 +25,11 @@ export const FramedStats: React.FC<FramedStatsProps> = ({ user }) => {
       label: "days spent with art",
     },
     { value: user.busiestMonth, label: "was your busiest month" },
-  ]
+  ].flatMap(stat => {
+    // A stat the export left blank is dropped rather than shown empty
+    const { value } = stat
+    return value ? [{ ...stat, value }] : []
+  })
 
   return (
     <FramedBand band={FRAMED_COLORS.cream} gap={4} py={4} px={[2, 4]}>
