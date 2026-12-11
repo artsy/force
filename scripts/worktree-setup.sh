@@ -17,13 +17,17 @@ for f in .env .env.shared; do
   fi
 done
 
-# Reuse main's node_modules while the lockfiles match. Drop the link once they differ
-# (or it dangles), so an install here can't rewrite main's node_modules.
-if [ -L node_modules ] && { [ ! -e node_modules ] || ! cmp -s yarn.lock "$main/yarn.lock"; }; then
+# Reuse main's node_modules only while the lockfiles match and main's install is current
+# (e.g. not stale after a pull). Otherwise drop the link, so an install here can't rewrite
+# main's node_modules.
+main_current() {
+  [ -d "$main/node_modules" ] && [ "$main/node_modules/.yarn-state.yml" -nt "$main/yarn.lock" ]
+}
+if [ -L node_modules ] && { [ ! -e node_modules ] || ! cmp -s yarn.lock "$main/yarn.lock" || ! main_current; }; then
   rm node_modules
 fi
 if [ ! -e node_modules ]; then
-  if [ -d "$main/node_modules" ] && cmp -s yarn.lock "$main/yarn.lock"; then
+  if cmp -s yarn.lock "$main/yarn.lock" && main_current; then
     ln -s "$main/node_modules" node_modules
     echo "linked node_modules"
   else
