@@ -1,0 +1,33 @@
+#!/bin/sh
+# Links shared files from the main checkout into a git worktree. Run by start.sh; safe to re-run.
+set -e
+
+here=$(git rev-parse --show-toplevel)
+cd "$here"
+common=$(git rev-parse --path-format=absolute --git-common-dir)
+main=$(dirname "$common")
+
+[ "$here" = "$main" ] && exit 0
+
+# Gitignored config: share so edits stay in sync.
+for f in .env .env.shared; do
+  if [ -e "$main/$f" ] && [ ! -e "$here/$f" ]; then
+    ln -s "$main/$f" "$here/$f"
+    echo "linked $f"
+  fi
+done
+
+# Reuse main's node_modules while the lockfiles match. Drop the link once they differ
+# (or it dangles), so an install here can't rewrite main's node_modules.
+if [ -L node_modules ] && { [ ! -e node_modules ] || ! cmp -s yarn.lock "$main/yarn.lock"; }; then
+  rm node_modules
+fi
+if [ ! -e node_modules ]; then
+  if [ -d "$main/node_modules" ] && cmp -s yarn.lock "$main/yarn.lock"; then
+    ln -s "$main/node_modules" node_modules
+    echo "linked node_modules"
+  else
+    echo "running yarn install"
+    yarn install --immutable
+  fi
+fi

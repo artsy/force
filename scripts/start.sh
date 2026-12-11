@@ -11,6 +11,10 @@ if [ "${NODE_ENV}" != "production" ]; then
   fi
   OPT+=(--preserve-symlinks)
 
+  # In a git worktree: link shared files and pick a free port
+  "$(dirname "$0")/worktree-setup.sh"
+  source "$(dirname "$0")/dev-ports.sh"
+
   # Smoke Tests
   if [ "$CIRCLECI" = "true" ]; then
     exec node --max_old_space_size=3072 -r @swc-node/register ./src/dev.ts
