@@ -63,7 +63,7 @@ export const FramedStats: React.FC<FramedStatsProps> = ({ user }) => {
 
       <Box>
         <Text variant="sm" textAlign="center">
-          Here’s a closer look at the highlights.
+          Take a closer look at the highlights.
         </Text>
       </Box>
     </FramedBand>
