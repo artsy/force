@@ -40,7 +40,7 @@ yarn start --open=http://local.artsy.net
 
 Force should now be running at [http://localhost:4000/](http://localhost:4000/).
 
-In a git worktree, `yarn start` links `.env`, `.env.shared` and `node_modules` from the main checkout and picks a free port; the URL is printed on start. See [AGENTS.md](AGENTS.md#git-worktrees).
+In a git worktree, run `scripts/start.sh` instead of `yarn start`. It links `.env`, `.env.shared` and `node_modules` from the main checkout and picks a free port; the URL is printed on start. See [AGENTS.md](AGENTS.md#git-worktrees).
 
 ## Run the tests
 
