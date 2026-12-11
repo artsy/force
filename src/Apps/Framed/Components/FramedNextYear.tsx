@@ -73,16 +73,16 @@ const getCopy = (hasPersonalRecommendations: boolean) => {
   if (hasPersonalRecommendations) {
     return {
       intro:
-        "We got to know your taste in 2026. Here are a few artworks we think you’ll love to kick off 2027.",
+        "We got to know your taste in 2026. Here are a few artworks we think you’ll love to kick off the new year.",
       buttonLabel: "See More for You",
       buttonHref: FRAMED_LINKS.recommendations,
     }
   }
 
-  // TODO: placeholder until the email’s back-filled intro copy is shared
   return {
-    intro: "Here are a few of the most loved works on Artsy to kick off 2027.",
-    buttonLabel: "See More",
+    intro:
+      "Here are a few of the most-loved works on Artsy, for a little inspiration as you head into the new year.",
+    buttonLabel: "Explore Now",
     buttonHref: FRAMED_LINKS.mostLoved,
   }
 }

@@ -79,7 +79,7 @@ describe("FramedApp", () => {
     expect(within(firstEntry).queryByText("Shop Now")).not.toBeInTheDocument()
   })
 
-  it("links to Most Loved when no recommendation is personal", () => {
+  it("shows “Explore Now” linking to Most Loved when no recommendation is personal", () => {
     render(
       <HeadProvider>
         <FramedApp
@@ -88,7 +88,7 @@ describe("FramedApp", () => {
       </HeadProvider>
     )
 
-    expect(screen.getByRole("link", { name: "See More" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Explore Now" })).toHaveAttribute(
       "href",
       "/collection/most-loved"
     )
