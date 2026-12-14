@@ -22,6 +22,7 @@ import {
 import type { FramedPageData } from "Apps/Framed/framedTypes"
 import { useFramedStoryNavigation } from "Apps/Framed/hooks/useFramedStoryNavigation"
 import { RouterLink } from "System/Components/RouterLink"
+import { useSystemContext } from "System/Hooks/useSystemContext"
 import { useEffect, useRef, useState } from "react"
 import type * as React from "react"
 import styled from "styled-components"
@@ -40,6 +41,7 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
   const slides = getFramedStorySlides(data)
   const { index, isPaused, isHeld, next, previous, pause, resume, toggleHold } =
     useFramedStoryNavigation({ count: slides.length })
+  const { isEigen } = useSystemContext()
   const { trackSharedSlide } = useFramedTracking()
   const { sendToast } = useToasts()
 
@@ -227,15 +229,18 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
                 />
               )}
             </Clickable>
-            <RouterLink to={FRAMED_PATHS.page} aria-label="Close">
-              <Box p={0.5}>
-                <CloseIcon
-                  width={ICON_SIZE}
-                  height={ICON_SIZE}
-                  fill={controlsColor}
-                />
-              </Box>
-            </RouterLink>
+            {/* In the app the stories sit in a modal, which has its own close */}
+            {!isEigen && (
+              <RouterLink to={FRAMED_PATHS.page} aria-label="Close">
+                <Box p={0.5}>
+                  <CloseIcon
+                    width={ICON_SIZE}
+                    height={ICON_SIZE}
+                    fill={controlsColor}
+                  />
+                </Box>
+              </RouterLink>
+            )}
           </Flex>
 
           {shareStatus === "choosing" && (

@@ -6,6 +6,7 @@ import {
   makeFramedSlideFile,
 } from "Apps/Framed/Utils/shareFramedSlide"
 import { framed2026 } from "Apps/Framed/framedFixture"
+import { SystemContextProvider } from "System/Contexts/SystemContext"
 
 jest.mock("Apps/Framed/hooks/useFramedTracking", () => ({
   useFramedTracking: () => ({
@@ -60,6 +61,27 @@ describe("FramedStories", () => {
     mockCanShare.mockReturnValue(true)
     mockSendToast.mockReset()
     jest.spyOn(console, "error").mockImplementation(() => {})
+  })
+
+  it("on the web, shows a close link back to the page", () => {
+    render(<FramedStories data={framed2026} />)
+
+    expect(screen.getByRole("link", { name: "Close" })).toHaveAttribute(
+      "href",
+      "/framed/2026",
+    )
+  })
+
+  it("in the app, leaves closing to the app’s modal", () => {
+    render(
+      <SystemContextProvider isEigen>
+        <FramedStories data={framed2026} />
+      </SystemContextProvider>,
+    )
+
+    expect(
+      screen.queryByRole("link", { name: "Close" }),
+    ).not.toBeInTheDocument()
   })
 
   it("shows the first slide and one progress bar per slide", () => {
@@ -164,7 +186,7 @@ describe("FramedStories", () => {
 
     expect(screen.getByRole("button", { name: "Share…" })).toBeInTheDocument()
     expect(
-      screen.getByRole("button", { name: "Download image" })
+      screen.getByRole("button", { name: "Download image" }),
     ).toBeInTheDocument()
   })
 
@@ -176,7 +198,7 @@ describe("FramedStories", () => {
 
     expect(screen.queryByRole("button", { name: "Share…" })).toBeNull()
     expect(
-      screen.getByRole("button", { name: "Download image" })
+      screen.getByRole("button", { name: "Download image" }),
     ).toBeInTheDocument()
   })
 
@@ -188,7 +210,7 @@ describe("FramedStories", () => {
 
     expect(mockMake).toHaveBeenCalledTimes(1)
     expect(mockMake).toHaveBeenCalledWith(
-      expect.objectContaining({ position: 2 })
+      expect.objectContaining({ position: 2 }),
     )
     expect(mockDeliver).not.toHaveBeenCalled()
   })
@@ -280,7 +302,7 @@ describe("FramedStories", () => {
         expect.objectContaining({
           variant: "error",
           message: "Sorry, we couldn’t make your picture. Please try again.",
-        })
+        }),
       )
     })
     expect(mockDeliver).not.toHaveBeenCalled()
@@ -309,7 +331,7 @@ describe("FramedStories", () => {
     })
 
     expect(
-      screen.queryByRole("button", { name: "Share your year" })
+      screen.queryByRole("button", { name: "Share your year" }),
     ).not.toBeInTheDocument()
   })
 
@@ -328,7 +350,7 @@ describe("FramedStories", () => {
 
     expect(screen.getByRole("link", { name: "Close" })).toHaveAttribute(
       "href",
-      "/framed/2026"
+      "/framed/2026",
     )
   })
 })
