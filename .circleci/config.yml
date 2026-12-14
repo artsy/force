@@ -388,8 +388,13 @@ workflows:
           script: bundle-stats
 
       # Playwright e2e tests
+      # The context sets CLIENT_ID/CLIENT_SECRET for a staging-only CI client,
+      # which override .env.oss (multienv never overwrites set vars). Builds
+      # without the context (forks) fall back to the public .env.oss keys.
       - smoke-tests:
           <<: *not_staging_or_release
+          context:
+            - force-smoke-tests
 
       - artsy-remote-docker/buildx-build-push:
           <<: *not_staging_or_release
