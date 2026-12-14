@@ -9,6 +9,8 @@ interface FramedStoriesProgressProps {
   count: number
   /** White on dark slides, black on light ones */
   color: FramedStoriesControlsColor
+  /** The current bar has filled: time for the next slide */
+  onComplete: () => void
   index: number
   isPaused: boolean
   /** The last slide doesn't advance, so its bar shows as full */
@@ -21,6 +23,7 @@ export const FramedStoriesProgress: React.FC<FramedStoriesProgressProps> = ({
   isPaused,
   isLastStatic,
   color,
+  onComplete,
 }) => {
   const track =
     color === "mono0" ? "rgba(255, 255, 255, 0.35)" : "rgba(0, 0, 0, 0.18)"
@@ -38,7 +41,15 @@ export const FramedStoriesProgress: React.FC<FramedStoriesProgressProps> = ({
             bg={track}
             overflow="hidden"
           >
-            {getBar({ position, index, isPaused, isLastStatic, count, color })}
+            {getBar({
+              position,
+              index,
+              isPaused,
+              isLastStatic,
+              count,
+              color,
+              onComplete,
+            })}
           </Box>
         )
       })}
@@ -48,6 +59,7 @@ export const FramedStoriesProgress: React.FC<FramedStoriesProgressProps> = ({
 
 interface GetBarParams {
   color: FramedStoriesControlsColor
+  onComplete: () => void
   position: number
   index: number
   isPaused: boolean
@@ -62,6 +74,7 @@ const getBar = ({
   isLastStatic,
   count,
   color,
+  onComplete,
 }: GetBarParams) => {
   if (position > index) return null
 
@@ -71,7 +84,17 @@ const getBar = ({
   }
 
   // Keyed by index so the fill restarts on every slide
-  return <Fill key={index} $isPaused={isPaused} $color={color} />
+  // The bar is the slide's clock: pausing pauses it, and when it's full the
+  // story moves on, so the two can't drift apart
+  return (
+    <Fill
+      key={index}
+      data-testid="framed-stories-progress-fill"
+      $isPaused={isPaused}
+      $color={color}
+      onAnimationEnd={onComplete}
+    />
+  )
 }
 
 const fill = keyframes`

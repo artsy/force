@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useReducer } from "react"
+import { useCallback, useReducer } from "react"
 
+/** How long each slide's progress bar takes to fill before the next slide */
 export const FRAMED_STORY_SLIDE_DURATION = 6000
 
 interface State {
@@ -46,21 +47,6 @@ export const useFramedStoryNavigation = ({
     index: 0,
     isPaused: false,
   })
-
-  const isLast = index >= count - 1
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `index` restarts the timer on every slide change, so each slide gets its full time
-  useEffect(() => {
-    if (isPaused || isLast) return
-
-    const timer = setTimeout(() => {
-      send({ type: "NEXT" })
-    }, FRAMED_STORY_SLIDE_DURATION)
-
-    return () => {
-      clearTimeout(timer)
-    }
-  }, [index, isPaused, isLast])
 
   const next = useCallback(() => send({ type: "NEXT" }), [])
   const previous = useCallback(() => send({ type: "PREVIOUS" }), [])

@@ -1,25 +1,20 @@
 import { act, renderHook } from "@testing-library/react"
 import { useFramedStoryNavigation } from "Apps/Framed/hooks/useFramedStoryNavigation"
 
+// Moving on by itself is driven by the progress bar's animation; see
+// FramedStories.jest.tsx
 describe("useFramedStoryNavigation", () => {
-  beforeEach(() => {
-    jest.useFakeTimers()
-  })
-
-  afterEach(() => {
-    jest.useRealTimers()
-  })
-
   const setup = (count = 3) => {
     return renderHook(() => {
       return useFramedStoryNavigation({ count })
     })
   }
 
-  it("starts on the first slide", () => {
+  it("starts on the first slide, not paused", () => {
     const { result } = setup()
 
     expect(result.current.index).toBe(0)
+    expect(result.current.isPaused).toBe(false)
   })
 
   it("next and previous move within bounds", () => {
@@ -36,36 +31,21 @@ describe("useFramedStoryNavigation", () => {
     expect(result.current.index).toBe(0)
   })
 
-  it("advances on its own after 6 seconds", () => {
-    const { result } = setup()
+  it("goTo stays within bounds", () => {
+    const { result } = setup(3)
 
-    act(() => {
-      jest.advanceTimersByTime(6000)
-    })
-
-    expect(result.current.index).toBe(1)
+    act(() => result.current.goTo(10))
+    expect(result.current.index).toBe(2)
   })
 
-  it("does not advance while paused", () => {
+  it("pause and resume toggle isPaused without moving", () => {
     const { result } = setup()
 
     act(() => result.current.pause())
-    act(() => {
-      jest.advanceTimersByTime(12000)
-    })
-
     expect(result.current.isPaused).toBe(true)
+
+    act(() => result.current.resume())
+    expect(result.current.isPaused).toBe(false)
     expect(result.current.index).toBe(0)
-  })
-
-  it("never advances past the last slide", () => {
-    const { result } = setup()
-
-    act(() => result.current.goTo(2))
-    act(() => {
-      jest.advanceTimersByTime(6000)
-    })
-
-    expect(result.current.index).toBe(2)
   })
 })

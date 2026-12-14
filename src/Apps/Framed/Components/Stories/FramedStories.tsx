@@ -11,8 +11,10 @@ import {
 import { FRAMED_COLORS, FRAMED_PATHS } from "Apps/Framed/Utils/framedConstants"
 import { getFramedStorySlides } from "Apps/Framed/Utils/getFramedStorySlides"
 import {
+  type ShareFramedSlideMethod,
   canShareFramedFiles,
-  shareFramedSlide,
+  deliverFramedSlideFile,
+  makeFramedSlideFile,
 } from "Apps/Framed/Utils/shareFramedSlide"
 import type { FramedPageData } from "Apps/Framed/framedTypes"
 import { useFramedStoryNavigation } from "Apps/Framed/hooks/useFramedStoryNavigation"
@@ -38,6 +40,8 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
 
   const slideRef = useRef<HTMLDivElement>(null)
   const isSharingRef = useRef(false)
+  // The picture, started when the menu opens so it's ready by the tap
+  const pictureRef = useRef<Promise<File> | null>(null)
   const [shareStatus, setShareStatus] = useState<ShareStatus>("idle")
   // Read after mount: the server can't know what the browser supports
   const [canShare, setCanShare] = useState(false)
@@ -63,6 +67,7 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
     if (shareStatus === "sharing") return
 
     if (shareStatus === "choosing") {
+      pictureRef.current = null
       setShareStatus("idle")
       resume()
       return
@@ -70,23 +75,34 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
 
     setShareStatus("choosing")
     pause()
+
+    const node = slideRef.current
+    if (!node) return
+
+    // Safari only opens the share sheet right after a tap, so the picture is
+    // made now and “Share…” can hand it over at once
+    const picture = makeFramedSlideFile({ node, position: index + 1 })
+    // Errors are reported when an option is chosen; until then keep quiet
+    picture.catch(() => {})
+    pictureRef.current = picture
   }
 
-  const handleShare = async (method: "share" | "download") => {
-    const node = slideRef.current
+  const handleShare = async (method: ShareFramedSlideMethod) => {
+    const picture = pictureRef.current
     // A ref, not state: a second tap can land before the re-render
-    if (!node || isSharingRef.current) return
+    if (!picture || isSharingRef.current) return
 
     isSharingRef.current = true
     setShareStatus("sharing")
-    pause()
 
     try {
-      await shareFramedSlide({ node, position: index + 1, method })
+      const file = await picture
+      await deliverFramedSlideFile({ file, method })
     } catch (error) {
       console.error("[framed] sharing a slide failed", error)
       sendToast({ variant: "error", message: SHARE_ERROR })
     } finally {
+      pictureRef.current = null
       isSharingRef.current = false
       setShareStatus("idle")
       resume()
@@ -140,7 +156,7 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
 
         <Box position="relative" style={{ pointerEvents: "none" }}>
           <FramedStoryCaptureContext.Provider
-            value={{ isCapturing: isSharing }}
+            value={{ isCapturing: shareStatus !== "idle" }}
           >
             <FramedStoryFrame ref={slideRef}>
               <Slide data={data} />
@@ -165,6 +181,7 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
             isPaused={isPaused}
             isLastStatic
             color={controlsColor}
+            onComplete={next}
           />
           <Flex justifyContent="flex-end" alignItems="center" gap={1}>
             <Clickable

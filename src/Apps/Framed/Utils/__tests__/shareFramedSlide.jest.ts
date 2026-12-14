@@ -1,6 +1,7 @@
 import {
   canShareFramedFiles,
-  shareFramedSlide,
+  deliverFramedSlideFile,
+  makeFramedSlideFile,
 } from "Apps/Framed/Utils/shareFramedSlide"
 import { toBlob } from "html-to-image"
 
@@ -22,89 +23,31 @@ const setNavigator = (values: Record<string, unknown>) => {
   })
 }
 
-describe("shareFramedSlide", () => {
+const pngFile = () => {
+  return new File(["png"], "artsy-framed-2026-3.png", { type: "image/png" })
+}
+
+describe("makeFramedSlideFile", () => {
   let node: HTMLElement
 
   beforeEach(() => {
     node = document.createElement("div")
     mockToBlob.mockReset()
     mockToBlob.mockResolvedValue(new Blob(["png"], { type: "image/png" }))
-    setNavigator({
-      userAgent: CHROME_UA,
-      canShare: undefined,
-      share: undefined,
-    })
-    URL.createObjectURL = jest.fn(() => "blob:framed")
-    URL.revokeObjectURL = jest.fn()
+    setNavigator({ userAgent: CHROME_UA })
   })
 
-  it("shares the picture when the browser can share files", async () => {
-    const share = jest.fn().mockResolvedValue(undefined)
-    setNavigator({ canShare: () => true, share })
+  it("makes a PNG named after the slide's position", async () => {
+    const file = await makeFramedSlideFile({ node, position: 3 })
 
-    const result = await shareFramedSlide({ node, position: 3 })
-
-    expect(result).toBe("shared")
-    const [{ files }] = share.mock.calls[0]
-    expect(files[0].name).toBe("artsy-framed-2026-3.png")
-    expect(files[0].type).toBe("image/png")
-  })
-
-  it("downloads when asked to, even if the browser can share", async () => {
-    const share = jest.fn().mockResolvedValue(undefined)
-    setNavigator({ canShare: () => true, share })
-    const click = jest
-      .spyOn(HTMLAnchorElement.prototype, "click")
-      .mockImplementation(() => {})
-
-    const result = await shareFramedSlide({
-      node,
-      position: 2,
-      method: "download",
-    })
-
-    expect(result).toBe("downloaded")
-    expect(share).not.toHaveBeenCalled()
-    expect(click).toHaveBeenCalled()
-    click.mockRestore()
-  })
-
-  it("knows whether the browser can share image files", () => {
-    setNavigator({ canShare: undefined })
-    expect(canShareFramedFiles()).toBe(false)
-
-    setNavigator({ canShare: () => true })
-    expect(canShareFramedFiles()).toBe(true)
-  })
-
-  it("downloads when the browser cannot share files", async () => {
-    const click = jest
-      .spyOn(HTMLAnchorElement.prototype, "click")
-      .mockImplementation(() => {})
-
-    const result = await shareFramedSlide({ node, position: 1 })
-
-    expect(result).toBe("downloaded")
-    expect(URL.createObjectURL).toHaveBeenCalled()
-    expect(click).toHaveBeenCalled()
-    click.mockRestore()
-  })
-
-  it("returns cancelled when the user dismisses the share sheet", async () => {
-    setNavigator({
-      canShare: () => true,
-      share: jest.fn().mockRejectedValue(new DOMException("", "AbortError")),
-    })
-
-    await expect(shareFramedSlide({ node, position: 1 })).resolves.toBe(
-      "cancelled"
-    )
+    expect(file.name).toBe("artsy-framed-2026-3.png")
+    expect(file.type).toBe("image/png")
   })
 
   it("throws when the picture cannot be made", async () => {
     mockToBlob.mockResolvedValue(null)
 
-    await expect(shareFramedSlide({ node, position: 1 })).rejects.toThrow()
+    await expect(makeFramedSlideFile({ node, position: 1 })).rejects.toThrow()
   })
 
   it("waits for slide images before capturing", async () => {
@@ -118,51 +61,142 @@ describe("shareFramedSlide", () => {
     }
     node.appendChild(img)
 
-    const pending = shareFramedSlide({ node, position: 1 })
+    const pending = makeFramedSlideFile({ node, position: 1 })
     await Promise.resolve()
     expect(mockToBlob).not.toHaveBeenCalled()
 
     finishDecoding()
-    await pending.catch(() => {})
+    await pending
     expect(mockToBlob).toHaveBeenCalled()
   })
 
   it("captures twice on Safari", async () => {
     setNavigator({ userAgent: SAFARI_UA })
-    jest
-      .spyOn(HTMLAnchorElement.prototype, "click")
-      .mockImplementation(() => {})
 
-    await shareFramedSlide({ node, position: 1 })
+    await makeFramedSlideFile({ node, position: 1 })
 
     expect(mockToBlob).toHaveBeenCalledTimes(2)
   })
 
   it("captures at the slide's own size, without the on-screen scaling", async () => {
-    jest
-      .spyOn(HTMLAnchorElement.prototype, "click")
-      .mockImplementation(() => {})
+    await makeFramedSlideFile({ node, position: 1 })
 
-    await shareFramedSlide({ node, position: 1 })
-
-    const { width, height, style } = mockToBlob.mock.calls[0][1]
-    expect({ width, height }).toEqual({ width: 540, height: 960 })
+    const { width, height, style, pixelRatio } = mockToBlob.mock.calls[0][1]
+    expect({ width, height, pixelRatio }).toEqual({
+      width: 540,
+      height: 960,
+      pixelRatio: 2,
+    })
     expect(style.transform).toBe("none")
   })
 
   it("passes a filter that drops excluded elements", async () => {
-    jest
-      .spyOn(HTMLAnchorElement.prototype, "click")
-      .mockImplementation(() => {})
+    await makeFramedSlideFile({ node, position: 1 })
 
-    await shareFramedSlide({ node, position: 1 })
-
-    const { filter, pixelRatio } = mockToBlob.mock.calls[0][1]
+    const { filter } = mockToBlob.mock.calls[0][1]
     const excluded = document.createElement("div")
     excluded.dataset.framedShare = "exclude"
 
-    expect(pixelRatio).toBe(2)
     expect(filter(excluded)).toBe(false)
     expect(filter(document.createElement("div"))).toBe(true)
+  })
+})
+
+describe("deliverFramedSlideFile", () => {
+  let click: jest.SpyInstance
+
+  beforeEach(() => {
+    jest.useFakeTimers()
+    setNavigator({ canShare: undefined, share: undefined })
+    URL.createObjectURL = jest.fn(() => "blob:framed")
+    URL.revokeObjectURL = jest.fn()
+    click = jest
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => {})
+  })
+
+  afterEach(() => {
+    click.mockRestore()
+    jest.useRealTimers()
+  })
+
+  it("shares the picture when asked to and the browser can share files", async () => {
+    const share = jest.fn().mockResolvedValue(undefined)
+    setNavigator({ canShare: () => true, share })
+    const file = pngFile()
+
+    const result = await deliverFramedSlideFile({ file, method: "share" })
+
+    expect(result).toBe("shared")
+    expect(share.mock.calls[0][0].files).toEqual([file])
+  })
+
+  it("downloads when the browser cannot share files", async () => {
+    const result = await deliverFramedSlideFile({
+      file: pngFile(),
+      method: "share",
+    })
+
+    expect(result).toBe("downloaded")
+    expect(click).toHaveBeenCalled()
+  })
+
+  it("downloads when asked to, even if the browser can share", async () => {
+    const share = jest.fn().mockResolvedValue(undefined)
+    setNavigator({ canShare: () => true, share })
+
+    const result = await deliverFramedSlideFile({
+      file: pngFile(),
+      method: "download",
+    })
+
+    expect(result).toBe("downloaded")
+    expect(share).not.toHaveBeenCalled()
+  })
+
+  it("returns cancelled when the user dismisses the share sheet", async () => {
+    setNavigator({
+      canShare: () => true,
+      share: jest.fn().mockRejectedValue(new DOMException("", "AbortError")),
+    })
+
+    await expect(
+      deliverFramedSlideFile({ file: pngFile(), method: "share" })
+    ).resolves.toBe("cancelled")
+  })
+
+  it("downloads instead when Safari refuses to share (no recent tap)", async () => {
+    setNavigator({
+      canShare: () => true,
+      share: jest
+        .fn()
+        .mockRejectedValue(new DOMException("", "NotAllowedError")),
+    })
+
+    const result = await deliverFramedSlideFile({
+      file: pngFile(),
+      method: "share",
+    })
+
+    expect(result).toBe("downloaded")
+    expect(click).toHaveBeenCalled()
+  })
+
+  it("keeps the download's file around long enough for Safari", async () => {
+    await deliverFramedSlideFile({ file: pngFile(), method: "download" })
+
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled()
+    jest.advanceTimersByTime(30_000)
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:framed")
+  })
+})
+
+describe("canShareFramedFiles", () => {
+  it("knows whether the browser can share image files", () => {
+    setNavigator({ canShare: undefined })
+    expect(canShareFramedFiles()).toBe(false)
+
+    setNavigator({ canShare: () => true })
+    expect(canShareFramedFiles()).toBe(true)
   })
 })
