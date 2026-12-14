@@ -70,6 +70,16 @@ describe("makeFramedSlideFile", () => {
     expect(mockToBlob).toHaveBeenCalled()
   })
 
+  it("caches images by their full address, query string included", async () => {
+    // Resized artworks differ only in their query string; without this every
+    // work in the picture became the first one fetched
+    await makeFramedSlideFile({ node, position: 1 })
+
+    expect(mockToBlob.mock.calls[0][1]).toMatchObject({
+      includeQueryParams: true,
+    })
+  })
+
   it("captures twice on Safari", async () => {
     setNavigator({ userAgent: SAFARI_UA })
 

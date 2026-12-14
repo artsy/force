@@ -46,6 +46,7 @@ export const FramedHeroFrame: React.FC = () => {
       left={0}
       gridTemplateColumns={COLUMNS}
       gridTemplateRows="auto minmax(0, 1fr) auto minmax(0, 1fr) auto"
+      overflow="hidden"
       style={{ pointerEvents: "none" }}
     >
       {GRID.flatMap((row, rowIndex) => {
@@ -54,21 +55,40 @@ export const FramedHeroFrame: React.FC = () => {
 
           if (!piece) return <Box key={key} />
 
+          // A background sized to its cell can't overflow it. As an <img>,
+          // iOS Safari drew these rules far below the header.
+          if (isRule) {
+            return (
+              <Box
+                key={key}
+                data-rule
+                style={{
+                  backgroundImage: `url(${PIECES_PATH}/${piece}.png)`,
+                  // Tiled, not stretched: stretching a 1px slice blurs its
+                  // ends and leaves marks where it meets the ornaments
+                  ...(isSideRule(piece)
+                    ? { backgroundSize: "100% 1px", backgroundRepeat: "repeat-y" }
+                    : { backgroundSize: "1px 100%", backgroundRepeat: "repeat-x" }),
+                }}
+              />
+            )
+          }
+
           return (
             <img
               key={key}
               src={`${PIECES_PATH}/${piece}.png`}
               alt=""
-              style={{
-                display: "block",
-                width: "100%",
-                // Fixed pieces set their row's height from their own shape
-                height: isRule ? "100%" : "auto",
-              }}
+              // Fixed pieces set their row's height from their own shape
+              style={{ display: "block", width: "100%", height: "auto" }}
             />
           )
         })
       })}
     </CSSGrid>
   )
+}
+
+const isSideRule = (piece: string) => {
+  return piece === "run-left" || piece === "run-right"
 }

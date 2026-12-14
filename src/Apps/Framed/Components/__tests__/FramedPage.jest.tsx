@@ -96,7 +96,10 @@ describe("FramedPage", () => {
       "framed-hero-ornate-frame",
     )
 
-    expect(frame.querySelectorAll("img")).toHaveLength(16)
+    // Corners and ornaments keep their shape as images; the plain rules are
+    // backgrounds sized to their cell, which Safari won't let overflow
+    expect(frame.querySelectorAll("img")).toHaveLength(8)
+    expect(frame.querySelectorAll("[data-rule]")).toHaveLength(8)
   })
 
   it("renders the headline", () => {
