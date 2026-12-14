@@ -69,11 +69,20 @@ const toFramedHeroItem = (
 
 const toFramedArtwork = (key: framedPageData_artwork$key): FramedArtwork => {
   const artwork = readInlineData(ARTWORK_FRAGMENT, key)
+  const { partner } = artwork
 
   return {
     slug: artwork.slug,
     title: artwork.title ?? "",
+    date: artwork.date ?? null,
     artistNames: artwork.artistNames ?? "",
+    partner: partner?.name ? { name: partner.name } : null,
+    saleMessage: artwork.saleMessage ?? null,
+    isSold: Boolean(artwork.isSold),
+    isForSale: Boolean(artwork.isForSale),
+    isAcquireable: Boolean(artwork.isAcquireable),
+    isOfferable: Boolean(artwork.isOfferable),
+    isInquireable: Boolean(artwork.isInquireable),
     image: toFramedImage(artwork.image),
     href: artwork.href ?? `/artwork/${artwork.slug}`,
   }
@@ -125,7 +134,17 @@ const ARTWORK_FRAGMENT = graphql`
   fragment framedPageData_artwork on Artwork @inline {
     slug
     title
+    date
     artistNames
+    partner {
+      name
+    }
+    saleMessage
+    isSold
+    isForSale
+    isAcquireable
+    isOfferable
+    isInquireable
     href
     image {
       url(version: ["larger", "large"])

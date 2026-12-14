@@ -153,6 +153,21 @@ describe("Framed story slides", () => {
     expect(screen.queryByText("Work 6")).not.toBeInTheDocument()
   })
 
+  it("no slide shows a price", () => {
+    const priced = {
+      ...framed2026,
+      recommendations: framed2026.recommendations.map(artwork => {
+        return { ...artwork, saleMessage: "US$1,234" }
+      }),
+    }
+
+    Object.values(FRAMED_STORY_SLIDES).forEach(Slide => {
+      const { unmount } = render(<Slide data={priced} />)
+      expect(screen.queryByText(/US\$/)).not.toBeInTheDocument()
+      unmount()
+    })
+  })
+
   it("every slide carries the artsy.net watermark", () => {
     Object.values(FRAMED_STORY_SLIDES).forEach(Slide => {
       const { unmount } = render(<Slide data={framed2026} />)

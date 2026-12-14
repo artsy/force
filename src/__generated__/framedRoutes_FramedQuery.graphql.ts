@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6092dbae5f3d43454ee1e9033d81ef3a>>
+ * @generated SignedSource<<39d8fe332893afdfa6678249db7e8608>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -42,7 +42,7 @@ v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "href",
+  "name": "name",
   "storageKey": null
 },
 v3 = {
@@ -52,7 +52,14 @@ v3 = {
   "name": "id",
   "storageKey": null
 },
-v4 = [
+v4 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "href",
+  "storageKey": null
+},
+v5 = [
   (v1/*: any*/),
   {
     "alias": null,
@@ -65,10 +72,72 @@ v4 = [
     "alias": null,
     "args": null,
     "kind": "ScalarField",
+    "name": "date",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
     "name": "artistNames",
     "storageKey": null
   },
-  (v2/*: any*/),
+  {
+    "alias": null,
+    "args": null,
+    "concreteType": "Partner",
+    "kind": "LinkedField",
+    "name": "partner",
+    "plural": false,
+    "selections": [
+      (v2/*: any*/),
+      (v3/*: any*/)
+    ],
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "saleMessage",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "isSold",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "isForSale",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "isAcquireable",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "isOfferable",
+    "storageKey": null
+  },
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "isInquireable",
+    "storageKey": null
+  },
+  (v4/*: any*/),
   {
     "alias": null,
     "args": null,
@@ -119,15 +188,9 @@ v4 = [
   },
   (v3/*: any*/)
 ],
-v5 = [
+v6 = [
   (v1/*: any*/),
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "name",
-    "storageKey": null
-  },
+  (v2/*: any*/),
   {
     "alias": null,
     "args": null,
@@ -135,7 +198,7 @@ v5 = [
     "name": "nationality",
     "storageKey": null
   },
-  (v2/*: any*/),
+  (v4/*: any*/),
   {
     "alias": null,
     "args": null,
@@ -143,7 +206,7 @@ v5 = [
     "kind": "LinkedField",
     "name": "coverArtwork",
     "plural": false,
-    "selections": (v4/*: any*/),
+    "selections": (v5/*: any*/),
     "storageKey": null
   },
   (v3/*: any*/)
@@ -283,7 +346,7 @@ return {
                     "kind": "LinkedField",
                     "name": "artwork",
                     "plural": false,
-                    "selections": (v4/*: any*/),
+                    "selections": (v5/*: any*/),
                     "storageKey": null
                   },
                   {
@@ -293,7 +356,7 @@ return {
                     "kind": "LinkedField",
                     "name": "artist",
                     "plural": false,
-                    "selections": (v5/*: any*/),
+                    "selections": (v6/*: any*/),
                     "storageKey": null
                   }
                 ],
@@ -306,7 +369,7 @@ return {
                 "kind": "LinkedField",
                 "name": "topArtist",
                 "plural": false,
-                "selections": (v5/*: any*/),
+                "selections": (v6/*: any*/),
                 "storageKey": null
               },
               {
@@ -316,7 +379,7 @@ return {
                 "kind": "LinkedField",
                 "name": "newArtists",
                 "plural": true,
-                "selections": (v5/*: any*/),
+                "selections": (v6/*: any*/),
                 "storageKey": null
               },
               {
@@ -334,7 +397,7 @@ return {
                     "kind": "LinkedField",
                     "name": "firstDiscovery",
                     "plural": false,
-                    "selections": (v4/*: any*/),
+                    "selections": (v5/*: any*/),
                     "storageKey": null
                   },
                   {
@@ -344,7 +407,7 @@ return {
                     "kind": "LinkedField",
                     "name": "newestAddition",
                     "plural": false,
-                    "selections": (v4/*: any*/),
+                    "selections": (v5/*: any*/),
                     "storageKey": null
                   },
                   {
@@ -354,7 +417,7 @@ return {
                     "kind": "LinkedField",
                     "name": "centerpiece",
                     "plural": false,
-                    "selections": (v4/*: any*/),
+                    "selections": (v5/*: any*/),
                     "storageKey": null
                   },
                   {
@@ -364,7 +427,7 @@ return {
                     "kind": "LinkedField",
                     "name": "commonThread",
                     "plural": false,
-                    "selections": (v4/*: any*/),
+                    "selections": (v5/*: any*/),
                     "storageKey": null
                   }
                 ],
@@ -377,7 +440,7 @@ return {
                 "kind": "LinkedField",
                 "name": "recommendations",
                 "plural": true,
-                "selections": (v4/*: any*/),
+                "selections": (v5/*: any*/),
                 "storageKey": null
               }
             ],
@@ -390,12 +453,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "1c01e629120359272c4a0e70df5de29f",
+    "cacheID": "99e324e4234c35c18449d71d956675fd",
     "id": null,
     "metadata": {},
     "name": "framedRoutes_FramedQuery",
     "operationKind": "query",
-    "text": "query framedRoutes_FramedQuery {\n  me {\n    framed(year: 2026) {\n      ...FramedApp_framed\n    }\n    id\n  }\n}\n\nfragment FramedApp_framed on Framed {\n  firstName\n  topMedium\n  hasPersonalRecommendations\n  stats {\n    artworksViewed\n    artistsEngaged\n    activeDays\n    busiestMonth\n  }\n  hero {\n    artwork {\n      ...framedPageData_artwork\n      id\n    }\n    artist {\n      ...framedPageData_artist\n      id\n    }\n  }\n  topArtist {\n    ...framedPageData_artist\n    id\n  }\n  newArtists {\n    ...framedPageData_artist\n    id\n  }\n  wall {\n    firstDiscovery {\n      ...framedPageData_artwork\n      id\n    }\n    newestAddition {\n      ...framedPageData_artwork\n      id\n    }\n    centerpiece {\n      ...framedPageData_artwork\n      id\n    }\n    commonThread {\n      ...framedPageData_artwork\n      id\n    }\n  }\n  recommendations {\n    ...framedPageData_artwork\n    id\n  }\n}\n\nfragment framedPageData_artist on Artist {\n  slug\n  name\n  nationality\n  href\n  coverArtwork {\n    ...framedPageData_artwork\n    id\n  }\n}\n\nfragment framedPageData_artwork on Artwork {\n  slug\n  title\n  artistNames\n  href\n  image {\n    url(version: [\"larger\", \"large\"])\n    aspectRatio\n    width\n    height\n  }\n}\n"
+    "text": "query framedRoutes_FramedQuery {\n  me {\n    framed(year: 2026) {\n      ...FramedApp_framed\n    }\n    id\n  }\n}\n\nfragment FramedApp_framed on Framed {\n  firstName\n  topMedium\n  hasPersonalRecommendations\n  stats {\n    artworksViewed\n    artistsEngaged\n    activeDays\n    busiestMonth\n  }\n  hero {\n    artwork {\n      ...framedPageData_artwork\n      id\n    }\n    artist {\n      ...framedPageData_artist\n      id\n    }\n  }\n  topArtist {\n    ...framedPageData_artist\n    id\n  }\n  newArtists {\n    ...framedPageData_artist\n    id\n  }\n  wall {\n    firstDiscovery {\n      ...framedPageData_artwork\n      id\n    }\n    newestAddition {\n      ...framedPageData_artwork\n      id\n    }\n    centerpiece {\n      ...framedPageData_artwork\n      id\n    }\n    commonThread {\n      ...framedPageData_artwork\n      id\n    }\n  }\n  recommendations {\n    ...framedPageData_artwork\n    id\n  }\n}\n\nfragment framedPageData_artist on Artist {\n  slug\n  name\n  nationality\n  href\n  coverArtwork {\n    ...framedPageData_artwork\n    id\n  }\n}\n\nfragment framedPageData_artwork on Artwork {\n  slug\n  title\n  date\n  artistNames\n  partner {\n    name\n    id\n  }\n  saleMessage\n  isSold\n  isForSale\n  isAcquireable\n  isOfferable\n  isInquireable\n  href\n  image {\n    url(version: [\"larger\", \"large\"])\n    aspectRatio\n    width\n    height\n  }\n}\n"
   }
 };
 })();

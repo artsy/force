@@ -1,7 +1,7 @@
 /**
  * Shape of the "Your 2026, Framed" page data. `FramedApp` builds it from
- * Metaphysics' `me.framed` (see `Utils/framedPageData.ts`), so the story
- * slides stay plain and can be tested with `fixtures/framed2026.json`.
+ * Metaphysics' `me.framed` (see `Utils/framedPageData.ts`), so the section
+ * components stay plain and can be tested with `fixtures/framed2026.json`.
  */
 
 export interface FramedImage {
@@ -14,7 +14,17 @@ export interface FramedImage {
 export interface FramedArtwork {
   slug: string
   title: string
+  date: string | null
   artistNames: string
+  partner: { name: string } | null
+  /** Price display, as Metaphysics' `saleMessage` */
+  saleMessage: string | null
+  /** Sold, or bidding closed: show “See It Again” instead of a price */
+  isSold: boolean
+  isForSale: boolean
+  isAcquireable: boolean
+  isOfferable: boolean
+  isInquireable: boolean
   image: FramedImage | null
   href: string
 }

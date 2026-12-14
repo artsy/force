@@ -8,7 +8,7 @@ import {
   FRAMED_STORY_DARK_SLIDES,
   FRAMED_STORY_SLIDES,
 } from "Apps/Framed/Components/Stories/Slides/framedStorySlides"
-import { FRAMED_COLORS } from "Apps/Framed/Utils/framedConstants"
+import { FRAMED_COLORS, FRAMED_PATHS } from "Apps/Framed/Utils/framedConstants"
 import { getFramedStorySlides } from "Apps/Framed/Utils/getFramedStorySlides"
 import { shareFramedSlide } from "Apps/Framed/Utils/shareFramedSlide"
 import type { FramedPageData } from "Apps/Framed/framedTypes"
@@ -17,7 +17,6 @@ import { RouterLink } from "System/Components/RouterLink"
 import { useEffect, useRef, useState } from "react"
 import type * as React from "react"
 
-const CLOSE_HREF = "/"
 const SHARE_ERROR = "Sorry, we couldn’t make your picture. Please try again."
 
 export interface FramedStoriesProps {
@@ -167,7 +166,7 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
                 <ShareIcon fill={controlsColor} />
               )}
             </Clickable>
-            <RouterLink to={CLOSE_HREF} aria-label="Close">
+            <RouterLink to={FRAMED_PATHS.page} aria-label="Close">
               <CloseIcon fill={controlsColor} />
             </RouterLink>
           </Flex>
