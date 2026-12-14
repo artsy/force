@@ -7,7 +7,6 @@ import { FramedNextYear } from "Apps/Framed/Components/FramedNextYear"
 import { FramedRoster } from "Apps/Framed/Components/FramedRoster"
 import { FramedStats } from "Apps/Framed/Components/FramedStats"
 import type { FramedPageData } from "Apps/Framed/framedTypes"
-import { MetaTags } from "Components/MetaTags"
 import type * as React from "react"
 
 export interface FramedPageProps {
@@ -28,13 +27,6 @@ export const FramedPage: React.FC<FramedPageProps> = ({ data }) => {
 
   return (
     <>
-      <MetaTags
-        title="Your 2026, Framed | Artsy"
-        description="Your year in art on Artsy."
-        pathname="/framed/2026"
-        blockRobots
-      />
-
       {/* Break out of the shell's horizontal padding: each section's
           background runs edge to edge around a centred 600px column */}
       <FullBleed>

@@ -7,11 +7,13 @@ import { graphql } from "react-relay"
 
 jest.unmock("react-relay")
 
+let isStoriesView = false
+
 const { renderWithRelay } = setupTestWrapperTL<FramedAppTestQuery>({
   Component: ({ me }) => {
     return (
       <HeadProvider>
-        <FramedApp framed={me!.framed!} />
+        <FramedApp framed={me!.framed!} isStoriesView={isStoriesView} />
       </HeadProvider>
     )
   },
@@ -82,6 +84,30 @@ const framed = (overrides = {}) => {
 }
 
 describe("FramedApp", () => {
+  beforeEach(() => {
+    isStoriesView = false
+  })
+
+  it("shows the stories when isStoriesView is true", () => {
+    isStoriesView = true
+    renderWithRelay({ Framed: () => framed() })
+
+    expect(
+      screen.getByRole("button", { name: "Next slide" })
+    ).toBeInTheDocument()
+  })
+
+  it("shows the scrolling page when isStoriesView is false", () => {
+    renderWithRelay({ Framed: () => framed() })
+
+    expect(
+      screen.getByRole("heading", { name: "Your 2026 Gallery Wall" })
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: "Next slide" })
+    ).not.toBeInTheDocument()
+  })
+
   it("renders the user’s year from Metaphysics", () => {
     renderWithRelay({ Framed: () => framed() })
 

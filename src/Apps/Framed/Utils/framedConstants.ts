@@ -23,6 +23,9 @@ export const FRAMED_COLORS = {
  */
 export const FRAMED_FRAME_IMAGE = "/images/framed/nocturne-frame.png"
 
+/** Opens /framed/2026 as story slides; off means the scrolling page */
+export const FRAMED_STORIES_FLAG = "onyx_framed-stories"
+
 export const FRAMED_LINKS = {
   recommendations: "/recommendations/artworks",
   mostLoved: "/collection/most-loved",
