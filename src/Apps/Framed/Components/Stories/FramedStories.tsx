@@ -2,7 +2,10 @@ import CloseIcon from "@artsy/icons/CloseIcon"
 import ShareIcon from "@artsy/icons/ShareIcon"
 import { Box, Clickable, Flex, Spinner, Text, useToasts } from "@artsy/palette"
 import { FramedStoryCaptureContext } from "Apps/Framed/Components/Stories/FramedStoryCaptureContext"
-import { FramedStoriesProgress } from "Apps/Framed/Components/Stories/FramedStoriesProgress"
+import {
+  FramedStoriesProgress,
+  type FramedStoriesControlsColor,
+} from "Apps/Framed/Components/Stories/FramedStoriesProgress"
 import { FramedStoryFrame } from "Apps/Framed/Components/Stories/FramedStoryFrame"
 import {
   FRAMED_STORY_DARK_SLIDES,
@@ -34,7 +37,7 @@ export interface FramedStoriesProps {
 
 export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
   const slides = getFramedStorySlides(data)
-  const { index, isPaused, next, previous, pause, resume } =
+  const { index, isPaused, isHeld, next, previous, pause, resume, toggleHold } =
     useFramedStoryNavigation({ count: slides.length })
   const { sendToast } = useToasts()
 
@@ -54,6 +57,12 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "ArrowRight") next()
       if (event.key === "ArrowLeft") previous()
+
+      // Space on a focused button already presses that button
+      if (event.key === " " && !isInteractive(event.target)) {
+        event.preventDefault()
+        toggleHold()
+      }
     }
 
     window.addEventListener("keydown", handleKeyDown)
@@ -61,7 +70,7 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
     return () => {
       window.removeEventListener("keydown", handleKeyDown)
     }
-  }, [next, previous])
+  }, [next, previous, toggleHold])
 
   const handleShareButton = () => {
     if (shareStatus === "sharing") return
@@ -131,6 +140,7 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
       alignItems="center"
     >
       <SlideArea
+        data-testid="framed-stories-slide-area"
         onPointerDown={pause}
         onPointerUp={resume}
         onPointerLeave={resume}
@@ -184,6 +194,15 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
             onComplete={next}
           />
           <Flex justifyContent="flex-end" alignItems="center" gap={1}>
+            {/* Slides move on every 6s; this lets anyone stop them to read */}
+            <Clickable
+              aria-label="Pause slides"
+              aria-pressed={isHeld}
+              p={0.5}
+              onClick={toggleHold}
+            >
+              <PauseGlyph isHeld={isHeld} color={controlsColor} />
+            </Clickable>
             <Clickable
               aria-label="Share or download this slide"
               aria-expanded={shareStatus === "choosing"}
@@ -266,3 +285,38 @@ const SlideArea = styled.div`
   width: min(100vw, 540px, calc(100vh * 9 / 16));
   width: min(100vw, 540px, calc(100dvh * 9 / 16));
 `
+
+const isInteractive = (target: EventTarget | null) => {
+  return (
+    target instanceof HTMLElement &&
+    Boolean(target.closest("button, a, input, textarea, select"))
+  )
+}
+
+interface PauseGlyphProps {
+  isHeld: boolean
+  color: FramedStoriesControlsColor
+}
+
+/** Two bars while playing, a play triangle while paused; @artsy/icons has neither */
+const PauseGlyph: React.FC<PauseGlyphProps> = ({ isHeld, color }) => {
+  const fill = color === "mono0" ? "white" : "black"
+
+  return (
+    <svg
+      width={ICON_SIZE}
+      height={ICON_SIZE}
+      viewBox="0 0 18 18"
+      fill={fill}
+      aria-hidden
+      style={{ display: "block" }}
+    >
+      <title>{isHeld ? "Play" : "Pause"}</title>
+      {isHeld ? (
+        <path d="M5 3l10 6-10 6z" />
+      ) : (
+        <path d="M4.5 3h3v12h-3zM10.5 3h3v12h-3z" />
+      )}
+    </svg>
+  )
+}

@@ -90,6 +90,7 @@ const getBar = ({
     <Fill
       key={index}
       data-testid="framed-stories-progress-fill"
+      data-paused={isPaused}
       $isPaused={isPaused}
       $color={color}
       onAnimationEnd={onComplete}

@@ -31,6 +31,21 @@ describe("useFramedStoryNavigation", () => {
     expect(result.current.index).toBe(0)
   })
 
+  it("a held pause outlasts a passing resume, until it is toggled off", () => {
+    const { result } = setup()
+
+    act(() => result.current.toggleHold())
+    expect(result.current.isPaused).toBe(true)
+
+    // e.g. the pointer leaving the slide
+    act(() => result.current.resume())
+    expect(result.current.isPaused).toBe(true)
+    expect(result.current.isHeld).toBe(true)
+
+    act(() => result.current.toggleHold())
+    expect(result.current.isPaused).toBe(false)
+  })
+
   it("goTo stays within bounds", () => {
     const { result } = setup(3)
 

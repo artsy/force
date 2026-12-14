@@ -80,6 +80,37 @@ describe("FramedStories", () => {
     expect(currentPosition()).toBe("2")
   })
 
+  it("a pause button stops the slides until it is pressed again", () => {
+    render(<FramedStories data={framed2026} />)
+
+    const button = screen.getByRole("button", { name: "Pause slides" })
+    const fill = () => screen.getByTestId("framed-stories-progress-fill")
+    expect(button).toHaveAttribute("aria-pressed", "false")
+
+    fireEvent.click(button)
+    expect(button).toHaveAttribute("aria-pressed", "true")
+    expect(fill()).toHaveAttribute("data-paused", "true")
+
+    // Moving the mouse off the slide doesn't undo it
+    fireEvent.mouseLeave(screen.getByTestId("framed-stories-slide-area"))
+    expect(fill()).toHaveAttribute("data-paused", "true")
+
+    fireEvent.click(button)
+    expect(fill()).toHaveAttribute("data-paused", "false")
+  })
+
+  it("Space pauses and resumes the slides", () => {
+    render(<FramedStories data={framed2026} />)
+
+    const button = screen.getByRole("button", { name: "Pause slides" })
+
+    fireEvent.keyDown(window, { key: " " })
+    expect(button).toHaveAttribute("aria-pressed", "true")
+
+    fireEvent.keyDown(window, { key: " " })
+    expect(button).toHaveAttribute("aria-pressed", "false")
+  })
+
   it("moves on when the current slide's bar finishes filling", () => {
     render(<FramedStories data={framed2026} />)
 

@@ -5,7 +5,10 @@ export const FRAMED_STORY_SLIDE_DURATION = 6000
 
 interface State {
   index: number
+  /** Paused for a moment, e.g. while the pointer is on the slide */
   isPaused: boolean
+  /** Paused by the pause button or Space until toggled off */
+  isHeld: boolean
 }
 
 type Event =
@@ -14,6 +17,7 @@ type Event =
   | { type: "GO_TO"; index: number }
   | { type: "PAUSE" }
   | { type: "RESUME" }
+  | { type: "TOGGLE_HOLD" }
 
 const createReducer = (count: number) => {
   const clamp = (index: number) => {
@@ -32,6 +36,8 @@ const createReducer = (count: number) => {
         return { ...state, isPaused: true }
       case "RESUME":
         return { ...state, isPaused: false }
+      case "TOGGLE_HOLD":
+        return { ...state, isHeld: !state.isHeld }
     }
   }
 }
@@ -43,10 +49,10 @@ interface UseFramedStoryNavigationParams {
 export const useFramedStoryNavigation = ({
   count,
 }: UseFramedStoryNavigationParams) => {
-  const [{ index, isPaused }, send] = useReducer(createReducer(count), {
-    index: 0,
-    isPaused: false,
-  })
+  const [{ index, isPaused, isHeld }, send] = useReducer(
+    createReducer(count),
+    { index: 0, isPaused: false, isHeld: false }
+  )
 
   const next = useCallback(() => send({ type: "NEXT" }), [])
   const previous = useCallback(() => send({ type: "PREVIOUS" }), [])
@@ -56,6 +62,17 @@ export const useFramedStoryNavigation = ({
   )
   const pause = useCallback(() => send({ type: "PAUSE" }), [])
   const resume = useCallback(() => send({ type: "RESUME" }), [])
+  const toggleHold = useCallback(() => send({ type: "TOGGLE_HOLD" }), [])
 
-  return { index, isPaused, next, previous, goTo, pause, resume }
+  return {
+    index,
+    isPaused: isPaused || isHeld,
+    isHeld,
+    next,
+    previous,
+    goTo,
+    pause,
+    resume,
+    toggleHold,
+  }
 }

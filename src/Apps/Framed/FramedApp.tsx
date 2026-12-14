@@ -1,3 +1,4 @@
+import { FramedLightTheme } from "Apps/Framed/Components/FramedLightTheme"
 import { FramedPage } from "Apps/Framed/Components/FramedPage"
 import { FramedStories } from "Apps/Framed/Components/Stories/FramedStories"
 import { FRAMED_PATHS } from "Apps/Framed/Utils/framedConstants"
@@ -28,11 +29,13 @@ export const FramedApp: React.FC<FramedAppProps> = ({
         blockRobots
       />
 
-      {isStoriesView ? (
-        <FramedStories data={data} />
-      ) : (
-        <FramedPage data={data} />
-      )}
+      <FramedLightTheme>
+        {isStoriesView ? (
+          <FramedStories data={data} />
+        ) : (
+          <FramedPage data={data} />
+        )}
+      </FramedLightTheme>
     </>
   )
 }
