@@ -9,6 +9,7 @@ import {
 import { FramedStoryFrame } from "Apps/Framed/Components/Stories/FramedStoryFrame"
 import {
   FRAMED_STORY_DARK_SLIDES,
+  FRAMED_STORY_SLIDE_BACKGROUNDS,
   FRAMED_STORY_SLIDES,
 } from "Apps/Framed/Components/Stories/Slides/framedStorySlides"
 import { FRAMED_COLORS, FRAMED_PATHS } from "Apps/Framed/Utils/framedConstants"
@@ -22,6 +23,7 @@ import {
 import type { FramedPageData } from "Apps/Framed/framedTypes"
 import { useFramedStoryNavigation } from "Apps/Framed/hooks/useFramedStoryNavigation"
 import { RouterLink } from "System/Components/RouterLink"
+import { useSystemContext } from "System/Hooks/useSystemContext"
 import { useEffect, useRef, useState } from "react"
 import type * as React from "react"
 import styled from "styled-components"
@@ -39,6 +41,7 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
   const slides = getFramedStorySlides(data)
   const { index, isPaused, isHeld, next, previous, pause, resume, toggleHold } =
     useFramedStoryNavigation({ count: slides.length })
+  const { isEigen } = useSystemContext()
   const { sendToast } = useToasts()
 
   const slideRef = useRef<HTMLDivElement>(null)
@@ -135,9 +138,12 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
       right={0}
       bottom={0}
       zIndex={1000}
-      bg={FRAMED_COLORS.ink}
+      // In the app the slide fills the web view's height, so the backdrop
+      // shows at the sides; in the slide's colour it reads as one surface
+      bg={isEigen ? FRAMED_STORY_SLIDE_BACKGROUNDS[slideId] : FRAMED_COLORS.ink}
       justifyContent="center"
-      alignItems="center"
+      // In the app, the slide starts right under the app’s own header
+      alignItems={isEigen ? "flex-start" : "center"}
     >
       <SlideArea
         data-testid="framed-stories-slide-area"

@@ -6,6 +6,7 @@ import {
   makeFramedSlideFile,
 } from "Apps/Framed/Utils/shareFramedSlide"
 import { framed2026 } from "Apps/Framed/framedFixture"
+import { SystemContextProvider } from "System/Contexts/SystemContext"
 
 jest.mock("Apps/Framed/Utils/shareFramedSlide", () => ({
   canShareFramedFiles: jest.fn(),
@@ -50,6 +51,55 @@ describe("FramedStories", () => {
     mockCanShare.mockReturnValue(true)
     mockSendToast.mockReset()
     jest.spyOn(console, "error").mockImplementation(() => {})
+  })
+
+  it("in the app, starts the slide right under the app’s header", () => {
+    render(
+      <SystemContextProvider isEigen>
+        <FramedStories data={framed2026} />
+      </SystemContextProvider>,
+    )
+
+    expect(getComputedStyle(screen.getByTestId("framed-stories")).alignItems).toBe(
+      "flex-start",
+    )
+  })
+
+  it("in the app, the backdrop takes the current slide’s colour", () => {
+    render(
+      <SystemContextProvider isEigen>
+        <FramedStories data={framed2026} />
+      </SystemContextProvider>,
+    )
+    const backdrop = () => {
+      return getComputedStyle(screen.getByTestId("framed-stories")).backgroundColor
+    }
+
+    // Intro: ink
+    expect(backdrop()).toBe("rgb(26, 26, 26)")
+
+    fireEvent.click(screen.getByRole("button", { name: "Next slide" }))
+
+    // Highlights: cream
+    expect(backdrop()).toBe("rgb(255, 252, 233)")
+  })
+
+  it("on the web, the backdrop stays ink behind every slide", () => {
+    render(<FramedStories data={framed2026} />)
+
+    fireEvent.click(screen.getByRole("button", { name: "Next slide" }))
+
+    expect(
+      getComputedStyle(screen.getByTestId("framed-stories")).backgroundColor,
+    ).toBe("rgb(26, 26, 26)")
+  })
+
+  it("on the web, centres the slide on the screen", () => {
+    render(<FramedStories data={framed2026} />)
+
+    expect(getComputedStyle(screen.getByTestId("framed-stories")).alignItems).toBe(
+      "center",
+    )
   })
 
   it("shows the first slide and one progress bar per slide", () => {
