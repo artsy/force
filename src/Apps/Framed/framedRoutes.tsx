@@ -1,4 +1,5 @@
 import loadable from "@loadable/component"
+import { getFramedLoginUrl } from "Apps/Framed/Utils/getFramedLoginUrl"
 import { FRAMED_PATHS } from "Apps/Framed/Utils/framedConstants"
 import type { RouteProps } from "System/Router/Route"
 import type { framedRoutes_FramedQuery$data } from "__generated__/framedRoutes_FramedQuery.graphql"
@@ -22,10 +23,6 @@ const FRAMED_QUERY = graphql`
   }
 `
 
-const getLoginUrl = (path: string) => {
-  return `/login?redirectTo=${encodeURIComponent(path)}`
-}
-
 /** The scrolling page and the story slides read the same data */
 const createFramedRoute = ({
   path,
@@ -37,9 +34,10 @@ const createFramedRoute = ({
   return {
     path,
     getComponent: () => FramedApp,
-    onServerSideRender: ({ res }) => {
+    onServerSideRender: ({ req, res }) => {
       if (!res.locals.sd.CURRENT_USER) {
-        res.redirect(getLoginUrl(path))
+        const search = req.originalUrl.split("?")[1] ?? ""
+        res.redirect(getFramedLoginUrl({ path, search }))
       }
     },
     onPreloadJS: () => {
@@ -48,7 +46,9 @@ const createFramedRoute = ({
     query: FRAMED_QUERY,
     render: ({ Component, props, match }) => {
       if (!match.context.user) {
-        throw new RedirectException(getLoginUrl(path))
+        throw new RedirectException(
+          getFramedLoginUrl({ path, search: match.location.search }),
+        )
       }
 
       if (!(Component && props)) return undefined
