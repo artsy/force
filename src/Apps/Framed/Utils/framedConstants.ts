@@ -18,10 +18,11 @@ export const FRAMED_COLORS = {
 } as const
 
 /**
- * The ornate frame around the header, exported from the Figma file
- * (“nocturne-frame-transparent”) at 600 × 658
+ * The ornate frame around the header, from the Figma file
+ * (“nocturne-frame-transparent”): 1800 × 1974, three times the header's
+ * 600 × 658, so it stays sharp on high-density screens
  */
-export const FRAMED_FRAME_IMAGE = "/images/framed/nocturne-frame.png"
+export const FRAMED_FRAME_IMAGE = "/images/framed/nocturne-frame-3x.png"
 
 /** The scrolling page is the default; the story slides have their own page */
 export const FRAMED_PATHS = {
