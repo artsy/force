@@ -1,4 +1,4 @@
-import { Box, type BoxProps, Image } from "@artsy/palette"
+import { Box, type BoxProps } from "@artsy/palette"
 import type { FramedImage } from "Apps/Framed/framedTypes"
 import { RouterLink } from "System/Components/RouterLink"
 import { resize } from "Utils/resizer"
@@ -34,16 +34,22 @@ export const FramedImageBox: React.FC<FramedImageBoxProps> = ({
   const box = (
     <Box bg="mono10" overflow="hidden" flexShrink={0} {...rest}>
       {sized && (
-        <Image
+        // A plain <img>, not Palette’s Image: that one hides itself when it
+        // judges a load failed, and on iOS WebKit it judged loaded story
+        // images failed, leaving them blank
+        <img
           src={sized.src}
           srcSet={sized.srcSet}
           alt={alt}
-          width="100%"
-          height="100%"
-          lazyLoad={isLazy}
+          loading={isLazy ? "lazy" : undefined}
           // Story slides are captured into a picture, which needs CORS images
           crossOrigin="anonymous"
-          style={{ display: "block", objectFit: "cover" }}
+          style={{
+            display: "block",
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+          }}
         />
       )}
     </Box>
