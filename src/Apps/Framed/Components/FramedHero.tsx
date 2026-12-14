@@ -9,6 +9,7 @@ import { FRAMED_COLORS, FRAMED_PATHS } from "Apps/Framed/Utils/framedConstants"
 import type { FramedHeroItem, FramedUser } from "Apps/Framed/framedTypes"
 import { RouterLink } from "System/Components/RouterLink"
 import type * as React from "react"
+import { useFramedStoriesLink } from "Apps/Framed/hooks/useFramedStoriesLink"
 import { useFramedTracking } from "Apps/Framed/hooks/useFramedTracking"
 
 /**
@@ -36,6 +37,7 @@ interface FramedHeroProps {
 export const FramedHero: React.FC<FramedHeroProps> = ({ user, items }) => {
   const greeting = user.firstName ? `Hi ${user.firstName},` : "Hi,"
   const { trackClickedShareButton } = useFramedTracking()
+  const { handleStoriesLinkClick } = useFramedStoriesLink()
 
   return (
     <FramedBand band={FRAMED_COLORS.ink}>
@@ -122,8 +124,9 @@ export const FramedHero: React.FC<FramedHeroProps> = ({ user, items }) => {
           // @ts-ignore -- Palette's Button doesn't type polymorphic `as` props
           as={RouterLink}
           to={FRAMED_PATHS.stories}
-          onClick={() => {
+          onClick={(event: React.MouseEvent) => {
             trackClickedShareButton(ContextModule.framedHeader)
+            handleStoriesLinkClick(event)
           }}
           variant="primaryWhite"
           size="large"
