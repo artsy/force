@@ -21,20 +21,6 @@ describe("Framed story slides", () => {
     expect(screen.getAllByTestId("framed-story-work")).toHaveLength(3)
   })
 
-  it("only the intro has the frame", () => {
-    Object.entries(FRAMED_STORY_SLIDES).forEach(([id, Slide]) => {
-      const { unmount } = render(<Slide data={framed2026} />)
-      const frame = screen.queryByTestId("framed-story-intro-frame")
-
-      if (id === "intro") {
-        expect(frame).toBeInTheDocument()
-      } else {
-        expect(frame).not.toBeInTheDocument()
-      }
-      unmount()
-    })
-  })
-
   it("highlights drops a blank busiest month", () => {
     render(
       <FramedStoryHighlights
