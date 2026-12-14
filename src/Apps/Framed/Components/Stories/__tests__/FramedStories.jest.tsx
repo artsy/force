@@ -65,6 +65,35 @@ describe("FramedStories", () => {
     )
   })
 
+  it("in the app, the backdrop takes the current slide’s colour", () => {
+    render(
+      <SystemContextProvider isEigen>
+        <FramedStories data={framed2026} />
+      </SystemContextProvider>,
+    )
+    const backdrop = () => {
+      return getComputedStyle(screen.getByTestId("framed-stories")).backgroundColor
+    }
+
+    // Intro: ink
+    expect(backdrop()).toBe("rgb(26, 26, 26)")
+
+    fireEvent.click(screen.getByRole("button", { name: "Next slide" }))
+
+    // Highlights: cream
+    expect(backdrop()).toBe("rgb(255, 252, 233)")
+  })
+
+  it("on the web, the backdrop stays ink behind every slide", () => {
+    render(<FramedStories data={framed2026} />)
+
+    fireEvent.click(screen.getByRole("button", { name: "Next slide" }))
+
+    expect(
+      getComputedStyle(screen.getByTestId("framed-stories")).backgroundColor,
+    ).toBe("rgb(26, 26, 26)")
+  })
+
   it("on the web, centres the slide on the screen", () => {
     render(<FramedStories data={framed2026} />)
 

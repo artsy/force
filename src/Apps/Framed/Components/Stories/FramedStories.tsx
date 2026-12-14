@@ -9,6 +9,7 @@ import {
 import { FramedStoryFrame } from "Apps/Framed/Components/Stories/FramedStoryFrame"
 import {
   FRAMED_STORY_DARK_SLIDES,
+  FRAMED_STORY_SLIDE_BACKGROUNDS,
   FRAMED_STORY_SLIDES,
 } from "Apps/Framed/Components/Stories/Slides/framedStorySlides"
 import { FRAMED_COLORS, FRAMED_PATHS } from "Apps/Framed/Utils/framedConstants"
@@ -137,7 +138,9 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
       right={0}
       bottom={0}
       zIndex={1000}
-      bg={FRAMED_COLORS.ink}
+      // In the app the slide fills the web view's height, so the backdrop
+      // shows at the sides; in the slide's colour it reads as one surface
+      bg={isEigen ? FRAMED_STORY_SLIDE_BACKGROUNDS[slideId] : FRAMED_COLORS.ink}
       justifyContent="center"
       // In the app, the slide starts right under the app’s own header
       alignItems={isEigen ? "flex-start" : "center"}
