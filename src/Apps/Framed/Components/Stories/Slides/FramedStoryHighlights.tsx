@@ -1,5 +1,6 @@
 import { Box, Flex, Text } from "@artsy/palette"
 import { FramedCountUp } from "Apps/Framed/Components/FramedCountUp"
+import { useFramedStoryCapture } from "Apps/Framed/Components/Stories/FramedStoryCaptureContext"
 import { FramedStoryCanvas } from "Apps/Framed/Components/Stories/FramedStoryCanvas"
 import { formatFramedCount } from "Apps/Framed/Utils/formatFramedCount"
 import { FRAMED_COLORS } from "Apps/Framed/Utils/framedConstants"
@@ -14,6 +15,7 @@ export const FramedStoryHighlights: React.FC<FramedStoryHighlightsProps> = ({
   data,
 }) => {
   const { user } = data
+  const { isCapturing } = useFramedStoryCapture()
 
   const stats = [
     {
@@ -58,7 +60,12 @@ export const FramedStoryHighlights: React.FC<FramedStoryHighlightsProps> = ({
                 color={FRAMED_COLORS.deepBlue}
                 style={{ letterSpacing: "-2px", whiteSpace: "nowrap" }}
               >
-                <FramedCountUp display={stat.value} />
+                {/* A picture taken mid-count would show the wrong number */}
+                {isCapturing ? (
+                  stat.value
+                ) : (
+                  <FramedCountUp display={stat.value} />
+                )}
               </Text>
               <Text variant="md">{stat.label}</Text>
             </Box>

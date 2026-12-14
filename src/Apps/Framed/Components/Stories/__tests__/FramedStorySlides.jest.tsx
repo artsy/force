@@ -1,5 +1,6 @@
 import { act, render, screen, within } from "@testing-library/react"
 import { FramedStoryFrame } from "Apps/Framed/Components/Stories/FramedStoryFrame"
+import { FramedStoryCaptureContext } from "Apps/Framed/Components/Stories/FramedStoryCaptureContext"
 import { FRAMED_STORY_SLIDES } from "Apps/Framed/Components/Stories/Slides/framedStorySlides"
 import { FramedStoryGalleryWall } from "Apps/Framed/Components/Stories/Slides/FramedStoryGalleryWall"
 import { FramedStoryHighlights } from "Apps/Framed/Components/Stories/Slides/FramedStoryHighlights"
@@ -34,6 +35,22 @@ describe("Framed story slides", () => {
     expect(
       screen.getByText("artworks viewed, and counting")
     ).toBeInTheDocument()
+  })
+
+  it("highlights shows final numbers, not the count-up, while a picture is made", () => {
+    render(
+      <FramedStoryCaptureContext.Provider value={{ isCapturing: true }}>
+        <FramedStoryHighlights
+          data={{
+            ...framed2026,
+            user: { ...framed2026.user, artworksViewed: 1284 },
+          }}
+        />
+      </FramedStoryCaptureContext.Provider>
+    )
+
+    expect(screen.queryByTestId("framed-count-up")).not.toBeInTheDocument()
+    expect(screen.getByText("1,284")).toBeInTheDocument()
   })
 
   it("top artist shows the name and nationality", () => {

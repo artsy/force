@@ -8,6 +8,7 @@ import {
   Spinner,
   useToasts,
 } from "@artsy/palette"
+import { FramedStoryCaptureContext } from "Apps/Framed/Components/Stories/FramedStoryCaptureContext"
 import { FramedStoriesProgress } from "Apps/Framed/Components/Stories/FramedStoriesProgress"
 import { FramedStoryFrame } from "Apps/Framed/Components/Stories/FramedStoryFrame"
 import { FramedStoryIntro } from "Apps/Framed/Components/Stories/Slides/FramedStoryIntro"
@@ -127,24 +128,28 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
         </Flex>
 
         <Box position="relative" style={{ pointerEvents: "none" }}>
-          <FramedStoryFrame ref={slideRef}>
-            {slideId === "nextYear" ? (
-              <FramedStoryNextYear data={data}>
-                <Button
-                  variant="primaryBlack"
-                  size="large"
-                  loading={isSharing}
-                  onClick={() => {
-                    handleShare({ node: introRef.current, position: 1 })
-                  }}
-                >
-                  Share your year
-                </Button>
-              </FramedStoryNextYear>
-            ) : (
-              <Slide data={data} />
-            )}
-          </FramedStoryFrame>
+          <FramedStoryCaptureContext.Provider
+            value={{ isCapturing: isSharing }}
+          >
+            <FramedStoryFrame ref={slideRef}>
+              {slideId === "nextYear" ? (
+                <FramedStoryNextYear data={data}>
+                  <Button
+                    variant="primaryBlack"
+                    size="large"
+                    loading={isSharing}
+                    onClick={() => {
+                      handleShare({ node: introRef.current, position: 1 })
+                    }}
+                  >
+                    Share your year
+                  </Button>
+                </FramedStoryNextYear>
+              ) : (
+                <Slide data={data} />
+              )}
+            </FramedStoryFrame>
+          </FramedStoryCaptureContext.Provider>
         </Box>
 
         <Flex
