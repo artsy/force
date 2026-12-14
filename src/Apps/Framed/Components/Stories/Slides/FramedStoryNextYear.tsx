@@ -54,7 +54,12 @@ export const FramedStoryNextYear: React.FC<FramedStoryNextYearProps> = ({
         </>
       )}
 
-      <Box mt={4} data-framed-share="exclude">
+      <Box
+        mt={4}
+        data-framed-share="exclude"
+        // The stories view lets taps through the slide; its buttons take them
+        style={{ pointerEvents: "auto" }}
+      >
         <Flex flexDirection="column" alignItems="center" gap={1}>
           <Button
             // @ts-ignore -- Palette's Button doesn't type polymorphic `as` props
