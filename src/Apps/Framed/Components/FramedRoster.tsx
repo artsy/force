@@ -74,7 +74,7 @@ export const FramedRoster: React.FC<FramedRosterProps> = ({
                   ? framedAlt(featureArtwork)
                   : `Artwork by ${topArtist.name}`
               }
-              crop={{ width: 335, height: 340 }}
+              maxSize={{ width: 600, height: 340 }}
               width="100%"
               height={[320, 340]}
             />
@@ -122,7 +122,7 @@ export const FramedRoster: React.FC<FramedRosterProps> = ({
                 image={artist.image}
                 alt={`Artwork by ${artist.name}`}
                 href={artist.href}
-                crop={{ width: 170, height: 212 }}
+                maxSize={{ width: 187, height: 212 }}
                 width="100%"
                 height={[130, 212]}
               />

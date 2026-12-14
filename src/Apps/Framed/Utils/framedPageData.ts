@@ -147,7 +147,7 @@ const ARTWORK_FRAGMENT = graphql`
     isInquireable
     href
     image {
-      url(version: ["larger", "large"])
+      url(version: ["main", "normalized", "larger", "large"])
       aspectRatio
       width
       height

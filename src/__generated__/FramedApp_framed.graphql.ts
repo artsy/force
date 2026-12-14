@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a9f5fbd8f482550a42a5cf6cd56d9bee>>
+ * @generated SignedSource<<e75128a3b24373513ffa9dd3de588e94>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -177,6 +177,8 @@ v3 = [
                 "kind": "Literal",
                 "name": "version",
                 "value": [
+                  "main",
+                  "normalized",
                   "larger",
                   "large"
                 ]
@@ -184,7 +186,7 @@ v3 = [
             ],
             "kind": "ScalarField",
             "name": "url",
-            "storageKey": "url(version:[\"larger\",\"large\"])"
+            "storageKey": "url(version:[\"main\",\"normalized\",\"larger\",\"large\"])"
           },
           {
             "alias": null,

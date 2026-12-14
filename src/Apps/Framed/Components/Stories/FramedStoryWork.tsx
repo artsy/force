@@ -33,7 +33,7 @@ export const FramedStoryWork: React.FC<FramedStoryWorkProps> = ({
         <FramedImageBox
           image={image}
           alt={alt}
-          crop={{ width: width - 22, height: height - 22 }}
+          maxSize={{ width: width - 22, height: height - 22 }}
           width="100%"
           height={height - 22}
           isLazy={false}

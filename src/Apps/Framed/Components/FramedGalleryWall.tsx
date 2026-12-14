@@ -144,7 +144,7 @@ const FramedGalleryWallEntry: React.FC<FramedGalleryWallEntryProps> = ({
             image={image}
             alt={framedAlt(artwork)}
             href={href}
-            crop={{ width: 335, height: 280 }}
+            maxSize={{ width: 576, height: 280 }}
             width="100%"
             height={[280, 212]}
           />

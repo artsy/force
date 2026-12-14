@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<70dc6ea5bd2757e0acdccb9f5689b7c2>>
+ * @generated SignedSource<<5dd271b12525313563e152ea03f223f6>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -153,6 +153,8 @@ v5 = [
             "kind": "Literal",
             "name": "version",
             "value": [
+              "main",
+              "normalized",
               "larger",
               "large"
             ]
@@ -160,7 +162,7 @@ v5 = [
         ],
         "kind": "ScalarField",
         "name": "url",
-        "storageKey": "url(version:[\"larger\",\"large\"])"
+        "storageKey": "url(version:[\"main\",\"normalized\",\"larger\",\"large\"])"
       },
       {
         "alias": null,
@@ -513,7 +515,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "f83b8b20e09d29e78049e90aa6d2f2e3",
+    "cacheID": "b3a4ebcebe8f143e1d34422bc7f9c8b6",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -781,7 +783,7 @@ return {
     },
     "name": "FramedAppTestQuery",
     "operationKind": "query",
-    "text": "query FramedAppTestQuery {\n  me {\n    framed(year: 2026) {\n      ...FramedApp_framed\n    }\n    id\n  }\n}\n\nfragment FramedApp_framed on Framed {\n  firstName\n  topMedium\n  hasPersonalRecommendations\n  stats {\n    artworksViewed\n    artistsEngaged\n    activeDays\n    busiestMonth\n  }\n  hero {\n    artwork {\n      ...framedPageData_artwork\n      id\n    }\n    artist {\n      ...framedPageData_artist\n      id\n    }\n  }\n  topArtist {\n    ...framedPageData_artist\n    id\n  }\n  newArtists {\n    ...framedPageData_artist\n    id\n  }\n  wall {\n    firstDiscovery {\n      ...framedPageData_artwork\n      id\n    }\n    newestAddition {\n      ...framedPageData_artwork\n      id\n    }\n    centerpiece {\n      ...framedPageData_artwork\n      id\n    }\n    commonThread {\n      ...framedPageData_artwork\n      id\n    }\n  }\n  recommendations {\n    ...framedPageData_artwork\n    id\n  }\n}\n\nfragment framedPageData_artist on Artist {\n  slug\n  name\n  nationality\n  href\n  coverArtwork {\n    ...framedPageData_artwork\n    id\n  }\n}\n\nfragment framedPageData_artwork on Artwork {\n  slug\n  title\n  date\n  artistNames\n  partner {\n    name\n    id\n  }\n  saleMessage\n  isSold\n  isForSale\n  isAcquireable\n  isOfferable\n  isInquireable\n  href\n  image {\n    url(version: [\"larger\", \"large\"])\n    aspectRatio\n    width\n    height\n  }\n}\n"
+    "text": "query FramedAppTestQuery {\n  me {\n    framed(year: 2026) {\n      ...FramedApp_framed\n    }\n    id\n  }\n}\n\nfragment FramedApp_framed on Framed {\n  firstName\n  topMedium\n  hasPersonalRecommendations\n  stats {\n    artworksViewed\n    artistsEngaged\n    activeDays\n    busiestMonth\n  }\n  hero {\n    artwork {\n      ...framedPageData_artwork\n      id\n    }\n    artist {\n      ...framedPageData_artist\n      id\n    }\n  }\n  topArtist {\n    ...framedPageData_artist\n    id\n  }\n  newArtists {\n    ...framedPageData_artist\n    id\n  }\n  wall {\n    firstDiscovery {\n      ...framedPageData_artwork\n      id\n    }\n    newestAddition {\n      ...framedPageData_artwork\n      id\n    }\n    centerpiece {\n      ...framedPageData_artwork\n      id\n    }\n    commonThread {\n      ...framedPageData_artwork\n      id\n    }\n  }\n  recommendations {\n    ...framedPageData_artwork\n    id\n  }\n}\n\nfragment framedPageData_artist on Artist {\n  slug\n  name\n  nationality\n  href\n  coverArtwork {\n    ...framedPageData_artwork\n    id\n  }\n}\n\nfragment framedPageData_artwork on Artwork {\n  slug\n  title\n  date\n  artistNames\n  partner {\n    name\n    id\n  }\n  saleMessage\n  isSold\n  isForSale\n  isAcquireable\n  isOfferable\n  isInquireable\n  href\n  image {\n    url(version: [\"main\", \"normalized\", \"larger\", \"large\"])\n    aspectRatio\n    width\n    height\n  }\n}\n"
   }
 };
 })();

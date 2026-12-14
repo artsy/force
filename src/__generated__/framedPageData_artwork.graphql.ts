@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7684f01aea02780f16357dd5bffa37e4>>
+ * @generated SignedSource<<4ae104aa3b18e8d42f14f28c9aead2b7>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -43,6 +43,6 @@ const node: ReaderInlineDataFragment = {
   "name": "framedPageData_artwork"
 };
 
-(node as any).hash = "080ed5aa03dd01e15a14a273e1dfa9e4";
+(node as any).hash = "d9ce0206cb35b255fbde7ce2fc458627";
 
 export default node;

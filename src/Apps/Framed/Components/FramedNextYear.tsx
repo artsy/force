@@ -89,7 +89,7 @@ const FramedNextYearArtwork: React.FC<FramedNextYearArtworkProps> = ({
         image={image}
         alt={framedAlt(artwork)}
         href={href}
-        crop={{ width: 168, height: 205 }}
+        maxSize={{ width: 187, height: 205 }}
         width="100%"
         height={[130, 205]}
       />

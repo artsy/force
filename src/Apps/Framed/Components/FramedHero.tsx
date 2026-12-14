@@ -15,9 +15,9 @@ import type * as React from "react"
  * width / height.
  */
 const SLOTS = [
-  { width: "23.3%", ratio: "94 / 141", crop: [188, 282] },
-  { width: "28.3%", ratio: "114 / 143", crop: [228, 286] },
-  { width: "28.5%", ratio: "1 / 1", crop: [230, 230] },
+  { width: "23.3%", ratio: "94 / 141", maxSize: [188, 282] },
+  { width: "28.3%", ratio: "114 / 143", maxSize: [228, 286] },
+  { width: "28.5%", ratio: "1 / 1", maxSize: [230, 230] },
 ] as const
 
 interface FramedHeroProps {
@@ -105,7 +105,7 @@ export const FramedHero: React.FC<FramedHeroProps> = ({ user, items }) => {
                   image={image}
                   alt={alt}
                   href={href}
-                  crop={{ width: slot.crop[0], height: slot.crop[1] }}
+                  maxSize={{ width: slot.maxSize[0], height: slot.maxSize[1] }}
                   width="100%"
                   isLazy={false}
                   style={{ aspectRatio: slot.ratio }}
