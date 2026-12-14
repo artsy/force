@@ -1,4 +1,4 @@
-import { Box, Button, Flex, Text } from "@artsy/palette"
+import { Box, Button, CSSGrid, Text } from "@artsy/palette"
 import { FramedStoryCanvas } from "Apps/Framed/Components/Stories/FramedStoryCanvas"
 import { FramedStoryWork } from "Apps/Framed/Components/Stories/FramedStoryWork"
 import { framedAlt } from "Apps/Framed/Utils/framedAlt"
@@ -19,7 +19,8 @@ export const FramedStoryNextYear: React.FC<FramedStoryNextYearProps> = ({
   const { intro, buttonLabel, buttonHref } = getFramedNextYearCopy(
     hasPersonalRecommendations
   )
-  const works = recommendations.slice(0, 3)
+  // Two rows of three
+  const works = recommendations.slice(0, 6)
 
   return (
     <FramedStoryCanvas bg={FRAMED_COLORS.cream}>
@@ -32,7 +33,13 @@ export const FramedStoryNextYear: React.FC<FramedStoryNextYearProps> = ({
           <Text variant="md" mt={2} maxWidth={420}>
             {intro}
           </Text>
-          <Flex gap="20px" mt={4}>
+          <CSSGrid
+            mt={4}
+            gridTemplateColumns="repeat(3, 140px)"
+            justifyContent="center"
+            gridColumnGap="20px"
+            gridRowGap="20px"
+          >
             {works.map(artwork => {
               return (
                 <FramedStoryWork
@@ -40,14 +47,14 @@ export const FramedStoryNextYear: React.FC<FramedStoryNextYearProps> = ({
                   image={artwork.image}
                   alt={framedAlt(artwork)}
                   width={140}
-                  height={190}
+                  height={150}
                   mat="mono0"
                   artist={artwork.artistNames}
                   title={artwork.title}
                 />
               )
             })}
-          </Flex>
+          </CSSGrid>
         </>
       )}
 

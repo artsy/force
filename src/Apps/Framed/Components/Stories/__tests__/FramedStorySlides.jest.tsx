@@ -140,6 +140,19 @@ describe("Framed story slides", () => {
     expect(excluded).toContainElement(link)
   })
 
+  it("next year shows up to six works", () => {
+    const [first] = framed2026.recommendations
+    const recommendations = Array.from({ length: 7 }).map((_, index) => {
+      return { ...first, slug: `rec-${index}`, title: `Work ${index}` }
+    })
+
+    render(<FramedStoryNextYear data={{ ...framed2026, recommendations }} />)
+
+    expect(screen.getAllByTestId("framed-story-work")).toHaveLength(6)
+    expect(screen.getByText("Work 5")).toBeInTheDocument()
+    expect(screen.queryByText("Work 6")).not.toBeInTheDocument()
+  })
+
   it("every slide carries the artsy.net watermark", () => {
     Object.values(FRAMED_STORY_SLIDES).forEach(Slide => {
       const { unmount } = render(<Slide data={framed2026} />)
