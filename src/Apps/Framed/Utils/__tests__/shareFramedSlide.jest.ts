@@ -1,4 +1,7 @@
-import { shareFramedSlide } from "Apps/Framed/Utils/shareFramedSlide"
+import {
+  canShareFramedFiles,
+  shareFramedSlide,
+} from "Apps/Framed/Utils/shareFramedSlide"
 import { toBlob } from "html-to-image"
 
 jest.mock("html-to-image", () => ({ toBlob: jest.fn() }))
@@ -45,6 +48,33 @@ describe("shareFramedSlide", () => {
     const [{ files }] = share.mock.calls[0]
     expect(files[0].name).toBe("artsy-framed-2026-3.png")
     expect(files[0].type).toBe("image/png")
+  })
+
+  it("downloads when asked to, even if the browser can share", async () => {
+    const share = jest.fn().mockResolvedValue(undefined)
+    setNavigator({ canShare: () => true, share })
+    const click = jest
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => {})
+
+    const result = await shareFramedSlide({
+      node,
+      position: 2,
+      method: "download",
+    })
+
+    expect(result).toBe("downloaded")
+    expect(share).not.toHaveBeenCalled()
+    expect(click).toHaveBeenCalled()
+    click.mockRestore()
+  })
+
+  it("knows whether the browser can share image files", () => {
+    setNavigator({ canShare: undefined })
+    expect(canShareFramedFiles()).toBe(false)
+
+    setNavigator({ canShare: () => true })
+    expect(canShareFramedFiles()).toBe(true)
   })
 
   it("downloads when the browser cannot share files", async () => {

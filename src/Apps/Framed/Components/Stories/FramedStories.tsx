@@ -1,6 +1,6 @@
 import CloseIcon from "@artsy/icons/CloseIcon"
 import ShareIcon from "@artsy/icons/ShareIcon"
-import { Box, Clickable, Flex, Spinner, useToasts } from "@artsy/palette"
+import { Box, Clickable, Flex, Spinner, Text, useToasts } from "@artsy/palette"
 import { FramedStoryCaptureContext } from "Apps/Framed/Components/Stories/FramedStoryCaptureContext"
 import { FramedStoriesProgress } from "Apps/Framed/Components/Stories/FramedStoriesProgress"
 import { FramedStoryFrame } from "Apps/Framed/Components/Stories/FramedStoryFrame"
@@ -10,14 +10,21 @@ import {
 } from "Apps/Framed/Components/Stories/Slides/framedStorySlides"
 import { FRAMED_COLORS, FRAMED_PATHS } from "Apps/Framed/Utils/framedConstants"
 import { getFramedStorySlides } from "Apps/Framed/Utils/getFramedStorySlides"
-import { shareFramedSlide } from "Apps/Framed/Utils/shareFramedSlide"
+import {
+  canShareFramedFiles,
+  shareFramedSlide,
+} from "Apps/Framed/Utils/shareFramedSlide"
 import type { FramedPageData } from "Apps/Framed/framedTypes"
 import { useFramedStoryNavigation } from "Apps/Framed/hooks/useFramedStoryNavigation"
 import { RouterLink } from "System/Components/RouterLink"
 import { useEffect, useRef, useState } from "react"
 import type * as React from "react"
+import styled from "styled-components"
 
 const SHARE_ERROR = "Sorry, we couldn’t make your picture. Please try again."
+const ICON_SIZE = 24
+
+type ShareStatus = "idle" | "choosing" | "sharing"
 
 export interface FramedStoriesProps {
   data: FramedPageData
@@ -31,7 +38,13 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
 
   const slideRef = useRef<HTMLDivElement>(null)
   const isSharingRef = useRef(false)
-  const [shareStatus, setShareStatus] = useState<"idle" | "sharing">("idle")
+  const [shareStatus, setShareStatus] = useState<ShareStatus>("idle")
+  // Read after mount: the server can't know what the browser supports
+  const [canShare, setCanShare] = useState(false)
+
+  useEffect(() => {
+    setCanShare(canShareFramedFiles())
+  }, [])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -46,13 +59,21 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
     }
   }, [next, previous])
 
-  const handleShare = async ({
-    node,
-    position,
-  }: {
-    node: HTMLElement | null
-    position: number
-  }) => {
+  const handleShareButton = () => {
+    if (shareStatus === "sharing") return
+
+    if (shareStatus === "choosing") {
+      setShareStatus("idle")
+      resume()
+      return
+    }
+
+    setShareStatus("choosing")
+    pause()
+  }
+
+  const handleShare = async (method: "share" | "download") => {
+    const node = slideRef.current
     // A ref, not state: a second tap can land before the re-render
     if (!node || isSharingRef.current) return
 
@@ -61,7 +82,7 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
     pause()
 
     try {
-      await shareFramedSlide({ node, position })
+      await shareFramedSlide({ node, position: index + 1, method })
     } catch (error) {
       console.error("[framed] sharing a slide failed", error)
       sendToast({ variant: "error", message: SHARE_ERROR })
@@ -93,12 +114,7 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
       justifyContent="center"
       alignItems="center"
     >
-      <Box
-        position="relative"
-        width="100%"
-        maxWidth={540}
-        maxHeight="100%"
-        style={{ aspectRatio: "540 / 960" }}
+      <SlideArea
         onPointerDown={pause}
         onPointerUp={resume}
         onPointerLeave={resume}
@@ -152,26 +168,84 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
           />
           <Flex justifyContent="flex-end" alignItems="center" gap={1}>
             <Clickable
-              aria-label="Share this slide"
+              aria-label="Share or download this slide"
+              aria-expanded={shareStatus === "choosing"}
               disabled={isSharing}
-              onClick={() => {
-                handleShare({ node: slideRef.current, position: index + 1 })
-              }}
+              p={0.5}
+              onClick={handleShareButton}
             >
               {isSharing ? (
-                <Box position="relative" width={18} height={18}>
+                <Box position="relative" width={ICON_SIZE} height={ICON_SIZE}>
                   <Spinner size="small" color={controlsColor} />
                 </Box>
               ) : (
-                <ShareIcon fill={controlsColor} />
+                <ShareIcon
+                  width={ICON_SIZE}
+                  height={ICON_SIZE}
+                  fill={controlsColor}
+                />
               )}
             </Clickable>
             <RouterLink to={FRAMED_PATHS.page} aria-label="Close">
-              <CloseIcon fill={controlsColor} />
+              <Box p={0.5}>
+                <CloseIcon
+                  width={ICON_SIZE}
+                  height={ICON_SIZE}
+                  fill={controlsColor}
+                />
+              </Box>
             </RouterLink>
           </Flex>
+
+          {shareStatus === "choosing" && (
+            <Flex
+              alignSelf="flex-end"
+              flexDirection="column"
+              bg="mono0"
+              color="mono100"
+              py={1}
+              minWidth={200}
+              style={{ boxShadow: "0 2px 10px rgba(0, 0, 0, 0.2)" }}
+            >
+              {/* Only phones and some browsers can hand an image to the share
+                  sheet (and from there to Instagram, WhatsApp and so on) */}
+              {canShare && (
+                <Clickable
+                  px={2}
+                  py={1}
+                  textAlign="left"
+                  onClick={() => {
+                    handleShare("share")
+                  }}
+                >
+                  <Text variant="sm">Share…</Text>
+                </Clickable>
+              )}
+              <Clickable
+                px={2}
+                py={1}
+                textAlign="left"
+                onClick={() => {
+                  handleShare("download")
+                }}
+              >
+                <Text variant="sm">Download image</Text>
+              </Clickable>
+            </Flex>
+          )}
         </Flex>
-      </Box>
+      </SlideArea>
     </Flex>
   )
 }
+
+/**
+ * As wide as it can be while the whole 9:16 slide still fits the screen, up
+ * to 540px. `dvh` follows a phone's browser bars; `vh` covers older browsers.
+ */
+const SlideArea = styled.div`
+  position: relative;
+  aspect-ratio: 540 / 960;
+  width: min(100vw, 540px, calc(100vh * 9 / 16));
+  width: min(100vw, 540px, calc(100dvh * 9 / 16));
+`

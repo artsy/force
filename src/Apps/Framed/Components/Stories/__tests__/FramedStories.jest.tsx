@@ -1,9 +1,13 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { FramedStories } from "Apps/Framed/Components/Stories/FramedStories"
-import { shareFramedSlide } from "Apps/Framed/Utils/shareFramedSlide"
+import {
+  canShareFramedFiles,
+  shareFramedSlide,
+} from "Apps/Framed/Utils/shareFramedSlide"
 import { framed2026 } from "Apps/Framed/framedFixture"
 
 jest.mock("Apps/Framed/Utils/shareFramedSlide", () => ({
+  canShareFramedFiles: jest.fn(),
   shareFramedSlide: jest.fn(),
 }))
 
@@ -14,6 +18,12 @@ jest.mock("@artsy/palette", () => ({
 }))
 
 const mockShare = shareFramedSlide as jest.Mock
+const mockCanShare = canShareFramedFiles as jest.Mock
+const SHARE_BUTTON = { name: "Share or download this slide" }
+
+const openShareMenu = () => {
+  fireEvent.click(screen.getByRole("button", SHARE_BUTTON))
+}
 
 const currentPosition = () => {
   return screen.getByTestId("framed-stories").dataset.position
@@ -23,6 +33,7 @@ describe("FramedStories", () => {
   beforeEach(() => {
     mockShare.mockReset()
     mockShare.mockResolvedValue("shared")
+    mockCanShare.mockReturnValue(true)
     mockSendToast.mockReset()
     jest.spyOn(console, "error").mockImplementation(() => {})
   })
@@ -55,16 +66,71 @@ describe("FramedStories", () => {
     expect(currentPosition()).toBe("2")
   })
 
-  it("share captures the current slide at its position", async () => {
+  it("the share button offers Share and Download", () => {
+    render(<FramedStories data={framed2026} />)
+
+    openShareMenu()
+
+    expect(screen.getByRole("button", { name: "Share…" })).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Download image" })
+    ).toBeInTheDocument()
+  })
+
+  it("only offers Download when the browser can’t share images", () => {
+    mockCanShare.mockReturnValue(false)
+    render(<FramedStories data={framed2026} />)
+
+    openShareMenu()
+
+    expect(screen.queryByRole("button", { name: "Share…" })).toBeNull()
+    expect(
+      screen.getByRole("button", { name: "Download image" })
+    ).toBeInTheDocument()
+  })
+
+  it("Download saves the current slide", async () => {
     render(<FramedStories data={framed2026} />)
 
     fireEvent.click(screen.getByRole("button", { name: "Next slide" }))
-    fireEvent.click(screen.getByRole("button", { name: "Share this slide" }))
+    openShareMenu()
+    fireEvent.click(screen.getByRole("button", { name: "Download image" }))
 
     expect(mockShare).toHaveBeenCalledWith(
-      expect.objectContaining({ position: 2 })
+      expect.objectContaining({ position: 2, method: "download" })
     )
-    await screen.findByRole("button", { name: "Share this slide" })
+    await waitFor(() => {
+      expect(screen.getByRole("button", SHARE_BUTTON)).toBeEnabled()
+    })
+  })
+
+  it("Share opens the share sheet with the current slide", async () => {
+    render(<FramedStories data={framed2026} />)
+
+    openShareMenu()
+    fireEvent.click(screen.getByRole("button", { name: "Share…" }))
+
+    expect(mockShare).toHaveBeenCalledWith(
+      expect.objectContaining({ position: 1, method: "share" })
+    )
+    await waitFor(() => {
+      expect(screen.getByRole("button", SHARE_BUTTON)).toBeEnabled()
+    })
+  })
+
+  it("uses bigger share and close icons", () => {
+    render(<FramedStories data={framed2026} />)
+
+    const shareIcon = screen
+      .getByRole("button", SHARE_BUTTON)
+      .querySelector("svg")
+    const closeIcon = screen
+      .getByRole("link", { name: "Close" })
+      .querySelector("svg")
+
+    // The icons draw their SVG at 100% inside a box of the given size
+    expect(getComputedStyle(shareIcon!.parentElement!).width).toBe("24px")
+    expect(getComputedStyle(closeIcon!.parentElement!).width).toBe("24px")
   })
 
   it("has no Share your year button on the last slide", () => {
@@ -80,14 +146,16 @@ describe("FramedStories", () => {
     ).not.toBeInTheDocument()
   })
 
-  it("ignores a second share tap while sharing", () => {
+  it("ignores the share button while a picture is being made", () => {
     mockShare.mockReturnValue(new Promise(() => {}))
     render(<FramedStories data={framed2026} />)
 
-    const share = screen.getByRole("button", { name: "Share this slide" })
-    fireEvent.click(share)
-    fireEvent.click(share)
+    openShareMenu()
+    fireEvent.click(screen.getByRole("button", { name: "Download image" }))
+    openShareMenu()
 
+    expect(screen.getByRole("button", SHARE_BUTTON)).toBeDisabled()
+    expect(screen.queryByRole("button", { name: "Download image" })).toBeNull()
     expect(mockShare).toHaveBeenCalledTimes(1)
   })
 
@@ -95,15 +163,17 @@ describe("FramedStories", () => {
     mockShare.mockRejectedValue(new Error("capture failed"))
     render(<FramedStories data={framed2026} />)
 
-    fireEvent.click(screen.getByRole("button", { name: "Share this slide" }))
-    await screen.findByRole("button", { name: "Share this slide" })
+    openShareMenu()
+    fireEvent.click(screen.getByRole("button", { name: "Download image" }))
 
-    expect(mockSendToast).toHaveBeenCalledWith(
-      expect.objectContaining({
-        variant: "error",
-        message: "Sorry, we couldn’t make your picture. Please try again.",
-      })
-    )
+    await waitFor(() => {
+      expect(mockSendToast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          variant: "error",
+          message: "Sorry, we couldn’t make your picture. Please try again.",
+        })
+      )
+    })
   })
 
   it("uses white controls on dark slides and black ones on light slides", () => {

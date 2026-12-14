@@ -10,6 +10,8 @@ interface ShareFramedSlideParams {
   node: HTMLElement
   /** 1-based position of the slide, used in the file name */
   position: number
+  /** The share sheet (where the browser supports it) or a download */
+  method?: "share" | "download"
 }
 
 const PIXEL_RATIO = 2
@@ -23,6 +25,7 @@ const SHARE_TITLE = "My 2026, Framed on Artsy"
 export const shareFramedSlide = async ({
   node,
   position,
+  method = "share",
 }: ShareFramedSlideParams): Promise<ShareFramedSlideResult> => {
   await waitForImages(node)
 
@@ -51,7 +54,7 @@ export const shareFramedSlide = async ({
     type: "image/png",
   })
 
-  if (navigator.canShare?.({ files: [file] })) {
+  if (method === "share" && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: SHARE_TITLE })
       return "shared"
@@ -65,6 +68,14 @@ export const shareFramedSlide = async ({
 
   download(file)
   return "downloaded"
+}
+
+/** Whether the browser can hand an image to the share sheet (most phones) */
+export const canShareFramedFiles = (): boolean => {
+  if (typeof navigator === "undefined" || !navigator.canShare) return false
+
+  const probe = new File([""], "artsy-framed-2026.png", { type: "image/png" })
+  return navigator.canShare({ files: [probe] })
 }
 
 /** Buttons and other controls are marked so they stay out of the picture */
