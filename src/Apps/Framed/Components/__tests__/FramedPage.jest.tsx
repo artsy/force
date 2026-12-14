@@ -122,6 +122,22 @@ describe("FramedPage", () => {
     )
   })
 
+  it("shows only three works in On to 2027, even when given six", () => {
+    const [first] = framed2026.recommendations
+    const recommendations = Array.from({ length: 6 }).map((_, index) => {
+      return { ...first, slug: `rec-${index}`, title: `Work ${index}` }
+    })
+
+    render(
+      <HeadProvider>
+        <FramedPage data={{ ...framed2026, recommendations }} />
+      </HeadProvider>
+    )
+
+    expect(screen.getByText("Work 2")).toBeInTheDocument()
+    expect(screen.queryByText("Work 3")).not.toBeInTheDocument()
+  })
+
   it("hides the rail when there are no recommendations", () => {
     render(
       <HeadProvider>
