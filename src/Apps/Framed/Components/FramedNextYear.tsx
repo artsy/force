@@ -3,11 +3,8 @@ import { FramedBand } from "Apps/Framed/Components/FramedBand"
 import { FramedImageBox } from "Apps/Framed/Components/FramedImageBox"
 import { FramedTextLink } from "Apps/Framed/Components/FramedTextLink"
 import { framedAlt } from "Apps/Framed/Utils/framedAlt"
-import {
-  FRAMED_LINKS,
-  SECTION_GAP,
-  SECTION_PADDING,
-} from "Apps/Framed/Utils/framedConstants"
+import { getFramedNextYearCopy } from "Apps/Framed/Utils/getFramedNextYearCopy"
+import { SECTION_GAP, SECTION_PADDING } from "Apps/Framed/Utils/framedConstants"
 import {
   getFramedRecommendationAction,
   isFramedArtworkUnavailable,
@@ -26,7 +23,9 @@ export const FramedNextYear: React.FC<FramedNextYearProps> = ({
   artworks,
   hasPersonalRecommendations,
 }) => {
-  const { intro, buttonLabel, buttonHref } = getCopy(hasPersonalRecommendations)
+  const { intro, buttonLabel, buttonHref } = getFramedNextYearCopy(
+    hasPersonalRecommendations
+  )
 
   return (
     <FramedBand alignItems="center" gap={SECTION_GAP} {...SECTION_PADDING}>
@@ -67,24 +66,6 @@ export const FramedNextYear: React.FC<FramedNextYearProps> = ({
       </Button>
     </FramedBand>
   )
-}
-
-const getCopy = (hasPersonalRecommendations: boolean) => {
-  if (hasPersonalRecommendations) {
-    return {
-      intro:
-        "We got to know your taste in 2026. Here are a few artworks we think you’ll love to kick off the new year.",
-      buttonLabel: "See More for You",
-      buttonHref: FRAMED_LINKS.recommendations,
-    }
-  }
-
-  return {
-    intro:
-      "Here are a few of the most-loved works on Artsy, for a little inspiration as you head into the new year.",
-    buttonLabel: "Explore Now",
-    buttonHref: FRAMED_LINKS.mostLoved,
-  }
 }
 
 interface FramedNextYearArtworkProps {

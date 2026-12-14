@@ -108,6 +108,18 @@ describe("shareFramedSlide", () => {
     expect(mockToBlob).toHaveBeenCalledTimes(2)
   })
 
+  it("captures at the slide's own size, without the on-screen scaling", async () => {
+    jest
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => {})
+
+    await shareFramedSlide({ node, position: 1 })
+
+    const { width, height, style } = mockToBlob.mock.calls[0][1]
+    expect({ width, height }).toEqual({ width: 540, height: 960 })
+    expect(style.transform).toBe("none")
+  })
+
   it("passes a filter that drops excluded elements", async () => {
     jest
       .spyOn(HTMLAnchorElement.prototype, "click")

@@ -37,6 +37,8 @@ export const FramedImageBox: React.FC<FramedImageBoxProps> = ({
           width="100%"
           height="100%"
           lazyLoad={isLazy}
+          // Story slides are captured into a picture, which needs CORS images
+          crossOrigin="anonymous"
           style={{ display: "block", objectFit: "cover" }}
         />
       )}

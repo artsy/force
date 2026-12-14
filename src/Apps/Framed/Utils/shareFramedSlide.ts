@@ -1,3 +1,8 @@
+import {
+  FRAMED_STORY_HEIGHT,
+  FRAMED_STORY_WIDTH,
+} from "Apps/Framed/Components/Stories/FramedStoryFrame"
+
 export type ShareFramedSlideResult = "shared" | "downloaded" | "cancelled"
 
 interface ShareFramedSlideParams {
@@ -22,7 +27,15 @@ export const shareFramedSlide = async ({
   await waitForImages(node)
 
   const { toBlob } = await import("html-to-image")
-  const options = { pixelRatio: PIXEL_RATIO, cacheBust: true, filter }
+  const options = {
+    pixelRatio: PIXEL_RATIO,
+    cacheBust: true,
+    filter,
+    width: FRAMED_STORY_WIDTH,
+    height: FRAMED_STORY_HEIGHT,
+    // The slide is scaled to fit the screen; the picture is drawn unscaled
+    style: { transform: "none" },
+  }
 
   // Safari can leave images out of the first capture; the second has them
   if (isSafari()) {

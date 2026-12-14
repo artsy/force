@@ -1,0 +1,126 @@
+import { act, render, screen, within } from "@testing-library/react"
+import { FramedStoryFrame } from "Apps/Framed/Components/Stories/FramedStoryFrame"
+import { FRAMED_STORY_SLIDES } from "Apps/Framed/Components/Stories/Slides/framedStorySlides"
+import { FramedStoryGalleryWall } from "Apps/Framed/Components/Stories/Slides/FramedStoryGalleryWall"
+import { FramedStoryHighlights } from "Apps/Framed/Components/Stories/Slides/FramedStoryHighlights"
+import { FramedStoryIntro } from "Apps/Framed/Components/Stories/Slides/FramedStoryIntro"
+import { FramedStoryNextYear } from "Apps/Framed/Components/Stories/Slides/FramedStoryNextYear"
+import { FramedStoryTopArtist } from "Apps/Framed/Components/Stories/Slides/FramedStoryTopArtist"
+import { framed2026 } from "Apps/Framed/framedFixture"
+
+describe("Framed story slides", () => {
+  it("intro greets the user and shows three works", () => {
+    render(<FramedStoryIntro data={framed2026} />)
+
+    expect(
+      screen.getByText(
+        `Hi ${framed2026.user.firstName}, here’s your year in art.`
+      )
+    ).toBeInTheDocument()
+    expect(screen.getAllByTestId("framed-story-work")).toHaveLength(3)
+  })
+
+  it("highlights drops a blank busiest month", () => {
+    render(
+      <FramedStoryHighlights
+        data={{
+          ...framed2026,
+          user: { ...framed2026.user, busiestMonth: null },
+        }}
+      />
+    )
+
+    expect(screen.queryByText("was your busiest month")).not.toBeInTheDocument()
+    expect(
+      screen.getByText("artworks viewed, and counting")
+    ).toBeInTheDocument()
+  })
+
+  it("top artist shows the name and nationality", () => {
+    const { name, nationality } = framed2026.topArtist!.artist
+
+    render(<FramedStoryTopArtist data={framed2026} />)
+
+    expect(screen.getByText(name)).toBeInTheDocument()
+    expect(screen.getByText(nationality!)).toBeInTheDocument()
+  })
+
+  it("gallery wall caption counts the works shown", () => {
+    render(
+      <FramedStoryGalleryWall
+        data={{
+          ...framed2026,
+          galleryWall: {
+            ...framed2026.galleryWall,
+            centerpiece: null,
+            commonThread: null,
+          },
+        }}
+      />
+    )
+
+    expect(
+      screen.getByText("Two works that stayed with you")
+    ).toBeInTheDocument()
+  })
+
+  it("next year shows Explore Now for Most Loved and marks it excluded from the picture", () => {
+    const { container } = render(
+      <FramedStoryNextYear
+        data={{ ...framed2026, hasPersonalRecommendations: false }}
+      />
+    )
+
+    const link = screen.getByRole("link", { name: "Explore Now" })
+    const excluded = container.querySelector('[data-framed-share="exclude"]')
+
+    expect(link).toHaveAttribute("href", "/collection/most-loved")
+    expect(excluded).toContainElement(link)
+  })
+
+  it("no slide shows a price", () => {
+    const priced = {
+      ...framed2026,
+      recommendations: framed2026.recommendations.map(artwork => {
+        return { ...artwork, saleMessage: "US$1,234" }
+      }),
+    }
+
+    Object.values(FRAMED_STORY_SLIDES).forEach(Slide => {
+      const { unmount } = render(<Slide data={priced} />)
+      expect(screen.queryByText(/US\$/)).not.toBeInTheDocument()
+      unmount()
+    })
+  })
+
+  it("every slide carries the artsy.net watermark", () => {
+    Object.values(FRAMED_STORY_SLIDES).forEach(Slide => {
+      const { unmount } = render(<Slide data={framed2026} />)
+      expect(screen.getByText("artsy.net")).toBeInTheDocument()
+      unmount()
+    })
+  })
+
+  it("the frame rescales when its container resizes", () => {
+    let notify: (entries: Array<{ contentRect: { width: number } }>) => void =
+      () => {}
+    window.ResizeObserver = jest.fn(callback => {
+      notify = callback
+      return { observe: jest.fn(), disconnect: jest.fn(), unobserve: jest.fn() }
+    }) as any
+
+    render(
+      <FramedStoryFrame>
+        <span>Slide</span>
+      </FramedStoryFrame>
+    )
+
+    act(() => {
+      notify([{ contentRect: { width: 270 } }])
+    })
+
+    const slide = screen.getByTestId("framed-story-slide")
+    expect(slide.style.transform).toBe("scale(0.5)")
+    expect(within(slide).getByText("Slide")).toBeInTheDocument()
+  })
+})
