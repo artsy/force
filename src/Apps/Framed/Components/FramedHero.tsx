@@ -90,7 +90,7 @@ export const FramedHero: React.FC<FramedHeroProps> = ({ user, items }) => {
         >
           {items.slice(0, SLOTS.length).map((item, index) => {
             const slot = SLOTS[index]
-            const { key, image, alt } = describeItem(item)
+            const { key, image, alt, href } = describeItem(item)
 
             return (
               <Box
@@ -104,6 +104,7 @@ export const FramedHero: React.FC<FramedHeroProps> = ({ user, items }) => {
                 <FramedImageBox
                   image={image}
                   alt={alt}
+                  href={href}
                   crop={{ width: slot.crop[0], height: slot.crop[1] }}
                   width="100%"
                   isLazy={false}
@@ -124,6 +125,7 @@ const describeItem = (item: FramedHeroItem) => {
       key: item.artwork.slug,
       image: item.artwork.image,
       alt: framedAlt(item.artwork),
+      href: item.artwork.href,
     }
   }
 
@@ -131,5 +133,6 @@ const describeItem = (item: FramedHeroItem) => {
     key: item.artist.slug,
     image: item.artist.image,
     alt: `Artwork by ${item.artist.name}`,
+    href: item.artist.href,
   }
 }

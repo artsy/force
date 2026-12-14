@@ -1,18 +1,31 @@
-import { Box, Text } from "@artsy/palette"
+import { Box, Button, Flex, Text } from "@artsy/palette"
 import { FramedBand } from "Apps/Framed/Components/FramedBand"
-import { FRAMED_COLORS } from "Apps/Framed/Utils/framedConstants"
+import { FRAMED_COLORS, FRAMED_PATHS } from "Apps/Framed/Utils/framedConstants"
+import { RouterLink } from "System/Components/RouterLink"
 import type * as React from "react"
 
 export const FramedClosing: React.FC = () => {
   return (
     <FramedBand band={FRAMED_COLORS.ink} p={4} textAlign="center">
-      <Text variant={["lg-display", "xl"]} color="mono0">
-        Here’s to another
-        <br />
-        <Box as="span" color={FRAMED_COLORS.sky}>
-          year of art.
-        </Box>
-      </Text>
+      <Flex flexDirection="column" alignItems="center" gap={4}>
+        <Text variant={["lg-display", "xl"]} color="mono0">
+          Here’s to another
+          <br />
+          <Box as="span" color={FRAMED_COLORS.sky}>
+            year of art.
+          </Box>
+        </Text>
+
+        <Button
+          // @ts-ignore -- Palette's Button doesn't type polymorphic `as` props
+          as={RouterLink}
+          to={FRAMED_PATHS.stories}
+          variant="primaryWhite"
+          size="large"
+        >
+          Share Your Year
+        </Button>
+      </Flex>
     </FramedBand>
   )
 }

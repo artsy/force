@@ -67,6 +67,8 @@ export const FramedStats: React.FC<FramedStatsProps> = ({ user }) => {
 
       <Box>
         <Text variant="sm" textAlign="center">
+          Any time spent with art is time well spent.
+          <br />
           Take a closer look at the highlights.
         </Text>
       </Box>

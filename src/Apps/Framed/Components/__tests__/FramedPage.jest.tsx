@@ -12,6 +12,69 @@ describe("FramedPage", () => {
     )
   }
 
+  const linkOf = (image: HTMLElement) => {
+    return image.closest("a")?.getAttribute("href")
+  }
+
+  it("links artwork images to their artwork pages", () => {
+    renderApp()
+
+    // The same work can sit in the header and on the gallery wall
+    const lam = screen.getAllByAltText("Animaux fantastiques by Wifredo Lam")
+    expect(lam.length).toBeGreaterThan(1)
+    lam.forEach(image => {
+      expect(linkOf(image)).toBe("/artwork/wifredo-lam-animaux-fantastiques")
+    })
+
+    expect(linkOf(screen.getByAltText("Eurydice by Leonor Fini"))).toBe(
+      "/artwork/leonor-fini-eurydice"
+    )
+  })
+
+  it("links the artist section images to the artists’ pages", () => {
+    renderApp()
+
+    const { artist, featureArtwork } = framed2026.topArtist!
+    const topArtistImage = screen.getByAltText(
+      `${featureArtwork!.title} by ${featureArtwork!.artistNames}`
+    )
+
+    expect(linkOf(topArtistImage)).toBe(artist.href)
+    expect(linkOf(screen.getByAltText("Artwork by Wifredo Lam"))).toBe(
+      "/artist/wifredo-lam"
+    )
+  })
+
+  it("leaves out the app store and footer sections", () => {
+    renderApp()
+
+    expect(
+      screen.queryByText("Get the app, get the art.")
+    ).not.toBeInTheDocument()
+    expect(screen.queryByText("Update Preferences")).not.toBeInTheDocument()
+  })
+
+  it("puts the highlights line under the stats in two lines", () => {
+    renderApp()
+
+    const line = screen.getByText(
+      /Any time spent with art is time well spent\./
+    )
+
+    expect(line).toHaveTextContent(
+      "Any time spent with art is time well spent.Take a closer look at the highlights."
+    )
+    expect(line.querySelector("br")).not.toBeNull()
+  })
+
+  it("links to the shareable story cards", () => {
+    renderApp()
+
+    expect(
+      screen.getByRole("link", { name: "Share Your Year" })
+    ).toHaveAttribute("href", "/framed/2026/stories")
+  })
+
   it("renders the headline", () => {
     renderApp()
 

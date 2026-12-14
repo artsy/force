@@ -67,6 +67,8 @@ export const FramedRoster: React.FC<FramedRosterProps> = ({
           <Box gridArea="image">
             <FramedImageBox
               image={featureArtwork?.image ?? null}
+              // The artist section links to the artist, not the work
+              href={topArtist.href}
               alt={
                 featureArtwork
                   ? framedAlt(featureArtwork)
@@ -119,6 +121,7 @@ export const FramedRoster: React.FC<FramedRosterProps> = ({
               <FramedImageBox
                 image={artist.image}
                 alt={`Artwork by ${artist.name}`}
+                href={artist.href}
                 crop={{ width: 170, height: 212 }}
                 width="100%"
                 height={[130, 212]}
