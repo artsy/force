@@ -188,7 +188,9 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
           <FramedStoriesProgress
             count={slides.length}
             index={index}
-            isPaused={isPaused}
+            // The whole share flow holds the slide: lifting a finger or
+            // moving off the slide must not move it on mid-capture
+            isPaused={isPaused || shareStatus !== "idle"}
             isLastStatic
             color={controlsColor}
             onComplete={next}

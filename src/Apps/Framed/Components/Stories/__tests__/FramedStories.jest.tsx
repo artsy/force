@@ -99,6 +99,23 @@ describe("FramedStories", () => {
     expect(fill()).toHaveAttribute("data-paused", "false")
   })
 
+  it("stays paused while the share menu is open, whatever the pointer does", () => {
+    mockMake.mockReturnValue(new Promise(() => {}))
+    render(<FramedStories data={framed2026} />)
+
+    openShareMenu()
+    const area = screen.getByTestId("framed-stories-slide-area")
+    // Tapping “Share…” fires pointerup and pointerleave before the click
+    fireEvent.pointerUp(area)
+    fireEvent.pointerLeave(area)
+    fireEvent.mouseLeave(area)
+
+    expect(screen.getByTestId("framed-stories-progress-fill")).toHaveAttribute(
+      "data-paused",
+      "true",
+    )
+  })
+
   it("Space pauses and resumes the slides", () => {
     render(<FramedStories data={framed2026} />)
 
