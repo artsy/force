@@ -27,6 +27,7 @@ import { useSystemContext } from "System/Hooks/useSystemContext"
 import { useEffect, useRef, useState } from "react"
 import type * as React from "react"
 import styled from "styled-components"
+import { useFramedTracking } from "Apps/Framed/hooks/useFramedTracking"
 
 const SHARE_ERROR = "Sorry, we couldn’t make your picture. Please try again."
 const ICON_SIZE = 24
@@ -42,6 +43,7 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
   const { index, isPaused, isHeld, next, previous, pause, resume, toggleHold } =
     useFramedStoryNavigation({ count: slides.length })
   const { isEigen } = useSystemContext()
+  const { trackSharedSlide } = useFramedTracking()
   const { sendToast } = useToasts()
 
   const slideRef = useRef<HTMLDivElement>(null)
@@ -109,7 +111,8 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
 
     try {
       const file = await picture
-      await deliverFramedSlideFile({ file, method })
+      const result = await deliverFramedSlideFile({ file, method })
+      trackSharedSlide(result)
     } catch (error) {
       console.error("[framed] sharing a slide failed", error)
       sendToast({ variant: "error", message: SHARE_ERROR })
