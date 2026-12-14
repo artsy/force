@@ -76,6 +76,29 @@ describe("FramedPage", () => {
     expect(link.querySelector("svg")).not.toBeNull()
   })
 
+  it("offers sharing in the header too, inside the frame", () => {
+    renderApp()
+
+    const header = screen.getByRole("heading", { level: 1 }).closest("section")
+    const link = within(header as HTMLElement).getByRole("link", {
+      name: "Share on Social",
+    })
+
+    expect(link).toHaveAttribute("href", "/framed/2026/stories")
+    expect(link.querySelector("svg")).not.toBeNull()
+  })
+
+  it("the header frame is cut into pieces so it can grow taller", () => {
+    renderApp()
+
+    const header = screen.getByRole("heading", { level: 1 }).closest("section")
+    const frame = within(header as HTMLElement).getByTestId(
+      "framed-hero-ornate-frame",
+    )
+
+    expect(frame.querySelectorAll("img")).toHaveLength(16)
+  })
+
   it("renders the headline", () => {
     renderApp()
 

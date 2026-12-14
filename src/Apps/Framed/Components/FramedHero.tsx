@@ -1,12 +1,12 @@
-import { Box, Flex, Text } from "@artsy/palette"
+import ShareIcon from "@artsy/icons/ShareIcon"
+import { Box, Button, Flex, Text } from "@artsy/palette"
 import { FramedBand } from "Apps/Framed/Components/FramedBand"
+import { FramedHeroFrame } from "Apps/Framed/Components/FramedHeroFrame"
 import { FramedImageBox } from "Apps/Framed/Components/FramedImageBox"
 import { framedAlt } from "Apps/Framed/Utils/framedAlt"
-import {
-  FRAMED_COLORS,
-  FRAMED_FRAME_IMAGE,
-} from "Apps/Framed/Utils/framedConstants"
+import { FRAMED_COLORS, FRAMED_PATHS } from "Apps/Framed/Utils/framedConstants"
 import type { FramedHeroItem, FramedUser } from "Apps/Framed/framedTypes"
+import { RouterLink } from "System/Components/RouterLink"
 import type * as React from "react"
 
 /**
@@ -26,9 +26,10 @@ interface FramedHeroProps {
 }
 
 /**
- * The header sits inside the ornate frame, which keeps the design's 600 × 658
- * proportions at every width. Spacing is in % of the width so the content
- * scales with the frame and stays centred in it.
+ * The header sits inside the ornate frame. It is at least the design's
+ * 600 × 658 and grows taller for the share button; the frame's plain rules
+ * stretch to match. Spacing is in % of the width so the content scales with
+ * the frame and stays centred in it.
  */
 export const FramedHero: React.FC<FramedHeroProps> = ({ user, items }) => {
   const greeting = user.firstName ? `Hi ${user.firstName},` : "Hi,"
@@ -36,17 +37,16 @@ export const FramedHero: React.FC<FramedHeroProps> = ({ user, items }) => {
   return (
     <FramedBand band={FRAMED_COLORS.ink}>
       <Flex
+        position="relative"
         flexDirection="column"
         alignItems="center"
         width="100%"
         pt="14.3%"
-        style={{
-          aspectRatio: "600 / 658",
-          backgroundImage: `url(${FRAMED_FRAME_IMAGE})`,
-          backgroundSize: "100% 100%",
-          backgroundRepeat: "no-repeat",
-        }}
+        pb="14.3%"
+        style={{ aspectRatio: "600 / 658" }}
       >
+        <FramedHeroFrame />
+
         <Box border="1.5px solid" borderColor="mono0" px={2} py={0.5}>
           <Text
             variant="sm-display"
@@ -114,6 +114,20 @@ export const FramedHero: React.FC<FramedHeroProps> = ({ user, items }) => {
             )
           })}
         </Flex>
+
+        <Button
+          // @ts-ignore -- Palette's Button doesn't type polymorphic `as` props
+          as={RouterLink}
+          to={FRAMED_PATHS.stories}
+          variant="primaryWhite"
+          size="large"
+          Icon={ShareIcon}
+          mt="9%"
+          bg={FRAMED_COLORS.paleBlue}
+          borderColor={FRAMED_COLORS.paleBlue}
+        >
+          Share on Social
+        </Button>
       </Flex>
     </FramedBand>
   )
