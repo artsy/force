@@ -33,12 +33,13 @@ export const FramedStoryCanvas: React.FC<FramedStoryCanvasProps> = ({
       color={isDark ? "mono0" : "mono100"}
     >
       <Flex
+        data-testid="framed-story-content"
         flexDirection="column"
         alignItems="center"
         height="100%"
         px={4}
-        // Clears the frame's top ornament
-        pt={hasOrnateFrame ? "100px" : "90px"}
+        // Leaves room below the frame's top border, not just its ornament
+        pt={hasOrnateFrame ? "130px" : "90px"}
         pb="100px"
         textAlign="center"
       >

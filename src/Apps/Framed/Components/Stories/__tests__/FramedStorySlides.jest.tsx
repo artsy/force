@@ -36,6 +36,14 @@ describe("Framed story slides", () => {
     ).not.toBeInTheDocument()
   })
 
+  it("framed slides start their content well inside the frame’s top border", () => {
+    render(<FramedStoryTopArtist data={framed2026} />)
+
+    expect(screen.getByTestId("framed-story-content")).toHaveStyle({
+      paddingTop: "130px",
+    })
+  })
+
   it("the ornate frame sits centred, below the progress bars and buttons", () => {
     render(<FramedStoryIntro data={framed2026} />)
 
