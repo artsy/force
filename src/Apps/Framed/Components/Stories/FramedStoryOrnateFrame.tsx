@@ -20,7 +20,14 @@ const GRID = [
   ["bottom-left", "run-bottom", "bottom", "run-bottom", "bottom-right"],
 ]
 
+/**
+ * The frame starts below the on-screen progress bars and share and close
+ * buttons, which sit in the slide's top 50px, so its corners never cover them
+ */
+export const FRAMED_STORY_ORNATE_FRAME_TOP = 52
+
 interface FramedStoryOrnateFrameProps {
+  top?: number
   width?: number
   height?: number
 }
@@ -30,8 +37,9 @@ interface FramedStoryOrnateFrameProps {
  * taller or wider than the original without stretching its ornaments.
  */
 export const FramedStoryOrnateFrame: React.FC<FramedStoryOrnateFrameProps> = ({
+  top = FRAMED_STORY_ORNATE_FRAME_TOP,
   width = FRAMED_STORY_WIDTH,
-  height = FRAMED_STORY_HEIGHT,
+  height = FRAMED_STORY_HEIGHT - FRAMED_STORY_ORNATE_FRAME_TOP,
 }) => {
   const { columns, rows } = getOrnateFrameLayout({ width, height })
 
@@ -40,7 +48,7 @@ export const FramedStoryOrnateFrame: React.FC<FramedStoryOrnateFrameProps> = ({
       data-testid="framed-story-ornate-frame"
       aria-hidden
       position="absolute"
-      top={0}
+      top={top}
       left={0}
       width={width}
       height={height}

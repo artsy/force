@@ -23,7 +23,7 @@ export const FramedStoryGalleryWall: React.FC<FramedStoryGalleryWallProps> = ({
   ].filter((artwork): artwork is FramedArtwork => Boolean(artwork))
 
   return (
-    <FramedStoryCanvas bg={FRAMED_COLORS.ink} isDark>
+    <FramedStoryCanvas bg={FRAMED_COLORS.ink} isDark hasOrnateFrame>
       <Text fontSize="36px" lineHeight="40px">
         Your Gallery Wall
       </Text>

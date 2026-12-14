@@ -23,7 +23,7 @@ export const FramedStoryTopArtist: React.FC<FramedStoryTopArtistProps> = ({
     : `Artwork by ${artist.name}`
 
   return (
-    <FramedStoryCanvas bg={FRAMED_COLORS.ink} isDark>
+    <FramedStoryCanvas bg={FRAMED_COLORS.ink} isDark hasOrnateFrame>
       <Text fontSize="32px" lineHeight="40px">
         Your Top Artist
         <br />

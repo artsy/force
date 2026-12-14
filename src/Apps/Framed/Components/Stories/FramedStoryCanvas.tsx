@@ -37,7 +37,8 @@ export const FramedStoryCanvas: React.FC<FramedStoryCanvasProps> = ({
         alignItems="center"
         height="100%"
         px={4}
-        pt="90px"
+        // Clears the frame's top ornament
+        pt={hasOrnateFrame ? "100px" : "90px"}
         pb="100px"
         textAlign="center"
       >

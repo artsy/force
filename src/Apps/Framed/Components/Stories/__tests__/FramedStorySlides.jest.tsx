@@ -21,15 +21,28 @@ describe("Framed story slides", () => {
     expect(screen.getAllByTestId("framed-story-work")).toHaveLength(3)
   })
 
-  it("only the intro slide wears the ornate frame", () => {
-    const { unmount } = render(<FramedStoryIntro data={framed2026} />)
-    expect(screen.getByTestId("framed-story-ornate-frame")).toBeInTheDocument()
-    unmount()
+  it("the intro, top artist and gallery wall slides wear the ornate frame", () => {
+    const framed = [FramedStoryIntro, FramedStoryTopArtist, FramedStoryGalleryWall]
 
-    render(<FramedStoryTopArtist data={framed2026} />)
+    framed.forEach(Slide => {
+      const { unmount } = render(<Slide data={framed2026} />)
+      expect(screen.getByTestId("framed-story-ornate-frame")).toBeInTheDocument()
+      unmount()
+    })
+
+    render(<FramedStoryHighlights data={framed2026} />)
     expect(
       screen.queryByTestId("framed-story-ornate-frame"),
     ).not.toBeInTheDocument()
+  })
+
+  it("the ornate frame starts below the progress bars and buttons", () => {
+    render(<FramedStoryIntro data={framed2026} />)
+
+    expect(screen.getByTestId("framed-story-ornate-frame")).toHaveStyle({
+      top: "52px",
+      height: "908px",
+    })
   })
 
   it("highlights drops a blank busiest month", () => {
