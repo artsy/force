@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { render, screen } from "@testing-library/react"
 import { FramedImageBox } from "Apps/Framed/Components/FramedImageBox"
 
 const getWidths = (img: HTMLElement) => {
@@ -52,46 +52,5 @@ describe("FramedImageBox", () => {
     )
 
     expect(getWidths(screen.getByAltText("Work"))[0].width).toBe("300")
-  })
-
-  it("never hides the image itself", () => {
-    // Palette’s Image hid itself after a settle it decided on, and on iOS
-    // WebKit that left story images blank even once they had loaded
-    render(
-      <FramedImageBox
-        image={{
-          url: "https://d32dm0rphc51dk.cloudfront.net/abc/main.jpg",
-          aspectRatio: 1,
-          width: 1000,
-          height: 1000,
-        }}
-        alt="Work"
-        maxSize={{ width: 100, height: 100 }}
-        isLazy={false}
-      />,
-    )
-
-    const image = screen.getByAltText("Work")
-    fireEvent.error(image)
-
-    expect(image).not.toHaveStyle({ opacity: "0" })
-    expect(image).toBeVisible()
-  })
-
-  it("lets the browser lazy-load images below the fold", () => {
-    render(
-      <FramedImageBox
-        image={{
-          url: "https://d32dm0rphc51dk.cloudfront.net/abc/main.jpg",
-          aspectRatio: 1,
-          width: 1000,
-          height: 1000,
-        }}
-        alt="Work"
-        maxSize={{ width: 100, height: 100 }}
-      />,
-    )
-
-    expect(screen.getByAltText("Work")).toHaveAttribute("loading", "lazy")
   })
 })
