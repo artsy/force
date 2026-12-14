@@ -1,3 +1,4 @@
+import { ContextModule } from "@artsy/cohesion"
 import ShareIcon from "@artsy/icons/ShareIcon"
 import { Box, Button, Flex, Text } from "@artsy/palette"
 import { FramedBand } from "Apps/Framed/Components/FramedBand"
@@ -8,6 +9,7 @@ import { FRAMED_COLORS, FRAMED_PATHS } from "Apps/Framed/Utils/framedConstants"
 import type { FramedHeroItem, FramedUser } from "Apps/Framed/framedTypes"
 import { RouterLink } from "System/Components/RouterLink"
 import type * as React from "react"
+import { useFramedTracking } from "Apps/Framed/hooks/useFramedTracking"
 
 /**
  * The three works, left to right, from the v10 design (a 403px row in a
@@ -33,6 +35,7 @@ interface FramedHeroProps {
  */
 export const FramedHero: React.FC<FramedHeroProps> = ({ user, items }) => {
   const greeting = user.firstName ? `Hi ${user.firstName},` : "Hi,"
+  const { trackClickedShareButton } = useFramedTracking()
 
   return (
     <FramedBand band={FRAMED_COLORS.ink}>
@@ -119,6 +122,9 @@ export const FramedHero: React.FC<FramedHeroProps> = ({ user, items }) => {
           // @ts-ignore -- Palette's Button doesn't type polymorphic `as` props
           as={RouterLink}
           to={FRAMED_PATHS.stories}
+          onClick={() => {
+            trackClickedShareButton(ContextModule.framedHeader)
+          }}
           variant="primaryWhite"
           size="large"
           Icon={ShareIcon}

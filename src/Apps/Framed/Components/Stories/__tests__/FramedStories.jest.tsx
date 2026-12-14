@@ -8,6 +8,15 @@ import {
 import { framed2026 } from "Apps/Framed/framedFixture"
 import { SystemContextProvider } from "System/Contexts/SystemContext"
 
+jest.mock("Apps/Framed/hooks/useFramedTracking", () => ({
+  useFramedTracking: () => ({
+    trackClickedShareButton: jest.fn(),
+    trackSharedSlide: mockTrackSharedSlide,
+  }),
+}))
+
+const mockTrackSharedSlide = jest.fn()
+
 jest.mock("Apps/Framed/Utils/shareFramedSlide", () => ({
   canShareFramedFiles: jest.fn(),
   deliverFramedSlideFile: jest.fn(),
@@ -47,6 +56,7 @@ describe("FramedStories", () => {
     mockMake.mockReset()
     mockMake.mockResolvedValue(PICTURE)
     mockDeliver.mockReset()
+    mockTrackSharedSlide.mockReset()
     mockDeliver.mockResolvedValue("shared")
     mockCanShare.mockReturnValue(true)
     mockSendToast.mockReset()
@@ -262,6 +272,28 @@ describe("FramedStories", () => {
       })
     })
     await waitForShareToFinish()
+  })
+
+  it("tracks how the slide was shared once it’s done", async () => {
+    mockDeliver.mockResolvedValue("downloaded")
+    render(<FramedStories data={framed2026} />)
+
+    openShareMenu()
+    fireEvent.click(screen.getByRole("button", { name: "Download image" }))
+    await waitForShareToFinish()
+
+    expect(mockTrackSharedSlide).toHaveBeenCalledWith("downloaded")
+  })
+
+  it("tracks nothing when the picture can’t be made", async () => {
+    mockMake.mockRejectedValue(new Error("no picture"))
+    render(<FramedStories data={framed2026} />)
+
+    openShareMenu()
+    fireEvent.click(screen.getByRole("button", { name: "Download image" }))
+    await waitForShareToFinish()
+
+    expect(mockTrackSharedSlide).not.toHaveBeenCalled()
   })
 
   it("closing the menu without choosing shares nothing", () => {

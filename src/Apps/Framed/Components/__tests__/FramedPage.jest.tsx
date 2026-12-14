@@ -1,7 +1,17 @@
-import { render, screen, within } from "@testing-library/react"
+import { ContextModule } from "@artsy/cohesion"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import { FramedPage } from "Apps/Framed/Components/FramedPage"
 import { framed2026 } from "Apps/Framed/framedFixture"
+import { useFramedTracking } from "Apps/Framed/hooks/useFramedTracking"
 import { HeadProvider } from "react-head"
+
+jest.mock("Apps/Framed/hooks/useFramedTracking")
+
+const trackClickedShareButton = jest.fn()
+;(useFramedTracking as jest.Mock).mockImplementation(() => ({
+  trackClickedShareButton,
+  trackSharedSlide: jest.fn(),
+}))
 
 describe("FramedPage", () => {
   const renderApp = () => {
@@ -86,6 +96,20 @@ describe("FramedPage", () => {
 
     expect(link).toHaveAttribute("href", "/framed/2026/stories")
     expect(link.querySelector("svg")).not.toBeNull()
+  })
+
+  it("tracks which share button was clicked", () => {
+    renderApp()
+
+    fireEvent.click(screen.getByRole("link", { name: "Share on Social" }))
+    expect(trackClickedShareButton).toHaveBeenLastCalledWith(
+      ContextModule.framedHeader,
+    )
+
+    fireEvent.click(screen.getByRole("link", { name: "Share Your Year" }))
+    expect(trackClickedShareButton).toHaveBeenLastCalledWith(
+      ContextModule.framedClosing,
+    )
   })
 
   it("the header frame is cut into pieces so it can grow taller", () => {
