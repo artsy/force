@@ -3,8 +3,12 @@ import { FRAMED_STORY_SLIDE_DURATION } from "Apps/Framed/hooks/useFramedStoryNav
 import type * as React from "react"
 import styled, { keyframes } from "styled-components"
 
+export type FramedStoriesControlsColor = "mono0" | "mono100"
+
 interface FramedStoriesProgressProps {
   count: number
+  /** White on dark slides, black on light ones */
+  color: FramedStoriesControlsColor
   index: number
   isPaused: boolean
   /** The last slide doesn't advance, so its bar shows as full */
@@ -16,7 +20,11 @@ export const FramedStoriesProgress: React.FC<FramedStoriesProgressProps> = ({
   index,
   isPaused,
   isLastStatic,
+  color,
 }) => {
+  const track =
+    color === "mono0" ? "rgba(255, 255, 255, 0.35)" : "rgba(0, 0, 0, 0.18)"
+
   return (
     <Flex gap="4px" width="100%" aria-hidden="true">
       {Array.from({ length: count }).map((_, position) => {
@@ -27,10 +35,10 @@ export const FramedStoriesProgress: React.FC<FramedStoriesProgressProps> = ({
             data-testid="framed-stories-progress-bar"
             flex={1}
             height="2px"
-            bg="rgba(255, 255, 255, 0.35)"
+            bg={track}
             overflow="hidden"
           >
-            {getBar({ position, index, isPaused, isLastStatic, count })}
+            {getBar({ position, index, isPaused, isLastStatic, count, color })}
           </Box>
         )
       })}
@@ -39,6 +47,7 @@ export const FramedStoriesProgress: React.FC<FramedStoriesProgressProps> = ({
 }
 
 interface GetBarParams {
+  color: FramedStoriesControlsColor
   position: number
   index: number
   isPaused: boolean
@@ -52,16 +61,17 @@ const getBar = ({
   isPaused,
   isLastStatic,
   count,
+  color,
 }: GetBarParams) => {
   if (position > index) return null
 
   const isFull = position < index || (isLastStatic && position === count - 1)
   if (isFull) {
-    return <Box height="100%" bg="mono0" />
+    return <Box height="100%" bg={color} />
   }
 
   // Keyed by index so the fill restarts on every slide
-  return <Fill key={index} $isPaused={isPaused} />
+  return <Fill key={index} $isPaused={isPaused} $color={color} />
 }
 
 const fill = keyframes`
@@ -69,9 +79,12 @@ const fill = keyframes`
   to { transform: scaleX(1); }
 `
 
-const Fill = styled.div<{ $isPaused: boolean }>`
+const Fill = styled.div<{
+  $isPaused: boolean
+  $color: FramedStoriesControlsColor
+}>`
   height: 100%;
-  background: white;
+  background: ${({ $color }) => ($color === "mono0" ? "white" : "black")};
   transform-origin: left;
   animation: ${fill} ${FRAMED_STORY_SLIDE_DURATION}ms linear forwards;
   animation-play-state: ${({ $isPaused }) => ($isPaused ? "paused" : "running")};

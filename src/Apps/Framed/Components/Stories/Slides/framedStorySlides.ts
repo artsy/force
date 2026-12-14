@@ -19,3 +19,7 @@ export const FRAMED_STORY_SLIDES: Record<
   galleryWall: FramedStoryGalleryWall,
   nextYear: FramedStoryNextYear,
 }
+
+/** Slides on a dark background; the on-screen controls turn white on these */
+export const FRAMED_STORY_DARK_SLIDES: ReadonlySet<FramedStorySlideId> =
+  new Set(["intro", "topArtist", "galleryWall"])

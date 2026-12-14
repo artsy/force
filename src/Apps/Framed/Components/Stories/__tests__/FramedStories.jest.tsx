@@ -109,6 +109,16 @@ describe("FramedStories", () => {
     )
   })
 
+  it("uses white controls on dark slides and black ones on light slides", () => {
+    render(<FramedStories data={framed2026} />)
+    const controls = () => screen.getByTestId("framed-stories-controls")
+
+    // 1 intro (dark), 2 highlights (cream)
+    expect(controls()).toHaveAttribute("data-color", "mono0")
+    fireEvent.keyDown(window, { key: "ArrowRight" })
+    expect(controls()).toHaveAttribute("data-color", "mono100")
+  })
+
   it("close links to the scrolling page", () => {
     render(<FramedStories data={framed2026} />)
 

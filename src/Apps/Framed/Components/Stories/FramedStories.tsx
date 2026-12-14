@@ -13,7 +13,10 @@ import { FramedStoriesProgress } from "Apps/Framed/Components/Stories/FramedStor
 import { FramedStoryFrame } from "Apps/Framed/Components/Stories/FramedStoryFrame"
 import { FramedStoryIntro } from "Apps/Framed/Components/Stories/Slides/FramedStoryIntro"
 import { FramedStoryNextYear } from "Apps/Framed/Components/Stories/Slides/FramedStoryNextYear"
-import { FRAMED_STORY_SLIDES } from "Apps/Framed/Components/Stories/Slides/framedStorySlides"
+import {
+  FRAMED_STORY_DARK_SLIDES,
+  FRAMED_STORY_SLIDES,
+} from "Apps/Framed/Components/Stories/Slides/framedStorySlides"
 import { FRAMED_COLORS } from "Apps/Framed/Utils/framedConstants"
 import { getFramedStorySlides } from "Apps/Framed/Utils/getFramedStorySlides"
 import { shareFramedSlide } from "Apps/Framed/Utils/shareFramedSlide"
@@ -83,6 +86,9 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
   const slideId = slides[index]
   const Slide = FRAMED_STORY_SLIDES[slideId]
   const isSharing = shareStatus === "sharing"
+  const controlsColor = FRAMED_STORY_DARK_SLIDES.has(slideId)
+    ? "mono0"
+    : "mono100"
 
   return (
     <Flex
@@ -160,12 +166,15 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
           flexDirection="column"
           gap={1}
           p={1}
+          data-testid="framed-stories-controls"
+          data-color={controlsColor}
         >
           <FramedStoriesProgress
             count={slides.length}
             index={index}
             isPaused={isPaused}
             isLastStatic
+            color={controlsColor}
           />
           <Flex justifyContent="flex-end" alignItems="center" gap={1}>
             <Clickable
@@ -177,14 +186,14 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
             >
               {isSharing ? (
                 <Box position="relative" width={18} height={18}>
-                  <Spinner size="small" color="mono0" />
+                  <Spinner size="small" color={controlsColor} />
                 </Box>
               ) : (
-                <ShareIcon fill="mono0" />
+                <ShareIcon fill={controlsColor} />
               )}
             </Clickable>
             <RouterLink to={PAGE_VIEW_HREF} aria-label="Close">
-              <CloseIcon fill="mono0" />
+              <CloseIcon fill={controlsColor} />
             </RouterLink>
           </Flex>
         </Flex>
