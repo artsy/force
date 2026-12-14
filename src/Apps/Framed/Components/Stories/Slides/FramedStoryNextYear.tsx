@@ -10,13 +10,10 @@ import type * as React from "react"
 
 interface FramedStoryNextYearProps {
   data: FramedPageData
-  /** Extra controls under the button, e.g. “Share your year” */
-  children?: React.ReactNode
 }
 
 export const FramedStoryNextYear: React.FC<FramedStoryNextYearProps> = ({
   data,
-  children,
 }) => {
   const { recommendations, hasPersonalRecommendations } = data
   const { intro, buttonLabel, buttonHref } = getFramedNextYearCopy(
@@ -60,18 +57,15 @@ export const FramedStoryNextYear: React.FC<FramedStoryNextYearProps> = ({
         // The stories view lets taps through the slide; its buttons take them
         style={{ pointerEvents: "auto" }}
       >
-        <Flex flexDirection="column" alignItems="center" gap={1}>
-          <Button
-            // @ts-ignore -- Palette's Button doesn't type polymorphic `as` props
-            as={RouterLink}
-            to={buttonHref}
-            variant="secondaryBlack"
-            size="large"
-          >
-            {buttonLabel}
-          </Button>
-          {children}
-        </Flex>
+        <Button
+          // @ts-ignore -- Palette's Button doesn't type polymorphic `as` props
+          as={RouterLink}
+          to={buttonHref}
+          variant="secondaryBlack"
+          size="large"
+        >
+          {buttonLabel}
+        </Button>
       </Box>
     </FramedStoryCanvas>
   )

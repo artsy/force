@@ -67,20 +67,17 @@ describe("FramedStories", () => {
     await screen.findByRole("button", { name: "Share this slide" })
   })
 
-  it("Share your year shares the intro slide", async () => {
+  it("has no Share your year button on the last slide", () => {
     render(<FramedStories data={framed2026} />)
 
     Array.from({ length: 5 }).forEach(() => {
       fireEvent.keyDown(window, { key: "ArrowRight" })
     })
-    fireEvent.click(screen.getByRole("button", { name: "Share your year" }))
 
-    expect(mockShare).toHaveBeenCalledWith(
-      expect.objectContaining({ position: 1 })
-    )
-    const [{ node }] = mockShare.mock.calls[0]
-    expect(node).toHaveTextContent("here’s your year in art.")
-    await screen.findByRole("button", { name: "Share this slide" })
+    expect(currentPosition()).toBe("6")
+    expect(
+      screen.queryByRole("button", { name: "Share your year" })
+    ).not.toBeInTheDocument()
   })
 
   it("ignores a second share tap while sharing", () => {

@@ -62,6 +62,51 @@ describe("Framed story slides", () => {
     expect(screen.getByText(nationality!)).toBeInTheDocument()
   })
 
+  it("top artist drops a bracketed alternate name", () => {
+    const { topArtist } = framed2026
+    render(
+      <FramedStoryTopArtist
+        data={{
+          ...framed2026,
+          topArtist: {
+            ...topArtist!,
+            artist: {
+              ...topArtist!.artist,
+              name: "Mirinda Kanemitsu (Mirinda 金光)",
+            },
+          },
+        }}
+      />
+    )
+
+    expect(screen.getByText("Mirinda Kanemitsu")).toBeInTheDocument()
+    expect(screen.queryByText(/金光/)).not.toBeInTheDocument()
+  })
+
+  it("top artist name gets smaller as it gets longer", () => {
+    const renderName = (name: string) => {
+      const { topArtist } = framed2026
+      const { unmount } = render(
+        <FramedStoryTopArtist
+          data={{
+            ...framed2026,
+            topArtist: {
+              ...topArtist!,
+              artist: { ...topArtist!.artist, name },
+            },
+          }}
+        />
+      )
+      const size = getComputedStyle(screen.getByText(name)).fontSize
+      unmount()
+      return size
+    }
+
+    expect(renderName("Diambe")).toBe("80px")
+    expect(renderName("Tracey Emin")).toBe("64px")
+    expect(renderName("Mirinda Kanemitsu")).toBe("48px")
+  })
+
   it("gallery wall caption counts the works shown", () => {
     render(
       <FramedStoryGalleryWall

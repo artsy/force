@@ -1,18 +1,9 @@
 import CloseIcon from "@artsy/icons/CloseIcon"
 import ShareIcon from "@artsy/icons/ShareIcon"
-import {
-  Box,
-  Button,
-  Clickable,
-  Flex,
-  Spinner,
-  useToasts,
-} from "@artsy/palette"
+import { Box, Clickable, Flex, Spinner, useToasts } from "@artsy/palette"
 import { FramedStoryCaptureContext } from "Apps/Framed/Components/Stories/FramedStoryCaptureContext"
 import { FramedStoriesProgress } from "Apps/Framed/Components/Stories/FramedStoriesProgress"
 import { FramedStoryFrame } from "Apps/Framed/Components/Stories/FramedStoryFrame"
-import { FramedStoryIntro } from "Apps/Framed/Components/Stories/Slides/FramedStoryIntro"
-import { FramedStoryNextYear } from "Apps/Framed/Components/Stories/Slides/FramedStoryNextYear"
 import {
   FRAMED_STORY_DARK_SLIDES,
   FRAMED_STORY_SLIDES,
@@ -40,7 +31,6 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
   const { sendToast } = useToasts()
 
   const slideRef = useRef<HTMLDivElement>(null)
-  const introRef = useRef<HTMLDivElement>(null)
   const isSharingRef = useRef(false)
   const [shareStatus, setShareStatus] = useState<"idle" | "sharing">("idle")
 
@@ -138,22 +128,7 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
             value={{ isCapturing: isSharing }}
           >
             <FramedStoryFrame ref={slideRef}>
-              {slideId === "nextYear" ? (
-                <FramedStoryNextYear data={data}>
-                  <Button
-                    variant="primaryBlack"
-                    size="large"
-                    loading={isSharing}
-                    onClick={() => {
-                      handleShare({ node: introRef.current, position: 1 })
-                    }}
-                  >
-                    Share your year
-                  </Button>
-                </FramedStoryNextYear>
-              ) : (
-                <Slide data={data} />
-              )}
+              <Slide data={data} />
             </FramedStoryFrame>
           </FramedStoryCaptureContext.Provider>
         </Box>
@@ -197,19 +172,6 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
             </RouterLink>
           </Flex>
         </Flex>
-      </Box>
-
-      {/* The intro, kept off screen so “Share your year” can capture it */}
-      <Box
-        position="fixed"
-        left="-10000px"
-        top={0}
-        width={540}
-        aria-hidden="true"
-      >
-        <FramedStoryFrame ref={introRef}>
-          <FramedStoryIntro data={data} />
-        </FramedStoryFrame>
       </Box>
     </Flex>
   )

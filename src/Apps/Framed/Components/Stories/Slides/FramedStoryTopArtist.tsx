@@ -17,6 +17,7 @@ export const FramedStoryTopArtist: React.FC<FramedStoryTopArtistProps> = ({
   if (!topArtist) return null
 
   const { artist, featureArtwork } = topArtist
+  const name = getDisplayName(artist.name)
   const alt = featureArtwork
     ? framedAlt(featureArtwork)
     : `Artwork by ${artist.name}`
@@ -41,12 +42,12 @@ export const FramedStoryTopArtist: React.FC<FramedStoryTopArtistProps> = ({
 
       <Text
         mt={4}
-        fontSize="80px"
-        lineHeight="88px"
+        fontSize={`${getNameSize(name)}px`}
+        lineHeight={1.1}
         color={FRAMED_COLORS.sky}
         style={{ letterSpacing: "-2px" }}
       >
-        {artist.name}
+        {name}
       </Text>
       {artist.nationality && <Text variant="md">{artist.nationality}</Text>}
       <Text variant="md" color="mono30" mt={2} maxWidth={360}>
@@ -54,4 +55,19 @@ export const FramedStoryTopArtist: React.FC<FramedStoryTopArtistProps> = ({
       </Text>
     </FramedStoryCanvas>
   )
+}
+
+/** “Mirinda Kanemitsu (Mirinda 金光)” reads as “Mirinda Kanemitsu” here */
+const getDisplayName = (name: string): string => {
+  return name.replace(/\s*\([^)]*\)\s*$/, "").trim() || name
+}
+
+/**
+ * Smaller type for longer names, so a name stays clear of the watermark at
+ * the bottom of the slide
+ */
+const getNameSize = (name: string): number => {
+  if (name.length <= 10) return 80
+  if (name.length <= 14) return 64
+  return 48
 }

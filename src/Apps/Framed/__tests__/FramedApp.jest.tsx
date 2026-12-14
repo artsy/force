@@ -73,9 +73,6 @@ const framed = (overrides = {}) => {
   }
 }
 
-// The intro is also rendered off screen for “Share your year”; skip that copy
-const VISIBLE = { ignore: '[aria-hidden="true"] *, script, style' }
-
 describe("FramedApp", () => {
   const goForward = (times: number) => {
     Array.from({ length: times }).forEach(() => {
@@ -87,7 +84,7 @@ describe("FramedApp", () => {
     renderWithRelay({ Framed: () => framed() })
 
     expect(
-      screen.getByText("Hi Maya, here’s your year in art.", VISIBLE)
+      screen.getByText("Hi Maya, here’s your year in art.")
     ).toBeInTheDocument()
     expect(
       screen.getByRole("button", { name: "Next slide" })
@@ -102,8 +99,8 @@ describe("FramedApp", () => {
 
     goForward(2)
 
-    expect(screen.getByText("Yayoi Kusama", VISIBLE)).toBeInTheDocument()
-    expect(screen.getByText("Japanese", VISIBLE)).toBeInTheDocument()
+    expect(screen.getByText("Yayoi Kusama")).toBeInTheDocument()
+    expect(screen.getByText("Japanese")).toBeInTheDocument()
   })
 
   it("skips the top artist slide when there is none", () => {
