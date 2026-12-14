@@ -47,8 +47,8 @@ export const FramedStoryCanvas: React.FC<FramedStoryCanvasProps> = ({
       {hasOrnateFrame && <FramedStoryOrnateFrame />}
       <FramedStoryWatermark
         isDark={isDark}
-        // Clears the frame's bottom ornament
-        bottom={hasOrnateFrame ? "60px" : "40px"}
+        // Sits in the band below the frame, level with the buttons above it
+        bottom={hasOrnateFrame ? "13px" : "40px"}
       />
     </Box>
   )

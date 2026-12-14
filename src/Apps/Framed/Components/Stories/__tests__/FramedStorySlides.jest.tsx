@@ -36,12 +36,12 @@ describe("Framed story slides", () => {
     ).not.toBeInTheDocument()
   })
 
-  it("the ornate frame starts below the progress bars and buttons", () => {
+  it("the ornate frame sits centred, below the progress bars and buttons", () => {
     render(<FramedStoryIntro data={framed2026} />)
 
     expect(screen.getByTestId("framed-story-ornate-frame")).toHaveStyle({
       top: "52px",
-      height: "908px",
+      height: "856px",
     })
   })
 

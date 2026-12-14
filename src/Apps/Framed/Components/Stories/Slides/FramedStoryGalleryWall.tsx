@@ -47,7 +47,8 @@ export const FramedStoryGalleryWall: React.FC<FramedStoryGalleryWallProps> = ({
               image={artwork.image}
               alt={framedAlt(artwork)}
               width={180}
-              height={220}
+              // Short enough that the caption clears the frame’s bottom ornament
+              height={200}
               mat="mono0"
               artist={artwork.artistNames}
               title={artwork.title}
