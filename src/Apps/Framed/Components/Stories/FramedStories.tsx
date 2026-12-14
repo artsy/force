@@ -22,6 +22,7 @@ import {
 import type { FramedPageData } from "Apps/Framed/framedTypes"
 import { useFramedStoryNavigation } from "Apps/Framed/hooks/useFramedStoryNavigation"
 import { RouterLink } from "System/Components/RouterLink"
+import { useSystemContext } from "System/Hooks/useSystemContext"
 import { useEffect, useRef, useState } from "react"
 import type * as React from "react"
 import styled from "styled-components"
@@ -39,6 +40,7 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
   const slides = getFramedStorySlides(data)
   const { index, isPaused, isHeld, next, previous, pause, resume, toggleHold } =
     useFramedStoryNavigation({ count: slides.length })
+  const { isEigen } = useSystemContext()
   const { sendToast } = useToasts()
 
   const slideRef = useRef<HTMLDivElement>(null)
@@ -137,7 +139,8 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
       zIndex={1000}
       bg={FRAMED_COLORS.ink}
       justifyContent="center"
-      alignItems="center"
+      // In the app, the slide starts right under the app’s own header
+      alignItems={isEigen ? "flex-start" : "center"}
     >
       <SlideArea
         data-testid="framed-stories-slide-area"

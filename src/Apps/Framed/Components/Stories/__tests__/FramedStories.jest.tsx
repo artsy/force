@@ -6,6 +6,7 @@ import {
   makeFramedSlideFile,
 } from "Apps/Framed/Utils/shareFramedSlide"
 import { framed2026 } from "Apps/Framed/framedFixture"
+import { SystemContextProvider } from "System/Contexts/SystemContext"
 
 jest.mock("Apps/Framed/Utils/shareFramedSlide", () => ({
   canShareFramedFiles: jest.fn(),
@@ -50,6 +51,26 @@ describe("FramedStories", () => {
     mockCanShare.mockReturnValue(true)
     mockSendToast.mockReset()
     jest.spyOn(console, "error").mockImplementation(() => {})
+  })
+
+  it("in the app, starts the slide right under the app’s header", () => {
+    render(
+      <SystemContextProvider isEigen>
+        <FramedStories data={framed2026} />
+      </SystemContextProvider>,
+    )
+
+    expect(getComputedStyle(screen.getByTestId("framed-stories")).alignItems).toBe(
+      "flex-start",
+    )
+  })
+
+  it("on the web, centres the slide on the screen", () => {
+    render(<FramedStories data={framed2026} />)
+
+    expect(getComputedStyle(screen.getByTestId("framed-stories")).alignItems).toBe(
+      "center",
+    )
   })
 
   it("shows the first slide and one progress bar per slide", () => {
