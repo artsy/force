@@ -34,6 +34,10 @@ export const makeFramedSlideFile = async ({
     pixelRatio: PIXEL_RATIO,
     // Refetch images with CORS headers, in case a copy was cached without them
     cacheBust: true,
+    // Resized artworks share one address and differ only in the query
+    // string, which html-to-image drops from its cache key by default; the
+    // first work fetched then stood in for every other one
+    includeQueryParams: true,
     filter,
     width: FRAMED_STORY_WIDTH,
     height: FRAMED_STORY_HEIGHT,
