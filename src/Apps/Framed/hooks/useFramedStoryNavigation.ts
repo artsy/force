@@ -49,7 +49,7 @@ export const useFramedStoryNavigation = ({
 
   const isLast = index >= count - 1
 
-  // The timer restarts on every slide change, so each slide gets its full time
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `index` restarts the timer on every slide change, so each slide gets its full time
   useEffect(() => {
     if (isPaused || isLast) return
 
