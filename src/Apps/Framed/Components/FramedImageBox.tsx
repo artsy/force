@@ -41,8 +41,8 @@ export const FramedImageBox: React.FC<FramedImageBoxProps> = ({
           width="100%"
           height="100%"
           lazyLoad={isLazy}
-          // Story slides are captured into a picture, which needs CORS images
-          crossOrigin="anonymous"
+          // No crossOrigin: the resizer's CDN caches copies without CORS
+          // headers, which fail a CORS load. Sharing refetches with cacheBust
           style={{ display: "block", objectFit: "cover" }}
         />
       )}
