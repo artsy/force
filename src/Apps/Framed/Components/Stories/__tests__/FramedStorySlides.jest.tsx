@@ -21,6 +21,17 @@ describe("Framed story slides", () => {
     expect(screen.getAllByTestId("framed-story-work")).toHaveLength(3)
   })
 
+  it("only the intro slide wears the ornate frame", () => {
+    const { unmount } = render(<FramedStoryIntro data={framed2026} />)
+    expect(screen.getByTestId("framed-story-ornate-frame")).toBeInTheDocument()
+    unmount()
+
+    render(<FramedStoryTopArtist data={framed2026} />)
+    expect(
+      screen.queryByTestId("framed-story-ornate-frame"),
+    ).not.toBeInTheDocument()
+  })
+
   it("highlights drops a blank busiest month", () => {
     render(
       <FramedStoryHighlights

@@ -1,4 +1,5 @@
 import { Box, Flex } from "@artsy/palette"
+import { FramedStoryOrnateFrame } from "Apps/Framed/Components/Stories/FramedStoryOrnateFrame"
 import { FramedStoryWatermark } from "Apps/Framed/Components/Stories/FramedStoryWatermark"
 import {
   FRAMED_STORY_HEIGHT,
@@ -10,6 +11,8 @@ export interface FramedStoryCanvasProps {
   bg: string
   /** Light text and watermark on dark slides */
   isDark?: boolean
+  /** Draws the nocturne frame around the slide's edge */
+  hasOrnateFrame?: boolean
   children: React.ReactNode
 }
 
@@ -17,6 +20,7 @@ export interface FramedStoryCanvasProps {
 export const FramedStoryCanvas: React.FC<FramedStoryCanvasProps> = ({
   bg,
   isDark = false,
+  hasOrnateFrame = false,
   children,
 }) => {
   return (
@@ -39,7 +43,12 @@ export const FramedStoryCanvas: React.FC<FramedStoryCanvasProps> = ({
       >
         {children}
       </Flex>
-      <FramedStoryWatermark isDark={isDark} />
+      {hasOrnateFrame && <FramedStoryOrnateFrame />}
+      <FramedStoryWatermark
+        isDark={isDark}
+        // Clears the frame's bottom ornament
+        bottom={hasOrnateFrame ? "60px" : "40px"}
+      />
     </Box>
   )
 }

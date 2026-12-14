@@ -4,11 +4,14 @@ import type * as React from "react"
 
 interface FramedStoryWatermarkProps {
   isDark: boolean
+  /** Distance from the slide's bottom edge */
+  bottom?: string
 }
 
 /** Part of every shared picture, so a post always leads back to Artsy */
 export const FramedStoryWatermark: React.FC<FramedStoryWatermarkProps> = ({
   isDark,
+  bottom = "40px",
 }) => {
   const color = isDark ? "mono0" : "mono100"
 
@@ -17,7 +20,7 @@ export const FramedStoryWatermark: React.FC<FramedStoryWatermarkProps> = ({
       position="absolute"
       left={0}
       right={0}
-      bottom="40px"
+      bottom={bottom}
       justifyContent="center"
       alignItems="center"
       gap={1}

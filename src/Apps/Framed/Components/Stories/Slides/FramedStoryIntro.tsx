@@ -15,7 +15,7 @@ export const FramedStoryIntro: React.FC<FramedStoryIntroProps> = ({ data }) => {
   const greeting = user.firstName ? `Hi ${user.firstName},` : "Hi,"
 
   return (
-    <FramedStoryCanvas bg={FRAMED_COLORS.ink} isDark>
+    <FramedStoryCanvas bg={FRAMED_COLORS.ink} isDark hasOrnateFrame>
       <Box border="1px solid" borderColor="mono0" px={2} py={0.5} mt="50px">
         <Text variant="sm" style={{ letterSpacing: "5px" }}>
           ARTSY
