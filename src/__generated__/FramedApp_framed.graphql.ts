@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a9f5fbd8f482550a42a5cf6cd56d9bee>>
+ * @generated SignedSource<<341b41fb0f63c102fc80cc1ae7de128e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -70,17 +70,10 @@ v1 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "name",
-  "storageKey": null
-},
-v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
   "name": "href",
   "storageKey": null
 },
-v3 = [
+v2 = [
   {
     "kind": "InlineDataFragmentSpread",
     "name": "framedPageData_artwork",
@@ -97,71 +90,10 @@ v3 = [
         "alias": null,
         "args": null,
         "kind": "ScalarField",
-        "name": "date",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
         "name": "artistNames",
         "storageKey": null
       },
-      {
-        "alias": null,
-        "args": null,
-        "concreteType": "Partner",
-        "kind": "LinkedField",
-        "name": "partner",
-        "plural": false,
-        "selections": [
-          (v1/*: any*/)
-        ],
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "saleMessage",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "isSold",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "isForSale",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "isAcquireable",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "isOfferable",
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "isInquireable",
-        "storageKey": null
-      },
-      (v2/*: any*/),
+      (v1/*: any*/),
       {
         "alias": null,
         "args": null,
@@ -215,13 +147,19 @@ v3 = [
     "argumentDefinitions": ([]/*: any*/)
   }
 ],
-v4 = [
+v3 = [
   {
     "kind": "InlineDataFragmentSpread",
     "name": "framedPageData_artist",
     "selections": [
       (v0/*: any*/),
-      (v1/*: any*/),
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "name",
+        "storageKey": null
+      },
       {
         "alias": null,
         "args": null,
@@ -229,7 +167,7 @@ v4 = [
         "name": "nationality",
         "storageKey": null
       },
-      (v2/*: any*/),
+      (v1/*: any*/),
       {
         "alias": null,
         "args": null,
@@ -237,7 +175,7 @@ v4 = [
         "kind": "LinkedField",
         "name": "coverArtwork",
         "plural": false,
-        "selections": (v3/*: any*/),
+        "selections": (v2/*: any*/),
         "storageKey": null
       }
     ],
@@ -326,7 +264,7 @@ return {
           "kind": "LinkedField",
           "name": "artwork",
           "plural": false,
-          "selections": (v3/*: any*/),
+          "selections": (v2/*: any*/),
           "storageKey": null
         },
         {
@@ -336,7 +274,7 @@ return {
           "kind": "LinkedField",
           "name": "artist",
           "plural": false,
-          "selections": (v4/*: any*/),
+          "selections": (v3/*: any*/),
           "storageKey": null
         }
       ],
@@ -349,7 +287,7 @@ return {
       "kind": "LinkedField",
       "name": "topArtist",
       "plural": false,
-      "selections": (v4/*: any*/),
+      "selections": (v3/*: any*/),
       "storageKey": null
     },
     {
@@ -359,7 +297,7 @@ return {
       "kind": "LinkedField",
       "name": "newArtists",
       "plural": true,
-      "selections": (v4/*: any*/),
+      "selections": (v3/*: any*/),
       "storageKey": null
     },
     {
@@ -377,7 +315,7 @@ return {
           "kind": "LinkedField",
           "name": "firstDiscovery",
           "plural": false,
-          "selections": (v3/*: any*/),
+          "selections": (v2/*: any*/),
           "storageKey": null
         },
         {
@@ -387,7 +325,7 @@ return {
           "kind": "LinkedField",
           "name": "newestAddition",
           "plural": false,
-          "selections": (v3/*: any*/),
+          "selections": (v2/*: any*/),
           "storageKey": null
         },
         {
@@ -397,7 +335,7 @@ return {
           "kind": "LinkedField",
           "name": "centerpiece",
           "plural": false,
-          "selections": (v3/*: any*/),
+          "selections": (v2/*: any*/),
           "storageKey": null
         },
         {
@@ -407,7 +345,7 @@ return {
           "kind": "LinkedField",
           "name": "commonThread",
           "plural": false,
-          "selections": (v3/*: any*/),
+          "selections": (v2/*: any*/),
           "storageKey": null
         }
       ],
@@ -420,7 +358,7 @@ return {
       "kind": "LinkedField",
       "name": "recommendations",
       "plural": true,
-      "selections": (v3/*: any*/),
+      "selections": (v2/*: any*/),
       "storageKey": null
     }
   ],

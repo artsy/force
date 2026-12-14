@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7684f01aea02780f16357dd5bffa37e4>>
+ * @generated SignedSource<<197d33d5afb252ef363ecaaaccf11aa7>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,7 +12,6 @@ import { ReaderInlineDataFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type framedPageData_artwork$data = {
   readonly artistNames: string | null | undefined;
-  readonly date: string | null | undefined;
   readonly href: string | null | undefined;
   readonly image: {
     readonly aspectRatio: number;
@@ -20,15 +19,6 @@ export type framedPageData_artwork$data = {
     readonly url: string | null | undefined;
     readonly width: number | null | undefined;
   } | null | undefined;
-  readonly isAcquireable: boolean | null | undefined;
-  readonly isForSale: boolean | null | undefined;
-  readonly isInquireable: boolean | null | undefined;
-  readonly isOfferable: boolean | null | undefined;
-  readonly isSold: boolean | null | undefined;
-  readonly partner: {
-    readonly name: string | null | undefined;
-  } | null | undefined;
-  readonly saleMessage: string | null | undefined;
   readonly slug: string;
   readonly title: string | null | undefined;
   readonly " $fragmentType": "framedPageData_artwork";
@@ -43,6 +33,6 @@ const node: ReaderInlineDataFragment = {
   "name": "framedPageData_artwork"
 };
 
-(node as any).hash = "080ed5aa03dd01e15a14a273e1dfa9e4";
+(node as any).hash = "7a8b8916b2e4e63a62f0550a4568b5db";
 
 export default node;

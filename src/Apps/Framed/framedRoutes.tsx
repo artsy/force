@@ -1,5 +1,4 @@
 import loadable from "@loadable/component"
-import { FRAMED_STORIES_FLAG } from "Apps/Framed/Utils/framedConstants"
 import type { RouteProps } from "System/Router/Route"
 import type { framedRoutes_FramedQuery$data } from "__generated__/framedRoutes_FramedQuery.graphql"
 import { HttpError, RedirectException } from "found"
@@ -50,11 +49,7 @@ export const framedRoutes: RouteProps[] = [
         throw new HttpError(404)
       }
 
-      const isStoriesView =
-        !!match.context.featureFlags?.isEnabled(FRAMED_STORIES_FLAG) &&
-        match.location.query.view !== "page"
-
-      return <Component framed={framed} isStoriesView={isStoriesView} />
+      return <Component framed={framed} />
     },
   },
 ]

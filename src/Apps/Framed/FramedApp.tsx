@@ -1,4 +1,3 @@
-import { FramedPage } from "Apps/Framed/Components/FramedPage"
 import { FramedStories } from "Apps/Framed/Components/Stories/FramedStories"
 import { toFramedPageData } from "Apps/Framed/Utils/framedPageData"
 import { MetaTags } from "Components/MetaTags"
@@ -8,14 +7,9 @@ import { graphql, useFragment } from "react-relay"
 
 export interface FramedAppProps {
   framed: FramedApp_framed$key
-  /** Story slides (behind the onyx_framed-stories flag) or the scrolling page */
-  isStoriesView: boolean
 }
 
-export const FramedApp: React.FC<FramedAppProps> = ({
-  framed,
-  isStoriesView,
-}) => {
+export const FramedApp: React.FC<FramedAppProps> = ({ framed }) => {
   const data = toFramedPageData(useFragment(FRAGMENT, framed))
 
   return (
@@ -27,11 +21,7 @@ export const FramedApp: React.FC<FramedAppProps> = ({
         blockRobots
       />
 
-      {isStoriesView ? (
-        <FramedStories data={data} />
-      ) : (
-        <FramedPage data={data} />
-      )}
+      <FramedStories data={data} />
     </>
   )
 }

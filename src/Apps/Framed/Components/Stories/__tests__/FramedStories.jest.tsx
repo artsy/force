@@ -119,12 +119,12 @@ describe("FramedStories", () => {
     expect(controls()).toHaveAttribute("data-color", "mono100")
   })
 
-  it("close links to the scrolling page", () => {
+  it("close links to the Artsy homepage", () => {
     render(<FramedStories data={framed2026} />)
 
     expect(screen.getByRole("link", { name: "Close" })).toHaveAttribute(
       "href",
-      "/framed/2026?view=page"
+      "/"
     )
   })
 })
