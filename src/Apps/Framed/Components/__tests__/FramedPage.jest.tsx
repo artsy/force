@@ -70,9 +70,10 @@ describe("FramedPage", () => {
   it("links to the shareable story cards", () => {
     renderApp()
 
-    expect(
-      screen.getByRole("link", { name: "Share Your Year" })
-    ).toHaveAttribute("href", "/framed/2026/stories")
+    const link = screen.getByRole("link", { name: "Share Your Year" })
+
+    expect(link).toHaveAttribute("href", "/framed/2026/stories")
+    expect(link.querySelector("svg")).not.toBeNull()
   })
 
   it("renders the headline", () => {

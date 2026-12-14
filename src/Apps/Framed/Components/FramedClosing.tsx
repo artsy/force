@@ -1,3 +1,4 @@
+import ShareIcon from "@artsy/icons/ShareIcon"
 import { Box, Button, Flex, Text } from "@artsy/palette"
 import { FramedBand } from "Apps/Framed/Components/FramedBand"
 import { FRAMED_COLORS, FRAMED_PATHS } from "Apps/Framed/Utils/framedConstants"
@@ -22,6 +23,7 @@ export const FramedClosing: React.FC = () => {
           to={FRAMED_PATHS.stories}
           variant="primaryWhite"
           size="large"
+          Icon={ShareIcon}
         >
           Share Your Year
         </Button>
