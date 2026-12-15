@@ -22,10 +22,27 @@ import { createFragmentContainer, graphql } from "react-relay"
 import { useTracking } from "react-tracking"
 import { HomeHeroUnitCredit } from "./HomeHeroUnitCredit"
 
+interface HomeHeroUnitImageSources {
+  src: string
+  srcSet: string
+  /** Only needed when the picture carries words the text doesn't repeat */
+  alt?: string
+}
+
 export interface HomeHeroUnitBaseProps {
   title: string
   body: string
   imageUrl?: string | null
+  /**
+   * Pictures already cut to each layout's size, used instead of `imageUrl`.
+   * For images served by Force itself, which the resizer can't fetch.
+   */
+  presizedImages?: {
+    large: HomeHeroUnitImageSources
+    small: HomeHeroUnitImageSources
+  }
+  /** The image box's colour while there's no image */
+  imagePlaceholderColor?: string
   credit?: string | null
   label?: string | null
   link: {
@@ -48,11 +65,18 @@ const HomeHeroUnitBaseSmall: React.FC<HomeHeroUnitBaseProps> = ({
   title,
   body,
   imageUrl,
+  presizedImages,
+  imagePlaceholderColor = "mono30",
   link,
   index,
   onClick,
 }) => {
-  const image = imageUrl ? cropped(imageUrl, { width: 500, height: 333 }) : null
+  const image = getImage({
+    imageUrl,
+    presized: presizedImages?.small,
+    width: 500,
+    height: 333,
+  })
   const href = getInternalHref(link.mobile.url)
 
   const { trackEvent } = useTracking()
@@ -87,12 +111,12 @@ const HomeHeroUnitBaseSmall: React.FC<HomeHeroUnitBaseProps> = ({
       <ResponsiveBox
         aspectHeight={2}
         aspectWidth={3}
-        bg="mono30"
+        bg={imagePlaceholderColor}
         maxWidth="100%"
       >
         {image && (
           <Image
-            alt=""
+            alt={image.alt ?? ""}
             height="100%"
             lazyLoad={index > 0}
             src={image.src}
@@ -125,15 +149,20 @@ const HomeHeroUnitBaseLarge: React.FC<HomeHeroUnitBaseProps> = ({
   title,
   body,
   imageUrl,
+  presizedImages,
+  imagePlaceholderColor = "mono30",
   credit,
   label,
   link,
   index,
   onClick,
 }) => {
-  const image = imageUrl
-    ? cropped(imageUrl, { width: 1270, height: 500 })
-    : null
+  const image = getImage({
+    imageUrl,
+    presized: presizedImages?.large,
+    width: 1270,
+    height: 500,
+  })
   const href = getInternalHref(link.desktop.url)
   const { theme } = useTheme()
 
@@ -170,10 +199,14 @@ const HomeHeroUnitBaseLarge: React.FC<HomeHeroUnitBaseProps> = ({
     >
       <GridColumns bg="mono5">
         <Column span={6}>
-          <Box height={[300, 400, 500]} position="relative" bg="mono30">
+          <Box
+            height={[300, 400, 500]}
+            position="relative"
+            bg={imagePlaceholderColor}
+          >
             {image && (
               <Image
-                alt=""
+                alt={image.alt ?? ""}
                 height="100%"
                 src={image.src}
                 srcSet={image.srcSet}
@@ -321,3 +354,25 @@ export const HomeHeroUnitFragmentContainer = createFragmentContainer(
     `,
   },
 )
+
+const getImage = ({
+  imageUrl,
+  presized,
+  width,
+  height,
+}: {
+  imageUrl?: string | null
+  presized?: HomeHeroUnitImageSources
+  width: number
+  height: number
+}): HomeHeroUnitImageSources | null => {
+  if (presized) {
+    return presized
+  }
+
+  if (!imageUrl) {
+    return null
+  }
+
+  return cropped(imageUrl, { width, height })
+}
