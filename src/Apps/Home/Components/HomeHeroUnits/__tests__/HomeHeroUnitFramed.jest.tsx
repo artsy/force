@@ -21,14 +21,26 @@ describe("HomeHeroUnitFramed", () => {
     renderBanner()
 
     expect(
-      screen.getAllByText("A personal retrospective for your year in art.")
-        .length,
-    ).toBeGreaterThan(0)
+      screen.getByRole("heading", {
+        name: "A personal retrospective for your year in art.",
+      }),
+    ).toBeInTheDocument()
     expect(
-      screen.getAllByText("The artists, works and moments that made your 2026")
-        .length,
-    ).toBeGreaterThan(0)
+      screen.getByText("The artists, works and moments that made your 2026"),
+    ).toBeInTheDocument()
   })
+
+  it.each(["lg", "xs"] as const)(
+    "names the campaign in the picture's alt text (%s)",
+    breakpoint => {
+      renderBanner(breakpoint)
+
+      expect(screen.getByRole("img")).toHaveAttribute(
+        "alt",
+        "Your 2026, Framed",
+      )
+    },
+  )
 
   it("uses the wide framed picture from Force's own images on desktop", () => {
     const container = renderBanner("lg")

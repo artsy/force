@@ -6,15 +6,20 @@ interface HomeHeroUnitFramedProps {
   index: number
 }
 
-// “Your 2026 Framed” in the ornate frame. The resizer can't fetch Force's own
-// images, so each layout gets its own pre-cut file.
+// “Your 2026, Framed” in the ornate frame. The resizer can't fetch Force's own
+// images, so each layout gets its own pre-cut file. The campaign name is only in
+// the picture, so it's the alt text.
+const FRAMED_HOME_HERO_ALT = "Your 2026, Framed"
+
 const FRAMED_HOME_HERO_IMAGES = {
   large: {
+    alt: FRAMED_HOME_HERO_ALT,
     src: "/images/framed/home-hero.jpg",
     srcSet:
       "/images/framed/home-hero.jpg 1x, /images/framed/home-hero-2x.jpg 2x",
   },
   small: {
+    alt: FRAMED_HOME_HERO_ALT,
     src: "/images/framed/home-hero-small.jpg",
     srcSet:
       "/images/framed/home-hero-small.jpg 1x, /images/framed/home-hero-small-2x.jpg 2x",

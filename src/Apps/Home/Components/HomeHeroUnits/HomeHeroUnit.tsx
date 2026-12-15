@@ -25,6 +25,8 @@ import { HomeHeroUnitCredit } from "./HomeHeroUnitCredit"
 interface HomeHeroUnitImageSources {
   src: string
   srcSet: string
+  /** Only needed when the picture carries words the text doesn't repeat */
+  alt?: string
 }
 
 export interface HomeHeroUnitBaseProps {
@@ -114,7 +116,7 @@ const HomeHeroUnitBaseSmall: React.FC<HomeHeroUnitBaseProps> = ({
       >
         {image && (
           <Image
-            alt=""
+            alt={image.alt ?? ""}
             height="100%"
             lazyLoad={index > 0}
             src={image.src}
@@ -204,7 +206,7 @@ const HomeHeroUnitBaseLarge: React.FC<HomeHeroUnitBaseProps> = ({
           >
             {image && (
               <Image
-                alt=""
+                alt={image.alt ?? ""}
                 height="100%"
                 src={image.src}
                 srcSet={image.srcSet}
