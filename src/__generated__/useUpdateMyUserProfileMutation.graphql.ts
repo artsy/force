@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e76382c5e1f3279049a83d7ac9f12a08>>
+ * @generated SignedSource<<144d92d6449de68c1606cb31314ad8a4>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,6 +12,7 @@ import { ConcreteRequest } from 'relay-runtime';
 export type CurrencyPreference = "EUR" | "GBP" | "USD" | "%future added value";
 export type LengthUnitPreference = "CM" | "IN" | "%future added value";
 export type UpdateMyProfileInput = {
+  acceptedResaleTerms?: boolean | null | undefined;
   agreedToReceiveEmails?: boolean | null | undefined;
   artworksPerYear?: string | null | undefined;
   bio?: string | null | undefined;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<669d358f7c7df85502e905b69defe4ca>>
+ * @generated SignedSource<<3131357b1efc7db8ee9e1bd3b6d19133>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -17,6 +17,7 @@ export type CreditCardInput = {
   token: string;
 };
 export type UpdateMyProfileInput = {
+  acceptedResaleTerms?: boolean | null | undefined;
   agreedToReceiveEmails?: boolean | null | undefined;
   artworksPerYear?: string | null | undefined;
   bio?: string | null | undefined;
