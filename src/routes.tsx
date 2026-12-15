@@ -23,6 +23,7 @@ import { fairRoutes } from "Apps/Fair/fairRoutes"
 import { fairsRoutes } from "Apps/Fairs/fairsRoutes"
 import { favoritesRoutes } from "Apps/Favorites/favoritesRoutes"
 import { featureRoutes } from "Apps/Feature/featureRoutes"
+import { framedRoutes } from "Apps/Framed/framedRoutes"
 import { geneRoutes } from "Apps/Gene/geneRoutes"
 import { homeRoutes } from "Apps/Home/homeRoutes"
 import { identityVerificationRoutes } from "Apps/IdentityVerification/identityVerificationRoutes"
@@ -97,6 +98,7 @@ const ROUTES = buildAppRoutes([
   fairsRoutes,
   favoritesRoutes,
   featureRoutes,
+  framedRoutes,
   geneRoutes,
   homeRoutes,
   identityVerificationRoutes,

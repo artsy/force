@@ -28,6 +28,10 @@ Use the following commands to verify the quality of uncommitted code:
 - **Running tests** (on changed files)
   - `yarn jest $(git ls-files --modified --others --exclude-standard)`
 
+## Git worktrees
+
+In a git worktree, run `scripts/start.sh` instead of `yarn start` (Yarn can't run before `node_modules` exists). It runs `scripts/worktree-setup.sh`, which links `.env`, `.env.shared` and `node_modules` from the main checkout (or runs `yarn install` if `yarn.lock` differs or main's install is stale), and then `scripts/dev-ports.sh` picks a free `PORT` (saved in `tmp/dev-port-offset`, printed on start) with its own `SESSION_COOKIE_KEY`. The main checkout keeps 4000. Playwright follows the worktree's port, so run `scripts/start.sh` once before `yarn playwright test`. Social login callbacks may not work off port 4000 (untested).
+
 ## Code Style
 
 - Write tests for any new functionality; ensure tests pass

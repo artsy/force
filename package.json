@@ -66,15 +66,16 @@
     "lodash": "^4.17.21",
     "sha.js": "^2.4.12",
     "tar@npm:^7.4.3": "7.5.20",
-    "make-fetch-happen@npm:^13.0.1": "^14.0.3"
+    "make-fetch-happen@npm:^13.0.1": "^14.0.3",
+    "cross-spawn@npm:^5.0.1": "^6.0.9"
   },
   "dependencies": {
-    "@artsy/cohesion": "4.426.0",
+    "@artsy/cohesion": "4.430.0",
     "@artsy/detect-responsive-traits": "^0.2.0",
     "@artsy/dismissible": "^0.9.0",
     "@artsy/express-reloadable": "^1.7.0",
     "@artsy/fresnel": "^8.1.0",
-    "@artsy/icons": "3.86.0",
+    "@artsy/icons": "3.87.0",
     "@artsy/img": "1.1.3",
     "@artsy/multienv": "^1.2.0",
     "@artsy/palette": "46.11.0",
@@ -124,6 +125,7 @@
     "graphql": "15.8.0",
     "graphql-sse": "2.6.1",
     "helmet": "2.3.0",
+    "html-to-image": "^1.11.13",
     "http-proxy": "1.18.1",
     "http-shutdown": "1.2.1",
     "ip": "^1.1.9",

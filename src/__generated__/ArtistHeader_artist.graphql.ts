@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0ac226b7e356a141f031647c82ef76c1>>
+ * @generated SignedSource<<fd99692c553ab411f1310132fb9ba8d8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -231,7 +231,7 @@ return {
         {
           "kind": "Literal",
           "name": "first",
-          "value": 3
+          "value": 4
         },
         {
           "kind": "Literal",
@@ -252,7 +252,7 @@ return {
           "storageKey": null
         }
       ],
-      "storageKey": "articlesConnection(first:3,sort:\"PUBLISHED_AT_DESC\")"
+      "storageKey": "articlesConnection(first:4,sort:\"PUBLISHED_AT_DESC\")"
     },
     {
       "args": null,
@@ -438,6 +438,6 @@ return {
 };
 })();
 
-(node as any).hash = "2e2c7e43827b9e6897e6a24258643051";
+(node as any).hash = "9724b254ff40317300a8452873e489be";
 
 export default node;

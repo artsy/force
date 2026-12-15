@@ -111,7 +111,7 @@ const fragment = graphql`
     slug
     name
     href
-    articlesConnection(first: 3, sort: PUBLISHED_AT_DESC) {
+    articlesConnection(first: 4, sort: PUBLISHED_AT_DESC) {
       totalCount
       edges {
         node {
