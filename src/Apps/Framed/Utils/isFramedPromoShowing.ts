@@ -1,5 +1,8 @@
-/** The same window as the app’s home-view quick link (Metaphysics) */
-const FRAMED_PROMO_START_AT = Date.parse("2026-12-17T00:00:00Z")
+/**
+ * The same window as the app’s home-view quick link (Metaphysics). It starts at
+ * 10:00 London time (GMT in December), when the team is around for the launch.
+ */
+const FRAMED_PROMO_START_AT = Date.parse("2026-12-17T10:00:00Z")
 const FRAMED_PROMO_END_AT = Date.parse("2027-01-08T00:00:00Z")
 
 /** Whether “Your 2026, Framed” is promoted on artsy.net (end exclusive) */
