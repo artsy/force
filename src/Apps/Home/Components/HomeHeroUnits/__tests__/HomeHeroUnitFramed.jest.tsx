@@ -17,17 +17,20 @@ describe("HomeHeroUnitFramed", () => {
     return container
   }
 
-  it("shows the retrospective header and subheader", () => {
+  it("shows the Year in Art header, body and button", () => {
     renderBanner()
 
     expect(
       screen.getByRole("heading", {
-        name: "A personal retrospective for your year in art.",
+        name: "Your Year in Art",
       }),
     ).toBeInTheDocument()
     expect(
-      screen.getByText("The artists, works and moments that made your 2026"),
+      screen.getByText(
+        "Revisit the discoveries and standout works that made 2026 memorable.",
+      ),
     ).toBeInTheDocument()
+    expect(screen.getByText("See the Highlights")).toBeInTheDocument()
   })
 
   it.each(["lg", "xs"] as const)(

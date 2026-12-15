@@ -47,7 +47,7 @@ const renderHeroUnits = ({
   )
 }
 
-const FRAMED_LINK_NAME = /A personal retrospective for your year in art/
+const FRAMED_LINK_NAME = /Your Year in Art/
 
 describe("HomeHeroUnits", () => {
   const trackEvent = jest.fn()
@@ -67,11 +67,11 @@ describe("HomeHeroUnits", () => {
     expect(slides.slice(-3)).toEqual([
       "First",
       "Second",
-      expect.stringMatching(/^A personal retrospective for your year in art/),
+      expect.stringMatching(/^Your Year in Art/),
     ])
     expect(
       screen.getByRole("link", {
-        name: /A personal retrospective for your year in art/,
+        name: /Your Year in Art/,
       }),
     ).toHaveAttribute("href", "/framed/2026")
   })
@@ -81,7 +81,7 @@ describe("HomeHeroUnits", () => {
 
     expect(
       screen.queryByRole("link", {
-        name: /A personal retrospective for your year in art/,
+        name: /Your Year in Art/,
       }),
     ).not.toBeInTheDocument()
   })

@@ -32,13 +32,13 @@ export const HomeHeroUnitFramed: React.FC<HomeHeroUnitFramedProps> = ({
 }) => {
   return (
     <HomeHeroUnitBase
-      title="A personal retrospective for your year in art."
-      body="The artists, works and moments that made your 2026"
+      title="Your Year in Art"
+      body="Revisit the discoveries and standout works that made 2026 memorable."
       presizedImages={FRAMED_HOME_HERO_IMAGES}
       imagePlaceholderColor={FRAMED_COLORS.ink}
       link={{
-        desktop: { text: "See Your Year", url: FRAMED_PATHS.page },
-        mobile: { text: "See Your Year", url: FRAMED_PATHS.page },
+        desktop: { text: "See the Highlights", url: FRAMED_PATHS.page },
+        mobile: { text: "See the Highlights", url: FRAMED_PATHS.page },
       }}
       index={index}
     />
