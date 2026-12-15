@@ -3,17 +3,38 @@ import { HomeHeroUnits } from "Apps/Home/Components/HomeHeroUnits/HomeHeroUnits"
 import { MockBoot } from "DevTools/MockBoot"
 import type { HomeHeroUnits_heroUnits$data } from "__generated__/HomeHeroUnits_heroUnits.graphql"
 
+jest.mock("Apps/Home/Components/HomeHeroUnits/HomeHeroUnit", () => ({
+  ...jest.requireActual("Apps/Home/Components/HomeHeroUnits/HomeHeroUnit"),
+  HomeHeroUnitFragmentContainer: ({ heroUnit, index }) => {
+    return (
+      <a href={`/hero/${index}`} aria-label={heroUnit.title}>
+        {heroUnit.title}
+      </a>
+    )
+  },
+}))
+
 jest.mock("Components/RailImpression/useRailImpressionTracking", () => ({
   useRailImpressionTracking: () => ({ railImpressionRef: { current: null } }),
 }))
 
 const NO_HERO_UNITS = { edges: [] } as unknown as HomeHeroUnits_heroUnits$data
 
-const renderHeroUnits = ({ hasFramed }: { hasFramed: boolean }) => {
+const TWO_HERO_UNITS = {
+  edges: [{ node: { title: "First" } }, { node: { title: "Second" } }],
+} as unknown as HomeHeroUnits_heroUnits$data
+
+const renderHeroUnits = ({
+  hasFramed,
+  heroUnits = NO_HERO_UNITS,
+}: {
+  hasFramed: boolean
+  heroUnits?: HomeHeroUnits_heroUnits$data
+}) => {
   render(
     <MockBoot context={{ user: { id: "user-id" } }}>
       <HomeHeroUnits
-        heroUnits={NO_HERO_UNITS}
+        heroUnits={heroUnits}
         hasFramed={hasFramed}
         railPositionY={0}
       />
@@ -22,11 +43,21 @@ const renderHeroUnits = ({ hasFramed }: { hasFramed: boolean }) => {
 }
 
 describe("HomeHeroUnits", () => {
-  it("leads with “Your 2026, Framed” for users who have one", () => {
-    renderHeroUnits({ hasFramed: true })
+  it("ends with “Your 2026, Framed” for users who have one", () => {
+    renderHeroUnits({ hasFramed: true, heroUnits: TWO_HERO_UNITS })
 
-    const link = screen.getByRole("link", { name: /Your 2026, Framed/ })
-    expect(link).toHaveAttribute("href", "/framed/2026")
+    const slides = screen
+      .getAllByRole("link")
+      .filter(link => link.getAttribute("href") !== "#")
+      .map(link => link.getAttribute("aria-label"))
+    expect(slides.slice(-3)).toEqual([
+      "First",
+      "Second",
+      expect.stringMatching(/^Your 2026, Framed/),
+    ])
+    expect(
+      screen.getByRole("link", { name: /Your 2026, Framed/ }),
+    ).toHaveAttribute("href", "/framed/2026")
   })
 
   it("shows no Framed banner for everyone else", () => {
