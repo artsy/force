@@ -53,10 +53,12 @@ describe("HomeHeroUnits", () => {
     expect(slides.slice(-3)).toEqual([
       "First",
       "Second",
-      expect.stringMatching(/^Your 2026, Framed/),
+      expect.stringMatching(/^A personal retrospective for your year in art/),
     ])
     expect(
-      screen.getByRole("link", { name: /Your 2026, Framed/ }),
+      screen.getByRole("link", {
+        name: /A personal retrospective for your year in art/,
+      }),
     ).toHaveAttribute("href", "/framed/2026")
   })
 
@@ -64,7 +66,9 @@ describe("HomeHeroUnits", () => {
     renderHeroUnits({ hasFramed: false })
 
     expect(
-      screen.queryByRole("link", { name: /Your 2026, Framed/ }),
+      screen.queryByRole("link", {
+        name: /A personal retrospective for your year in art/,
+      }),
     ).not.toBeInTheDocument()
   })
 })
