@@ -51,7 +51,8 @@ export const ArtistStoryVideoHeader: React.FC<ArtistStoryVideoHeaderProps> = ({
         <Box
           as="header"
           position="relative"
-          height={[600, 760]}
+          height={[600, "85svh"]}
+          maxHeight={760}
           bg="mono100"
           color="mono0"
           overflow="hidden"
