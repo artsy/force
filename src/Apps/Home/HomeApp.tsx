@@ -7,6 +7,7 @@ import { ImpressionDedupeProvider } from "Components/RailImpression/ImpressionDe
 import { FlashBannerQueryRenderer } from "Components/FlashBanner"
 import type { HomeApp_featuredEventsOrderedSet$data } from "__generated__/HomeApp_featuredEventsOrderedSet.graphql"
 import type { HomeApp_heroUnitsConnection$data } from "__generated__/HomeApp_heroUnitsConnection.graphql"
+import type { HomeApp_me$data } from "__generated__/HomeApp_me.graphql"
 import type * as React from "react"
 import { createFragmentContainer, graphql } from "react-relay"
 import { HomeCurrentFairsQueryRenderer } from "./Components/HomeCurrentFairs"
@@ -28,11 +29,14 @@ import { HOME_RAIL_POSITION_Y } from "Apps/Home/homeRailPositionY"
 interface HomeAppProps {
   featuredEventsOrderedSet: HomeApp_featuredEventsOrderedSet$data | null
   heroUnitsConnection: HomeApp_heroUnitsConnection$data
+  /** Only asked for while “Your 2026, Framed” is promoted */
+  me?: HomeApp_me$data | null
 }
 
 export const HomeApp: React.FC<React.PropsWithChildren<HomeAppProps>> = ({
   featuredEventsOrderedSet,
   heroUnitsConnection,
+  me,
 }) => {
   return (
     <ImpressionDedupeProvider>
@@ -46,6 +50,7 @@ export const HomeApp: React.FC<React.PropsWithChildren<HomeAppProps>> = ({
 
       <HomeHeroUnitsFragmentContainer
         heroUnits={heroUnitsConnection}
+        hasFramed={!!me?.framed}
         railPositionY={HOME_RAIL_POSITION_Y.hero}
       />
 
@@ -129,6 +134,14 @@ export const HomeAppFragmentContainer = createFragmentContainer(HomeApp, {
   heroUnitsConnection: graphql`
     fragment HomeApp_heroUnitsConnection on HeroUnitConnection {
       ...HomeHeroUnits_heroUnits
+    }
+  `,
+  me: graphql`
+    fragment HomeApp_me on Me {
+      # Null for users outside the 2026 audience
+      framed(year: 2026) {
+        year
+      }
     }
   `,
 })

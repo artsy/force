@@ -26,6 +26,8 @@ export interface HomeHeroUnitBaseProps {
   title: string
   body: string
   imageUrl?: string | null
+  /** The image box's colour while there's no image */
+  imagePlaceholderColor?: string
   credit?: string | null
   label?: string | null
   link: {
@@ -48,6 +50,7 @@ const HomeHeroUnitBaseSmall: React.FC<HomeHeroUnitBaseProps> = ({
   title,
   body,
   imageUrl,
+  imagePlaceholderColor = "mono30",
   link,
   index,
   onClick,
@@ -87,7 +90,7 @@ const HomeHeroUnitBaseSmall: React.FC<HomeHeroUnitBaseProps> = ({
       <ResponsiveBox
         aspectHeight={2}
         aspectWidth={3}
-        bg="mono30"
+        bg={imagePlaceholderColor}
         maxWidth="100%"
       >
         {image && (
@@ -125,6 +128,7 @@ const HomeHeroUnitBaseLarge: React.FC<HomeHeroUnitBaseProps> = ({
   title,
   body,
   imageUrl,
+  imagePlaceholderColor = "mono30",
   credit,
   label,
   link,
@@ -170,7 +174,11 @@ const HomeHeroUnitBaseLarge: React.FC<HomeHeroUnitBaseProps> = ({
     >
       <GridColumns bg="mono5">
         <Column span={6}>
-          <Box height={[300, 400, 500]} position="relative" bg="mono30">
+          <Box
+            height={[300, 400, 500]}
+            position="relative"
+            bg={imagePlaceholderColor}
+          >
             {image && (
               <Image
                 alt=""

@@ -9,17 +9,22 @@ import type { HomeHeroUnits_heroUnits$data } from "__generated__/HomeHeroUnits_h
 import type React from "react"
 import { createFragmentContainer, graphql } from "react-relay"
 import { HomeHeroUnitFragmentContainer } from "./HomeHeroUnit"
+import { HomeHeroUnitFramed } from "./HomeHeroUnitFramed"
 import { HomeHeroUnitLoggedOut } from "./HomeHeroUnitLoggedOut"
 
 interface HomeHeroUnitsProps extends HomeRailTrackingProps {
   heroUnits: HomeHeroUnits_heroUnits$data
+  /** The user has a “Your 2026, Framed” and it's being promoted */
+  hasFramed?: boolean
 }
 
 export const HomeHeroUnits: React.FC<
   React.PropsWithChildren<HomeHeroUnitsProps>
-> = ({ heroUnits, railPositionY }) => {
+> = ({ heroUnits, hasFramed = false, railPositionY }) => {
   const { isLoggedIn } = useSystemContext()
   const nodes = extractNodes(heroUnits)
+  const isFramedShowing = isLoggedIn && hasFramed
+  const leadingUnits = !isLoggedIn || isFramedShowing ? 1 : 0
   const { railImpressionRef } = useRailImpressionTracking({
     contextModule: ContextModule.heroUnitsRail,
     positionY: railPositionY,
@@ -29,12 +34,13 @@ export const HomeHeroUnits: React.FC<
     <Box ref={railImpressionRef} width="100%">
       <HeroCarousel>
         {!isLoggedIn && <HomeHeroUnitLoggedOut index={0} />}
+        {isFramedShowing && <HomeHeroUnitFramed index={0} />}
         {nodes.map((heroUnit, index) => {
           return (
             <HomeHeroUnitFragmentContainer
               heroUnit={heroUnit}
-              // Increment index if we inserted the logged out unit
-              index={!isLoggedIn ? index + 1 : index}
+              // Count the logged-out or Framed unit inserted before these
+              index={index + leadingUnits}
               key={index}
             />
           )

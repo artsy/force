@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f11c4ede3745474f95956910ac1ede46>>
+ * @generated SignedSource<<8722b981e8eb940a677dd44c36014a53>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,6 +11,7 @@
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type homeRoutes_HomeQuery$variables = {
+  isFramedPromoShowing: boolean;
   private: boolean;
 };
 export type homeRoutes_HomeQuery$data = {
@@ -20,6 +21,9 @@ export type homeRoutes_HomeQuery$data = {
   readonly heroUnitsConnection: {
     readonly " $fragmentSpreads": FragmentRefs<"HomeApp_heroUnitsConnection">;
   } | null | undefined;
+  readonly me?: {
+    readonly " $fragmentSpreads": FragmentRefs<"HomeApp_me">;
+  } | null | undefined;
 };
 export type homeRoutes_HomeQuery = {
   response: homeRoutes_HomeQuery$data;
@@ -27,21 +31,24 @@ export type homeRoutes_HomeQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = [
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "private"
-  }
-],
-v1 = [
+var v0 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "isFramedPromoShowing"
+},
+v1 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "private"
+},
+v2 = [
   {
     "kind": "Literal",
     "name": "id",
     "value": "529939e2275b245e290004a0"
   }
 ],
-v2 = [
+v3 = [
   {
     "kind": "Literal",
     "name": "first",
@@ -53,14 +60,14 @@ v2 = [
     "variableName": "private"
   }
 ],
-v3 = {
+v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "title",
   "storageKey": null
 },
-v4 = {
+v5 = {
   "kind": "Literal",
   "name": "version",
   "value": [
@@ -69,40 +76,43 @@ v4 = {
     "large_rectangle"
   ]
 },
-v5 = {
+v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "src",
   "storageKey": null
 },
-v6 = {
+v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "srcSet",
   "storageKey": null
 },
-v7 = {
+v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v8 = [
-  (v7/*: any*/)
+v9 = [
+  (v8/*: any*/)
 ];
 return {
   "fragment": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v0/*: any*/),
+      (v1/*: any*/)
+    ],
     "kind": "Fragment",
     "metadata": null,
     "name": "homeRoutes_HomeQuery",
     "selections": [
       {
         "alias": "featuredEventsOrderedSet",
-        "args": (v1/*: any*/),
+        "args": (v2/*: any*/),
         "concreteType": "OrderedSet",
         "kind": "LinkedField",
         "name": "orderedSet",
@@ -118,7 +128,7 @@ return {
       },
       {
         "alias": null,
-        "args": (v2/*: any*/),
+        "args": (v3/*: any*/),
         "concreteType": "HeroUnitConnection",
         "kind": "LinkedField",
         "name": "heroUnitsConnection",
@@ -131,6 +141,29 @@ return {
           }
         ],
         "storageKey": null
+      },
+      {
+        "condition": "isFramedPromoShowing",
+        "kind": "Condition",
+        "passingValue": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "Me",
+            "kind": "LinkedField",
+            "name": "me",
+            "plural": false,
+            "selections": [
+              {
+                "args": null,
+                "kind": "FragmentSpread",
+                "name": "HomeApp_me"
+              }
+            ],
+            "storageKey": null
+          }
+        ]
       }
     ],
     "type": "Query",
@@ -138,13 +171,16 @@ return {
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": [
+      (v1/*: any*/),
+      (v0/*: any*/)
+    ],
     "kind": "Operation",
     "name": "homeRoutes_HomeQuery",
     "selections": [
       {
         "alias": "featuredEventsOrderedSet",
-        "args": (v1/*: any*/),
+        "args": (v2/*: any*/),
         "concreteType": "OrderedSet",
         "kind": "LinkedField",
         "name": "orderedSet",
@@ -175,7 +211,7 @@ return {
                     "name": "internalID",
                     "storageKey": null
                   },
-                  (v3/*: any*/),
+                  (v4/*: any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -206,7 +242,7 @@ return {
                             "name": "height",
                             "value": 80
                           },
-                          (v4/*: any*/),
+                          (v5/*: any*/),
                           {
                             "kind": "Literal",
                             "name": "width",
@@ -218,8 +254,8 @@ return {
                         "name": "cropped",
                         "plural": false,
                         "selections": [
-                          (v5/*: any*/),
                           (v6/*: any*/),
+                          (v7/*: any*/),
                           {
                             "alias": null,
                             "args": null,
@@ -245,7 +281,7 @@ return {
                             "name": "height",
                             "value": 297
                           },
-                          (v4/*: any*/),
+                          (v5/*: any*/),
                           {
                             "kind": "Literal",
                             "name": "width",
@@ -257,47 +293,47 @@ return {
                         "name": "cropped",
                         "plural": false,
                         "selections": [
-                          (v5/*: any*/),
-                          (v6/*: any*/)
+                          (v6/*: any*/),
+                          (v7/*: any*/)
                         ],
                         "storageKey": "cropped(height:297,version:[\"main\",\"wide\",\"large_rectangle\"],width:445)"
                       }
                     ],
                     "storageKey": null
                   },
-                  (v7/*: any*/)
+                  (v8/*: any*/)
                 ],
                 "type": "FeaturedLink",
                 "abstractKey": null
               },
               {
                 "kind": "InlineFragment",
-                "selections": (v8/*: any*/),
+                "selections": (v9/*: any*/),
                 "type": "Node",
                 "abstractKey": "__isNode"
               },
               {
                 "kind": "InlineFragment",
-                "selections": (v8/*: any*/),
+                "selections": (v9/*: any*/),
                 "type": "Profile",
                 "abstractKey": null
               },
               {
                 "kind": "InlineFragment",
-                "selections": (v8/*: any*/),
+                "selections": (v9/*: any*/),
                 "type": "Video",
                 "abstractKey": null
               }
             ],
             "storageKey": null
           },
-          (v7/*: any*/)
+          (v8/*: any*/)
         ],
         "storageKey": "orderedSet(id:\"529939e2275b245e290004a0\")"
       },
       {
         "alias": null,
-        "args": (v2/*: any*/),
+        "args": (v3/*: any*/),
         "concreteType": "HeroUnitConnection",
         "kind": "LinkedField",
         "name": "heroUnitsConnection",
@@ -383,8 +419,8 @@ return {
                     ],
                     "storageKey": null
                   },
-                  (v3/*: any*/),
-                  (v7/*: any*/)
+                  (v4/*: any*/),
+                  (v8/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -393,20 +429,63 @@ return {
           }
         ],
         "storageKey": null
+      },
+      {
+        "condition": "isFramedPromoShowing",
+        "kind": "Condition",
+        "passingValue": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "Me",
+            "kind": "LinkedField",
+            "name": "me",
+            "plural": false,
+            "selections": [
+              {
+                "alias": null,
+                "args": [
+                  {
+                    "kind": "Literal",
+                    "name": "year",
+                    "value": 2026
+                  }
+                ],
+                "concreteType": "Framed",
+                "kind": "LinkedField",
+                "name": "framed",
+                "plural": false,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "year",
+                    "storageKey": null
+                  }
+                ],
+                "storageKey": "framed(year:2026)"
+              },
+              (v8/*: any*/)
+            ],
+            "storageKey": null
+          }
+        ]
       }
     ]
   },
   "params": {
-    "cacheID": "3e719c55b0100fcee12de698be4dd6d5",
+    "cacheID": "e106d80224d96a4bfbe40f4109c7d124",
     "id": null,
     "metadata": {},
     "name": "homeRoutes_HomeQuery",
     "operationKind": "query",
-    "text": "query homeRoutes_HomeQuery(\n  $private: Boolean!\n) {\n  featuredEventsOrderedSet: orderedSet(id: \"529939e2275b245e290004a0\") {\n    ...HomeApp_featuredEventsOrderedSet\n    id\n  }\n  heroUnitsConnection(first: 10, private: $private) {\n    ...HomeApp_heroUnitsConnection\n  }\n}\n\nfragment HomeApp_featuredEventsOrderedSet on OrderedSet {\n  ...HomeFeaturedEventsRail_orderedSet\n}\n\nfragment HomeApp_heroUnitsConnection on HeroUnitConnection {\n  ...HomeHeroUnits_heroUnits\n}\n\nfragment HomeFeaturedEventsRail_orderedSet on OrderedSet {\n  items {\n    __typename\n    ... on FeaturedLink {\n      internalID\n      title\n      subtitle\n      href\n      image {\n        small: cropped(width: 80, height: 80, version: [\"main\", \"wide\", \"large_rectangle\"]) {\n          src\n          srcSet\n          width\n          height\n        }\n        large: cropped(width: 445, height: 297, version: [\"main\", \"wide\", \"large_rectangle\"]) {\n          src\n          srcSet\n        }\n      }\n      id\n    }\n    ... on Node {\n      __isNode: __typename\n      id\n    }\n    ... on Profile {\n      id\n    }\n    ... on Video {\n      id\n    }\n  }\n}\n\nfragment HomeHeroUnit_heroUnit on HeroUnit {\n  body\n  credit\n  image {\n    imageURL\n  }\n  label\n  link {\n    text\n    url\n  }\n  title\n}\n\nfragment HomeHeroUnits_heroUnits on HeroUnitConnection {\n  edges {\n    node {\n      ...HomeHeroUnit_heroUnit\n      id\n    }\n  }\n}\n"
+    "text": "query homeRoutes_HomeQuery(\n  $private: Boolean!\n  $isFramedPromoShowing: Boolean!\n) {\n  featuredEventsOrderedSet: orderedSet(id: \"529939e2275b245e290004a0\") {\n    ...HomeApp_featuredEventsOrderedSet\n    id\n  }\n  heroUnitsConnection(first: 10, private: $private) {\n    ...HomeApp_heroUnitsConnection\n  }\n  me @include(if: $isFramedPromoShowing) {\n    ...HomeApp_me\n    id\n  }\n}\n\nfragment HomeApp_featuredEventsOrderedSet on OrderedSet {\n  ...HomeFeaturedEventsRail_orderedSet\n}\n\nfragment HomeApp_heroUnitsConnection on HeroUnitConnection {\n  ...HomeHeroUnits_heroUnits\n}\n\nfragment HomeApp_me on Me {\n  framed(year: 2026) {\n    year\n  }\n}\n\nfragment HomeFeaturedEventsRail_orderedSet on OrderedSet {\n  items {\n    __typename\n    ... on FeaturedLink {\n      internalID\n      title\n      subtitle\n      href\n      image {\n        small: cropped(width: 80, height: 80, version: [\"main\", \"wide\", \"large_rectangle\"]) {\n          src\n          srcSet\n          width\n          height\n        }\n        large: cropped(width: 445, height: 297, version: [\"main\", \"wide\", \"large_rectangle\"]) {\n          src\n          srcSet\n        }\n      }\n      id\n    }\n    ... on Node {\n      __isNode: __typename\n      id\n    }\n    ... on Profile {\n      id\n    }\n    ... on Video {\n      id\n    }\n  }\n}\n\nfragment HomeHeroUnit_heroUnit on HeroUnit {\n  body\n  credit\n  image {\n    imageURL\n  }\n  label\n  link {\n    text\n    url\n  }\n  title\n}\n\nfragment HomeHeroUnits_heroUnits on HeroUnitConnection {\n  edges {\n    node {\n      ...HomeHeroUnit_heroUnit\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "7ce6cd8a9423f20ad73885944015116f";
+(node as any).hash = "1859bce181ba884ff490d2f4ed37300b";
 
 export default node;
