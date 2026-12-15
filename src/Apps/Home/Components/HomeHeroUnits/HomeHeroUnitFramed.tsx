@@ -7,9 +7,15 @@ interface HomeHeroUnitFramedProps {
 }
 
 // “Your 2026, Framed” in the ornate frame. The resizer can't fetch Force's own
-// images, so each layout gets its own pre-cut file. The campaign name is only in
+// images, so the desktop picture is pre-cut. The campaign name is only in
 // the picture, so it's the alt text.
 const FRAMED_HOME_HERO_ALT = "Your 2026, Framed"
+
+// The phone picture is uploaded to files.artsy.net and sized by the resizer
+const FRAMED_HOME_HERO_SMALL_1X =
+  "https://d7hftxdivxxvm.cloudfront.net?height=666&quality=80&resize_to=fit&src=https%3A%2F%2Ffiles.artsy.net%2Fimages%2Fhome-hero-small.jpg&width=1000"
+const FRAMED_HOME_HERO_SMALL_2X =
+  "https://d7hftxdivxxvm.cloudfront.net?height=1332&quality=80&resize_to=fit&src=https%3A%2F%2Ffiles.artsy.net%2Fimages%2Fhome-hero-small.jpg&width=2000"
 
 const FRAMED_HOME_HERO_IMAGES = {
   large: {
@@ -20,9 +26,8 @@ const FRAMED_HOME_HERO_IMAGES = {
   },
   small: {
     alt: FRAMED_HOME_HERO_ALT,
-    src: "/images/framed/home-hero-small.jpg",
-    srcSet:
-      "/images/framed/home-hero-small.jpg 1x, /images/framed/home-hero-small-2x.jpg 2x",
+    src: FRAMED_HOME_HERO_SMALL_1X,
+    srcSet: `${FRAMED_HOME_HERO_SMALL_1X} 1x, ${FRAMED_HOME_HERO_SMALL_2X} 2x`,
   },
 }
 

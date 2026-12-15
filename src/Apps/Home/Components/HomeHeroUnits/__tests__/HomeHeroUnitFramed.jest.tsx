@@ -53,11 +53,11 @@ describe("HomeHeroUnitFramed", () => {
     )
   })
 
-  it("uses the 3:2 framed picture on phones", () => {
+  it("uses the 3:2 framed picture from files.artsy.net on phones", () => {
     const container = renderBanner("xs")
 
     expect(container.querySelector("img")?.getAttribute("src")).toBe(
-      "/images/framed/home-hero-small.jpg",
+      "https://d7hftxdivxxvm.cloudfront.net?height=666&quality=80&resize_to=fit&src=https%3A%2F%2Ffiles.artsy.net%2Fimages%2Fhome-hero-small.jpg&width=1000",
     )
   })
 })
