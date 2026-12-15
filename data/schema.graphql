@@ -5012,6 +5012,11 @@ type Artwork implements Node & Searchable & Sellable {
   isSavedToList(default: Boolean = false, saves: Boolean = true): Boolean!
 
   """
+  Whether the Send Offers page lists this work for the partner. Null when Gravity hasn't included it for this work, which clients should treat as unknown.
+  """
+  isSendOfferListable: Boolean
+
+  """
   Should the video be used as the cover image
   """
   isSetVideoAsCover: Boolean
@@ -8727,6 +8732,18 @@ type CRMContact {
   """
   categories: [String!]
   company: String
+
+  """
+  When the contact gave GDPR marketing consent. Null means no consent on record.
+  """
+  consentedAt(
+    format: String
+
+    """
+    A tz database time zone, otherwise falls back to "X-TIMEZONE" header. See http://www.iana.org/time-zones, https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+    """
+    timezone: String
+  ): String
   contactType: CRMContactType
   createdAt(
     format: String
@@ -14661,6 +14678,11 @@ input CreateCRMContactInput {
   categories: [String!]
   clientMutationId: String
   company: String
+
+  """
+  ISO 8601 time the contact gave GDPR marketing consent. Null clears it.
+  """
+  consentedAt: String
   contactType: CRMContactType!
 
   """
@@ -21422,6 +21444,126 @@ The `FormattedNumber` type represents a number that can optionally be returnedas
 """
 scalar FormattedNumber
 
+"""
+A user’s “Your <year>, Framed” year in review.
+"""
+type Framed {
+  """
+  The name the page greets the user by.
+  """
+  firstName: String
+
+  """
+  True when at least one recommendation is personal: show “See More for You” and link to the user’s recommendations. False: “See More”, linking to the Most Loved collection.
+  """
+  hasPersonalRecommendations: Boolean!
+
+  """
+  The three works framed in the header: earliest save, most viewed, most recent save, then top medium, filled with the top artist and new artists when short.
+  """
+  hero: [FramedHeroItem!]!
+
+  """
+  Artists the user followed for the first time this year: two or three, never the top artist.
+  """
+  newArtists: [Artist!]!
+
+  """
+  Up to six works for the “On to <next year>” rail: the user’s “We Think You’ll Love” works, back-filled from the Most Loved collection. Empty means hide the rail.
+  """
+  recommendations: [Artwork!]!
+  stats: FramedStats!
+
+  """
+  The user’s top artist of the year. Feature their `coverArtwork`.
+  """
+  topArtist: Artist
+
+  """
+  The user’s most-saved medium, cleaned up for display, e.g. “photography” or “uncategorizable”.
+  """
+  topMedium: String
+  wall: FramedWall!
+  year: Int!
+}
+
+"""
+One of the three header works. Normally an artwork; when the user is short on works, an artist (show their cover artwork).
+"""
+type FramedHeroItem {
+  """
+  Set when this slot falls back to an artist.
+  """
+  artist: Artist
+
+  """
+  Set when this slot is an artwork.
+  """
+  artwork: Artwork
+}
+
+type FramedStats {
+  """
+  Days with a session, for display, e.g. “94” or “<30”.
+  """
+  activeDays: String!
+
+  """
+  Days with a session in the year. Null when only bucketed (“Less than 30”).
+  """
+  activeDaysCount: Int
+
+  """
+  Distinct artists engaged with, for display, e.g. “163” or “<10”.
+  """
+  artistsEngaged: String!
+
+  """
+  Distinct artists engaged with in the year. Null when only bucketed (“Under 10”).
+  """
+  artistsEngagedCount: Int
+
+  """
+  Distinct artworks viewed, for display, e.g. “1,284” or “<10”.
+  """
+  artworksViewed: String!
+
+  """
+  Distinct artworks viewed in the year. Null when only bucketed (“Under 10”).
+  """
+  artworksViewedCount: Int
+
+  """
+  Month with the most sessions, e.g. “October”.
+  """
+  busiestMonth: String
+}
+
+"""
+The gallery wall. A blank slot is null (skip it); the same work may fill more than one slot.
+"""
+type FramedWall {
+  """
+  The work the user kept coming back to (most viewed).
+  """
+  centerpiece: Artwork
+
+  """
+  A work in the user’s most-saved medium.
+  """
+  commonThread: Artwork
+
+  """
+  The user’s earliest save of the year.
+  """
+  firstDiscovery: Artwork
+
+  """
+  The user’s most recent save of the year.
+  """
+  newestAddition: Artwork
+}
+
 enum FromParticipantEnum {
   BUYER
   SELLER
@@ -25579,6 +25721,17 @@ type MatchEdge {
 }
 
 type Me implements Node {
+  """
+  When the user accepted the terms of the collector-to-collector resale program. Null if they have not.
+  """
+  acceptedResaleTermsAt(
+    format: String
+
+    """
+    A tz database time zone, otherwise falls back to "X-TIMEZONE" header. See http://www.iana.org/time-zones, https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+    """
+    timezone: String
+  ): String
   addressConnection(
     after: String
     before: String
@@ -25884,9 +26037,19 @@ type Me implements Node {
   followsAndSaves: FollowsAndSaves
 
   """
+  The user’s year in review. Null for a user outside that year’s audience.
+  """
+  framed(year: Int!): Framed
+
+  """
   The logged-in user's guided tour state for a given context.
   """
   guidedTour(context: GuidedTourContext!): GuidedTourStateView
+
+  """
+  Whether the user has accepted the terms of the collector-to-collector resale program
+  """
+  hasAcceptedResaleTerms: Boolean!
   hasCreditCards: Boolean
   hasPassword: Boolean!
   hasPriceRange: Boolean!
@@ -29250,7 +29413,7 @@ type Mutation {
   updateQuiz(input: updateQuizMutationInput!): updateQuizMutationPayload
 
   """
-  Update the condition, asking price, shipping preferences, artwork location, phone number, condition photos and notes of a resale submission. Omitted or null fields are left unchanged.
+  Update the condition, certificate of authenticity answer, asking price, shipping preferences, artwork location, phone number, condition photos and notes of a resale submission. Omitted or null fields are left unchanged.
   """
   updateResaleSubmission(
     input: UpdateResaleSubmissionInput!
@@ -38295,6 +38458,11 @@ type ResaleSubmission {
   ): String
 
   """
+  The seller’s answer to whether they have a certificate of authenticity for the work. Null until answered, unlike Artwork.hasCertificateOfAuthenticity, which is false until it is true.
+  """
+  hasCertificateOfAuthenticity: Boolean
+
+  """
   A globally unique ID.
   """
   id: ID!
@@ -42736,6 +42904,11 @@ input UpdateCRMContactInput {
   categories: [String!]
   clientMutationId: String
   company: String
+
+  """
+  ISO 8601 time the contact gave GDPR marketing consent. Null clears it.
+  """
+  consentedAt: String
   contactType: CRMContactType
 
   """
@@ -43436,6 +43609,11 @@ type UpdateMyPasswordMutationPayload {
 }
 
 input UpdateMyProfileInput {
+  """
+  Whether the user accepts the terms of the collector-to-collector resale program. Sets accepted_resale_terms_at in Gravity (idempotent; never cleared).
+  """
+  acceptedResaleTerms: Boolean
+
   """
   Whether the user consents to receiving marketing emails from Artsy. Sets agreed_to_receive_emails_at in Gravity (idempotent; never cleared).
   """
@@ -44864,6 +45042,11 @@ input UpdateResaleSubmissionInput {
   S3 URLs of uploaded photos to add as condition photos, in order, at most 10. Each is added separately: if one fails, the ones before it stay saved, so reload conditionPhotos before retrying.
   """
   externalImageUrls: [String]
+
+  """
+  Whether the seller has a certificate of authenticity for the work. Once answered it can be changed but not cleared.
+  """
+  hasCertificateOfAuthenticity: Boolean
 
   """
   The internal ID of the resale submission to update.

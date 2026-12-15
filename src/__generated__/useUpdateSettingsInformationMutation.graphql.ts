@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bd0e4917c22447d925a24ae171af7124>>
+ * @generated SignedSource<<39109b73e88999a4a623898069bd1e73>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,6 +13,7 @@ import { FragmentRefs } from "relay-runtime";
 export type CurrencyPreference = "EUR" | "GBP" | "USD" | "%future added value";
 export type LengthUnitPreference = "CM" | "IN" | "%future added value";
 export type UpdateMyProfileInput = {
+  acceptedResaleTerms?: boolean | null | undefined;
   agreedToReceiveEmails?: boolean | null | undefined;
   artworksPerYear?: string | null | undefined;
   bio?: string | null | undefined;
