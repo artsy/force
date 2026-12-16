@@ -10422,7 +10422,7 @@ type CollectorResume {
   purchases: purchases
 
   """
-  Collector's ID used to stitch buyerActivity with the Exchange schema
+  Collector's ID
   """
   userId: String!
 }
@@ -35058,20 +35058,6 @@ type PurchasesEdge {
 }
 
 type Query {
-  """
-  Do not use (only used internally for stitching)
-  """
-  _do_not_use_conversation(
-    """
-    The ID of the Conversation
-    """
-    id: String!
-  ): Conversation
-
-  """
-  Do not use (only used internally for stitching)
-  """
-  _do_not_use_image: Image
   admin: Admin
 
   """
@@ -35341,10 +35327,7 @@ type Query {
     ids: [String]
     last: Int
     respectParamsOrder: Boolean = false
-  ): ArtworkConnection
-    @deprecated(
-      reason: "This is only for use in resolving stitched queries, not for first-class client use!"
-    )
+  ): ArtworkConnection @deprecated(reason: "Not for first-class client use.")
 
   """
   A connection of artworks matching an uploaded query image, using a pure vector (neural) image search.
@@ -37079,10 +37062,7 @@ type Query {
     partnerID: String!
     private: Boolean
     viewingRoomID: String
-  ): ArtworkConnection
-    @deprecated(
-      reason: "This is only for use in resolving stitched queries, not for first-class client use."
-    )
+  ): ArtworkConnection @deprecated(reason: "Not for first-class client use.")
 
   """
   A list of PartnerCategories
@@ -46728,20 +46708,6 @@ enum VideoSorts {
 A wildcard used to support complex root queries in Relay
 """
 type Viewer {
-  """
-  Do not use (only used internally for stitching)
-  """
-  _do_not_use_conversation(
-    """
-    The ID of the Conversation
-    """
-    id: String!
-  ): Conversation
-
-  """
-  Do not use (only used internally for stitching)
-  """
-  _do_not_use_image: Image
   admin: Admin
 
   """
@@ -46961,10 +46927,7 @@ type Viewer {
     ids: [String]
     last: Int
     respectParamsOrder: Boolean = false
-  ): ArtworkConnection
-    @deprecated(
-      reason: "This is only for use in resolving stitched queries, not for first-class client use!"
-    )
+  ): ArtworkConnection @deprecated(reason: "Not for first-class client use.")
 
   """
   A connection of artworks matching an uploaded query image, using a pure vector (neural) image search.
@@ -48632,10 +48595,7 @@ type Viewer {
     partnerID: String!
     private: Boolean
     viewingRoomID: String
-  ): ArtworkConnection
-    @deprecated(
-      reason: "This is only for use in resolving stitched queries, not for first-class client use."
-    )
+  ): ArtworkConnection @deprecated(reason: "Not for first-class client use.")
 
   """
   A list of PartnerCategories
@@ -49409,7 +49369,7 @@ type ViewingRoomPublishedNotificationItem {
   partner: Partner
 
   """
-  The IDs of the viewing rooms, for use in stitching
+  The IDs of the viewing rooms
   """
   viewingRoomIDs: [String]
   viewingRoomsConnection(
