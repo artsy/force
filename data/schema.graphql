@@ -4027,11 +4027,6 @@ type ArtnetArtwork {
   description: String
 
   """
-  Where Artnet probably does not hold what this record says it does, judged per field by the latest push that asserted it. Null once every field's latest push has come back cleanly.
-  """
-  drift: ArtnetDrift
-
-  """
   Artnet's Exclude Artwork? setting: true keeps the artwork off the artists and artworks tabs of the member site. It still shows under any exhibition or art fair it is assigned to.
   """
   excludeFromAllArtworks: Boolean
@@ -4084,6 +4079,11 @@ type ArtnetArtwork {
   Whether the artwork is published on Artnet.
   """
   published: Boolean
+
+  """
+  What went wrong, or may have, with changes pushed to Artnet for this artwork and is still open, oldest first. Empty when every push landed.
+  """
+  pushIssues: [ArtnetPushIssue]
   updatedAt(
     format: String
 
@@ -4092,63 +4092,6 @@ type ArtnetArtwork {
     """
     timezone: String
   ): String
-}
-
-"""
-An artwork Artnet probably does not hold what Gravity says it does, and every push still unaccounted for. Gravity records a push the moment Artnet accepts it, before Artnet has done the work, so a push Artnet rejected, never answered for, or that Gravity gave up on leaves the two disagreeing with nothing on the artwork to say so.
-"""
-type ArtnetArtworkDrift {
-  """
-  Gravity's mirror of what Artnet holds for this artwork.
-  """
-  artnetArtworkID: String!
-
-  """
-  Artnet's own id for the artwork. Null when the Create that would have linked it never came back.
-  """
-  artnetID: String
-
-  """
-  The Gravity artwork the drifted record belongs to.
-  """
-  artwork: Artwork
-
-  """
-  One entry per push still unaccounted for, most recent first. Artnet attaches its messages to a push rather than to a field, so every field that push carried is listed together.
-  """
-  issues: [ArtnetDriftIssue]
-}
-
-"""
-A connection to a list of items.
-"""
-type ArtnetArtworkDriftConnection {
-  """
-  A list of edges.
-  """
-  edges: [ArtnetArtworkDriftEdge]
-  pageCursors: PageCursors!
-
-  """
-  Information to aid in pagination.
-  """
-  pageInfo: PageInfo!
-  totalCount: Int
-}
-
-"""
-An edge in a connection.
-"""
-type ArtnetArtworkDriftEdge {
-  """
-  A cursor for use in pagination
-  """
-  cursor: String!
-
-  """
-  The item at the end of the edge
-  """
-  node: ArtnetArtworkDrift
 }
 
 """
@@ -4208,56 +4151,60 @@ enum ArtnetArtworkImageStatus {
 }
 
 """
-Where Artnet probably does not hold what this record says it does. Gravity records a push the moment Artnet accepts it, before Artnet has done the work, so a push Artnet rejected, never answered for, or that Gravity gave up on leaves the two disagreeing. Null once every field's latest push has come back cleanly; nothing else acknowledges these.
+An artwork with open Artnet push issues.
 """
-type ArtnetDrift {
+type ArtnetArtworkPushIssues {
   """
-  One entry per push still unaccounted for, most recent first. Artnet attaches its messages to a push rather than to a field, so every field that push carried is listed together.
+  Gravity's mirror of what Artnet holds for this artwork.
   """
-  issues: [ArtnetDriftIssue]
+  artnetArtworkID: String!
+
+  """
+  Artnet's own id for the artwork. Null when the Create that would have linked it did not go through.
+  """
+  artnetID: String
+
+  """
+  The Gravity artwork the issues belong to.
+  """
+  artwork: Artwork
+
+  """
+  The artwork's open issues, oldest first.
+  """
+  issues: [ArtnetPushIssue]
 }
 
 """
-One push to Artnet that is still unaccounted for, and the fields it asserted. Artnet reports no severity and no failure state — work that went wrong comes back complete, carrying messages — so an issue says the push has not been shown to have landed, not that it failed.
+A connection to a list of items.
 """
-type ArtnetDriftIssue {
+type ArtnetArtworkPushIssuesConnection {
   """
-  The operation sent: Create, Edit, Delete, Publish or Unpublish.
+  A list of edges.
   """
-  actionType: String
+  edges: [ArtnetArtworkPushIssuesEdge]
+  pageCursors: PageCursors!
 
   """
-  What this push asserted that Artnet is not known to hold: `title`, `mediums`, `price`, `images`, `published` and so on. A later push carrying the same field is what clears it, so a clean edit of one field never speaks for another.
+  Information to aid in pagination.
   """
-  fields: [String]
+  pageInfo: PageInfo!
+  totalCount: Int
+}
+
+"""
+An edge in a connection.
+"""
+type ArtnetArtworkPushIssuesEdge {
+  """
+  A cursor for use in pagination
+  """
+  cursor: String!
 
   """
-  True when Gravity stopped asking how the push turned out, so the outcome is unknown rather than bad.
+  The item at the end of the edge
   """
-  gaveUp: Boolean
-
-  """
-  What Artnet said about the push, verbatim, plus Gravity's own reason when it gave up. A message can be a warning about work that still succeeded, such as an image Artnet could not add to an artwork it did create. Empty when Artnet never answered at all.
-  """
-  messages: [String]
-  occurredAt(
-    format: String
-
-    """
-    A tz database time zone, otherwise falls back to "X-TIMEZONE" header. See http://www.iana.org/time-zones, https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
-    """
-    timezone: String
-  ): String
-
-  """
-  Gravity's ledger row for this push.
-  """
-  pushTaskID: String
-
-  """
-  True when Artnet never reported an outcome and nothing is left to ask it, so what it did with the push is unknown.
-  """
-  unconfirmed: Boolean
+  node: ArtnetArtworkPushIssues
 }
 
 """
@@ -4473,6 +4420,99 @@ enum ArtnetImportState {
   FINALIZING
   PENDING
   PROCESSING
+}
+
+"""
+Something that went wrong, or may have, when a change was pushed to Artnet. An issue stays open until a later push of the same field lands, it is retried, or it is dismissed.
+"""
+type ArtnetPushIssue {
+  """
+  The operation that raised the issue: Create, Edit, Delete, Publish or Unpublish.
+  """
+  actionType: String!
+
+  """
+  The ArtnetArtworkImage the issue is about, when Artnet's message named one.
+  """
+  artnetArtworkImageID: String
+
+  """
+  What the push sent to Artnet for this field, in Artnet's own shape. Null for an issue about images or the whole record.
+  """
+  attemptedValue: JSON
+
+  """
+  Gravity's classification of what Artnet said, such as `image_too_small`, `invalid_year`, `publish_requires_image`, `create_failed` or `outcome_unknown`. `unrecognized` when Artnet said something Gravity has no classification for.
+  """
+  code: String!
+
+  """
+  What the issue is about. Null when it is about the whole record, such as a Create or a Delete that did not go through.
+  """
+  field: ArtnetPushIssueField
+
+  """
+  A globally unique ID.
+  """
+  id: ID!
+
+  """
+  A type-specific ID likely used as a database ID.
+  """
+  internalID: ID!
+
+  """
+  Whether `retryArtnetPushIssue` can push what this issue is about again.
+  """
+  isRetryable: Boolean!
+
+  """
+  Artnet's own message with any image URL removed, or Gravity's reason for giving up.
+  """
+  message: String!
+  occurredAt(
+    format: String
+
+    """
+    A tz database time zone, otherwise falls back to "X-TIMEZONE" header. See http://www.iana.org/time-zones, https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+    """
+    timezone: String
+  ): String
+  severity: ArtnetPushIssueSeverity!
+}
+
+enum ArtnetPushIssueField {
+  ARTIST
+  AVAILABILITY
+  DESCRIPTION
+  DIMENSIONS
+  EDITIONS
+  EDITION_LABEL
+  EXCLUDE_FROM_ALL_ARTWORKS
+  IMAGES
+  MATERIALS
+  MEDIUMS
+  PRICE
+  PUBLISHED
+  TITLE
+  YEAR
+}
+
+enum ArtnetPushIssueSeverity {
+  """
+  Artnet did not apply what was pushed.
+  """
+  ERROR
+
+  """
+  Gravity stopped asking how the push turned out, so whether Artnet applied it is not known.
+  """
+  UNKNOWN
+
+  """
+  Artnet applied the push but left something out, such as an image it could not download or a medium it does not know.
+  """
+  WARNING
 }
 
 """
@@ -8686,6 +8726,7 @@ enum CRMActivityKind {
   INTEREST
   MEETING
   NOTE
+  PURCHASE
 }
 
 enum CRMActivitySort {
@@ -8794,6 +8835,11 @@ type CRMContact {
   The phone number, as entered
   """
   phone: String
+
+  """
+  How many purchases the contact has, voided ones left out. Use `crmPurchasesConnection` to list them.
+  """
+  purchasesCount: Int!
   status: CRMContactStatus
   updatedAt(
     format: String
@@ -9344,6 +9390,140 @@ enum CRMEmailIgnoreRuleKind {
   The pattern is found in the sender's address, ignoring case
   """
   SENDER_CONTAINS
+}
+
+"""
+A sale of an artwork to a CRM contact, logged by the gallery. Logging one does not change the artwork’s availability.
+"""
+type CRMPurchase {
+  """
+  Null if the artwork was deleted
+  """
+  artwork: Artwork
+  artworkID: String!
+  createdAt(
+    format: String
+
+    """
+    A tz database time zone, otherwise falls back to "X-TIMEZONE" header. See http://www.iana.org/time-zones, https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+    """
+    timezone: String
+  ): String
+  crmContactID: String!
+
+  """
+  ISO 4217 currency code the work sold in, e.g. USD
+  """
+  currency: String!
+
+  """
+  The edition of the artwork that was bought, if any
+  """
+  editionSetID: String
+
+  """
+  A globally unique ID.
+  """
+  id: ID!
+
+  """
+  A type-specific ID likely used as a database ID.
+  """
+  internalID: ID!
+
+  """
+  List price in minor units (e.g. cents) of `currency`
+  """
+  listPriceMinor: Float
+  notes: String
+  partnerID: String!
+
+  """
+  Sale price in minor units (e.g. cents) of `currency`
+  """
+  salePriceMinor: Float!
+
+  """
+  The internal ID of the partner user who made the sale
+  """
+  soldBy: String
+
+  """
+  Date of the sale, as YYYY-MM-DD
+  """
+  soldOn: String!
+  source: CRMPurchaseSource
+
+  """
+  Identifies the purchase in its source, e.g. an order ID. Null for manual purchases.
+  """
+  sourceID: String
+  updatedAt(
+    format: String
+
+    """
+    A tz database time zone, otherwise falls back to "X-TIMEZONE" header. See http://www.iana.org/time-zones, https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+    """
+    timezone: String
+  ): String
+
+  """
+  When the purchase was voided. Null if it counts.
+  """
+  voidedAt(
+    format: String
+
+    """
+    A tz database time zone, otherwise falls back to "X-TIMEZONE" header. See http://www.iana.org/time-zones, https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+    """
+    timezone: String
+  ): String
+}
+
+"""
+A connection to a list of items.
+"""
+type CRMPurchaseConnection {
+  """
+  A list of edges.
+  """
+  edges: [CRMPurchaseEdge]
+  pageCursors: PageCursors!
+
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  totalCount: Int
+}
+
+"""
+An edge in a connection.
+"""
+type CRMPurchaseEdge {
+  """
+  A cursor for use in pagination
+  """
+  cursor: String!
+
+  """
+  The item at the end of the edge
+  """
+  node: CRMPurchase
+}
+
+enum CRMPurchaseSort {
+  SOLD_ON_ASC
+  SOLD_ON_DESC
+}
+
+"""
+Where a purchase came from
+"""
+enum CRMPurchaseSource {
+  IMPORT
+  MANUAL
+  ORDER
 }
 
 type CalculatedCost {
@@ -10343,42 +10523,6 @@ type CollectorSummaryAttribute {
 }
 
 """
-Represents either an action or a potential failure
-"""
-union CommerceActionOrFailureUnion =
-  | CommerceOrderRequiresAction
-  | CommerceOrderWithMutationFailure
-
-"""
-Autogenerated input type of AddInitialOfferToOrder
-"""
-input CommerceAddInitialOfferToOrderInput {
-  amountCents: Int!
-
-  """
-  A unique identifier for the client performing the mutation.
-  """
-  clientMutationId: String
-  note: String
-  orderId: ID!
-}
-
-"""
-Autogenerated return type of AddInitialOfferToOrder.
-"""
-type CommerceAddInitialOfferToOrderPayload {
-  """
-  A unique identifier for the client performing the mutation.
-  """
-  clientMutationId: String
-
-  """
-  A union of success/failure
-  """
-  orderOrError: CommerceOrderOrFailureUnion!
-}
-
-"""
 An generic error type for mutations
 """
 type CommerceApplicationError {
@@ -10423,14 +10567,6 @@ type CommerceApproveOrderPayload {
   A union of success/failure
   """
   orderOrError: CommerceOrderOrFailureUnion!
-}
-
-"""
-Bank account balance
-"""
-type CommerceBankAccountBalance {
-  balanceCents: Int
-  currencyCode: String
 }
 
 type CommerceBuyOrder implements CommerceOrder {
@@ -10808,32 +10944,6 @@ enum CommerceCancelReasonTypeEnum {
 }
 
 """
-Autogenerated input type of ConfirmFulfillment
-"""
-input CommerceConfirmFulfillmentInput {
-  """
-  A unique identifier for the client performing the mutation.
-  """
-  clientMutationId: String
-  id: ID!
-}
-
-"""
-Autogenerated return type of ConfirmFulfillment.
-"""
-type CommerceConfirmFulfillmentPayload {
-  """
-  A unique identifier for the client performing the mutation.
-  """
-  clientMutationId: String
-
-  """
-  A union of success/failure
-  """
-  orderOrError: CommerceOrderOrFailureUnion!
-}
-
-"""
 Autogenerated input type of ConfirmPickup
 """
 input CommerceConfirmPickupInput {
@@ -10857,32 +10967,6 @@ type CommerceConfirmPickupPayload {
   A union of success/failure
   """
   orderOrError: CommerceOrderOrFailureUnion!
-}
-
-"""
-Autogenerated input type of CreateBankDebitSetupForOrder
-"""
-input CommerceCreateBankDebitSetupForOrderInput {
-  """
-  A unique identifier for the client performing the mutation.
-  """
-  clientMutationId: String
-  id: ID!
-}
-
-"""
-Autogenerated return type of CreateBankDebitSetupForOrder.
-"""
-type CommerceCreateBankDebitSetupForOrderPayload {
-  """
-  A union of action data and failure
-  """
-  actionOrError: CommerceActionOrFailureUnion!
-
-  """
-  A unique identifier for the client performing the mutation.
-  """
-  clientMutationId: String
 }
 
 """
@@ -11125,11 +11209,6 @@ type CommerceCreatePartnerOfferOrderPayload {
 Date in YYYY-MM-DD format
 """
 scalar CommerceDate
-
-"""
-An ISO 8601 datetime
-"""
-scalar CommerceDateTime
 
 enum CommerceEeiFormStatusEnum {
   """
@@ -12362,23 +12441,6 @@ union CommerceOrderEventUnion =
   | CommerceOfferSubmittedEvent
   | CommerceOrderStateChangedEvent
 
-enum CommerceOrderFulfillmentTypeEnum {
-  """
-  fulfillment type is: pickup
-  """
-  PICKUP
-
-  """
-  fulfillment type is: ship
-  """
-  SHIP
-
-  """
-  fulfillment type is: ship_arta
-  """
-  SHIP_ARTA
-}
-
 enum CommerceOrderModeEnum {
   """
   Buy Order
@@ -12621,33 +12683,6 @@ union CommerceRequestedFulfillmentUnion =
   | CommerceShipArta
 
 """
-Autogenerated input type of SelectShippingOption
-"""
-input CommerceSelectShippingOptionInput {
-  """
-  A unique identifier for the client performing the mutation.
-  """
-  clientMutationId: String
-  id: ID!
-  selectedShippingQuoteId: ID!
-}
-
-"""
-Autogenerated return type of SelectShippingOption.
-"""
-type CommerceSelectShippingOptionPayload {
-  """
-  A unique identifier for the client performing the mutation.
-  """
-  clientMutationId: String
-
-  """
-  A union of success/failure
-  """
-  orderOrError: CommerceOrderOrFailureUnion!
-}
-
-"""
 Autogenerated input type of SellerAcceptOffer
 """
 input CommerceSellerAcceptOfferInput {
@@ -12767,94 +12802,6 @@ type CommerceSellerRejectOfferPayload {
   orderOrError: CommerceOrderOrFailureUnion!
 }
 
-"""
-Autogenerated input type of SetPaymentByStripeIntent
-"""
-input CommerceSetPaymentByStripeIntentInput {
-  """
-  A unique identifier for the client performing the mutation.
-  """
-  clientMutationId: String
-  id: ID!
-  oneTimeUse: Boolean = false
-  setupIntentId: String!
-}
-
-"""
-Autogenerated return type of SetPaymentByStripeIntent.
-"""
-type CommerceSetPaymentByStripeIntentPayload {
-  """
-  A unique identifier for the client performing the mutation.
-  """
-  clientMutationId: String
-
-  """
-  A union of success/failure
-  """
-  orderOrError: CommerceOrderOrFailureUnion!
-}
-
-"""
-Autogenerated input type of SetPayment
-"""
-input CommerceSetPaymentInput {
-  """
-  A unique identifier for the client performing the mutation.
-  """
-  clientMutationId: String
-  id: ID!
-  paymentMethod: CommercePaymentMethodEnum!
-  paymentMethodId: String
-}
-
-"""
-Autogenerated return type of SetPayment.
-"""
-type CommerceSetPaymentPayload {
-  """
-  A unique identifier for the client performing the mutation.
-  """
-  clientMutationId: String
-
-  """
-  A union of success/failure
-  """
-  orderOrError: CommerceOrderOrFailureUnion!
-}
-
-"""
-Autogenerated input type of SetShipping
-"""
-input CommerceSetShippingInput {
-  addressVerifiedBy: CommerceShippingAddressVerifiedByEnum
-
-  """
-  A unique identifier for the client performing the mutation.
-  """
-  clientMutationId: String
-  fulfillmentType: CommerceOrderFulfillmentTypeEnum!
-  id: ID!
-  phoneNumber: String
-  phoneNumberCountryCode: String
-  shipping: CommerceShippingAttributes
-}
-
-"""
-Autogenerated return type of SetShipping.
-"""
-type CommerceSetShippingPayload {
-  """
-  A unique identifier for the client performing the mutation.
-  """
-  clientMutationId: String
-
-  """
-  A union of success/failure
-  """
-  orderOrError: CommerceOrderOrFailureUnion!
-}
-
 type CommerceShip {
   addressLine1: String
   addressLine2: String
@@ -12948,32 +12895,6 @@ type CommerceShipment {
   ): String!
 }
 
-enum CommerceShippingAddressVerifiedByEnum {
-  """
-  Address was verified by ARTSY
-  """
-  ARTSY
-
-  """
-  Address was verified by the user
-  """
-  USER
-}
-
-"""
-Shipping information
-"""
-input CommerceShippingAttributes {
-  addressLine1: String
-  addressLine2: String
-  city: String
-  country: String
-  name: String
-  phoneNumber: String
-  postalCode: String
-  region: String
-}
-
 """
 Shipping contact information
 """
@@ -13057,59 +12978,6 @@ type CommerceShippingQuoteEdge {
 }
 
 """
-Autogenerated input type of SubmitOrder
-"""
-input CommerceSubmitOrderInput {
-  """
-  A unique identifier for the client performing the mutation.
-  """
-  clientMutationId: String
-  id: ID!
-}
-
-"""
-Autogenerated return type of SubmitOrder.
-"""
-type CommerceSubmitOrderPayload {
-  """
-  A unique identifier for the client performing the mutation.
-  """
-  clientMutationId: String
-
-  """
-  A union of success/failure
-  """
-  orderOrError: CommerceOrderOrFailureUnion!
-}
-
-"""
-Autogenerated input type of SubmitOrderWithOffer
-"""
-input CommerceSubmitOrderWithOfferInput {
-  """
-  A unique identifier for the client performing the mutation.
-  """
-  clientMutationId: String
-  confirmedSetupIntentId: String
-  offerId: ID!
-}
-
-"""
-Autogenerated return type of SubmitOrderWithOffer.
-"""
-type CommerceSubmitOrderWithOfferPayload {
-  """
-  A unique identifier for the client performing the mutation.
-  """
-  clientMutationId: String
-
-  """
-  A union of success/failure
-  """
-  orderOrError: CommerceOrderOrFailureUnion!
-}
-
-"""
 Autogenerated input type of SubmitPendingOffer
 """
 input CommerceSubmitPendingOfferInput {
@@ -13145,33 +13013,6 @@ enum CommerceTaxTypeEnum {
   Value-added tax.
   """
   VAT
-}
-
-"""
-Autogenerated input type of UpdateImpulseConversationId
-"""
-input CommerceUpdateImpulseConversationIdInput {
-  """
-  A unique identifier for the client performing the mutation.
-  """
-  clientMutationId: String
-  impulseConversationId: String!
-  orderId: ID!
-}
-
-"""
-Autogenerated return type of UpdateImpulseConversationId.
-"""
-type CommerceUpdateImpulseConversationIdPayload {
-  """
-  A unique identifier for the client performing the mutation.
-  """
-  clientMutationId: String
-
-  """
-  A union of success/failure
-  """
-  orderOrError: CommerceOrderOrFailureUnion!
 }
 
 type CommerceUser {
@@ -14823,6 +14664,67 @@ type CreateCRMEmailIgnoreRuleSuccess {
   crmEmailIgnoreRule: CRMEmailIgnoreRule
 }
 
+type CreateCRMPurchaseFailure {
+  mutationError: GravityMutationError
+}
+
+input CreateCRMPurchaseInput {
+  """
+  The internal ID of the partner’s artwork that was bought
+  """
+  artworkID: String!
+  clientMutationId: String
+  crmContactID: String!
+
+  """
+  ISO 4217 currency code the work sold in, e.g. USD
+  """
+  currency: String!
+
+  """
+  The edition of the artwork that was bought
+  """
+  editionSetID: String
+
+  """
+  List price in minor units (e.g. cents) of the currency
+  """
+  listPriceMinor: Float
+  notes: String
+
+  """
+  Sale price in minor units (e.g. cents) of the currency
+  """
+  salePriceMinor: Float!
+
+  """
+  Defaults to the current user if they belong to the partner. null leaves it unset.
+  """
+  soldBy: String
+
+  """
+  Date of the sale, as YYYY-MM-DD
+  """
+  soldOn: String!
+}
+
+type CreateCRMPurchasePayload {
+  clientMutationId: String
+
+  """
+  On success: the created purchase
+  """
+  crmPurchaseOrError: CreateCRMPurchaseResponseOrError
+}
+
+union CreateCRMPurchaseResponseOrError =
+  | CreateCRMPurchaseFailure
+  | CreateCRMPurchaseSuccess
+
+type CreateCRMPurchaseSuccess {
+  crmPurchase: CRMPurchase
+}
+
 type CreateCanonicalArtistFailure {
   mutationError: GravityMutationError
 }
@@ -15713,6 +15615,105 @@ type CreatePartnerListMutationPayload {
   On success: the created partner list. On error: the error that occurred.
   """
   partnerListOrError: CreatePartnerListResponseOrError
+}
+
+type CreatePartnerListPublicationFailure {
+  mutationError: GravityMutationError
+}
+
+input CreatePartnerListPublicationMutationInput {
+  """
+  Whether to apply the gallery's brand kit to the room.
+  """
+  applyBrand: Boolean
+
+  """
+  Number of artwork columns, 2 to 4 (viewing rooms rebuild). Gravity rejects other values.
+  """
+  artworkColumns: Int
+
+  """
+  Per-field visibility toggles for artworks in the room.
+  """
+  artworkFieldVisibility: ArtworkFieldVisibilityInput
+
+  """
+  Artworks as a grid or masonry (viewing rooms rebuild).
+  """
+  artworkLayout: ViewingRoomArtworkLayout
+  clientMutationId: String
+
+  """
+  Long plain-text curatorial text (viewing rooms rebuild). Blank hides it.
+  """
+  curatorialText: String
+
+  """
+  Plain-text description shown on the published room.
+  """
+  description: String
+
+  """
+  Where each element of the room is aligned, one by one (viewing rooms rebuild).
+  """
+  elementAlignments: ViewingRoomElementAlignmentsInput
+
+  """
+  Optional heading shown on the published room.
+  """
+  heading: String
+
+  """
+  Hero banner style (viewing rooms rebuild).
+  """
+  heroStyle: ViewingRoomHeroStyle
+
+  """
+  The ID of the collection or event to add a room to.
+  """
+  partnerListID: String!
+
+  """
+  Passcode to gate the room. Pass an empty string to clear a previously set passcode.
+  """
+  passcode: String
+
+  """
+  Whether to show the gallery name on the public page.
+  """
+  showGalleryName: Boolean
+
+  """
+  Whether to show the gallery's brand kit logo on the public page, apart from the gallery name.
+  """
+  showLogo: Boolean
+
+  """
+  Optional subtitle under the heading (viewing rooms rebuild). Blank hides it.
+  """
+  subtitle: String
+
+  """
+  Alignment of the heading and text (viewing rooms rebuild).
+  """
+  textAlignment: ViewingRoomTextAlignment
+}
+
+type CreatePartnerListPublicationMutationPayload {
+  clientMutationId: String
+
+  """
+  On success: the new room. On error: the error that occurred.
+  """
+  partnerListPublicationOrError: CreatePartnerListPublicationResponseOrError
+}
+
+union CreatePartnerListPublicationResponseOrError =
+  | CreatePartnerListPublicationFailure
+  | CreatePartnerListPublicationSuccess
+
+type CreatePartnerListPublicationSuccess {
+  partnerListPublication: PartnerListPublication
 }
 
 union CreatePartnerListResponseOrError =
@@ -17159,6 +17160,36 @@ type DeleteCRMEmailIgnoreRuleSuccess {
   crmEmailIgnoreRule: CRMEmailIgnoreRule
 }
 
+type DeleteCRMPurchaseFailure {
+  mutationError: GravityMutationError
+}
+
+input DeleteCRMPurchaseInput {
+  clientMutationId: String
+
+  """
+  The internal ID of the purchase
+  """
+  id: String!
+}
+
+type DeleteCRMPurchasePayload {
+  clientMutationId: String
+
+  """
+  On success: the removed purchase
+  """
+  crmPurchaseOrError: DeleteCRMPurchaseResponseOrError
+}
+
+union DeleteCRMPurchaseResponseOrError =
+  | DeleteCRMPurchaseFailure
+  | DeleteCRMPurchaseSuccess
+
+type DeleteCRMPurchaseSuccess {
+  crmPurchase: CRMPurchase
+}
+
 type DeleteCareerHighlightFailure {
   mutationError: GravityMutationError
 }
@@ -17611,9 +17642,14 @@ input DeletePartnerListPublicationCoverImageMutationInput {
   clientMutationId: String
 
   """
-  The ID of the private viewing room's partner list.
+  The ID of the viewing room's partner list (a collection, event or viewing room).
   """
   partnerListID: String!
+
+  """
+  The room to remove the cover from. Omit it to act on the list's first room.
+  """
+  publicationID: String
 }
 
 type DeletePartnerListPublicationCoverImageMutationPayload {
@@ -17630,6 +17666,44 @@ union DeletePartnerListPublicationCoverImageResponseOrError =
   | DeletePartnerListPublicationCoverImageSuccess
 
 type DeletePartnerListPublicationCoverImageSuccess {
+  partnerListPublication: PartnerListPublication
+}
+
+type DeletePartnerListPublicationFailure {
+  mutationError: GravityMutationError
+}
+
+input DeletePartnerListPublicationMutationInput {
+  clientMutationId: String
+
+  """
+  The ID of the collection or event the room belongs to.
+  """
+  partnerListID: String!
+
+  """
+  The ID of the room to delete.
+  """
+  publicationID: String!
+}
+
+type DeletePartnerListPublicationMutationPayload {
+  clientMutationId: String
+
+  """
+  On success: the deleted room. On error: the error that occurred.
+  """
+  partnerListPublicationOrError: DeletePartnerListPublicationResponseOrError
+}
+
+union DeletePartnerListPublicationResponseOrError =
+  | DeletePartnerListPublicationFailure
+  | DeletePartnerListPublicationSuccess
+
+type DeletePartnerListPublicationSuccess {
+  """
+  The room that was deleted.
+  """
   partnerListPublication: PartnerListPublication
 }
 
@@ -18488,6 +18562,38 @@ type DislikeArtworkPayload {
   artwork: Artwork
   clientMutationId: String
   me: Me!
+}
+
+type DismissArtnetPushIssueFailure {
+  mutationError: GravityMutationError
+}
+
+input DismissArtnetPushIssueMutationInput {
+  clientMutationId: String
+
+  """
+  The ID of the ArtnetPushIssue.
+  """
+  id: String!
+}
+
+type DismissArtnetPushIssueMutationPayload {
+  """
+  On success: the ArtnetArtwork with its remaining open issues. On error: the error that occurred.
+  """
+  artnetArtworkOrError: DismissArtnetPushIssueResponseOrError
+  clientMutationId: String
+}
+
+union DismissArtnetPushIssueResponseOrError =
+  | DismissArtnetPushIssueFailure
+  | DismissArtnetPushIssueSuccess
+
+type DismissArtnetPushIssueSuccess {
+  """
+  The ArtnetArtwork the issue belonged to, without it among its `pushIssues`.
+  """
+  artnetArtwork: ArtnetArtwork
 }
 
 type DismissArtworkDuplicatePairFailure {
@@ -27726,6 +27832,11 @@ type Mutation {
   ): CreateCRMEmailIgnoreRulePayload
 
   """
+  Log a purchase for a CRM contact. It also appears on the contact’s timeline. Does not change the artwork’s availability.
+  """
+  createCRMPurchase(input: CreateCRMPurchaseInput!): CreateCRMPurchasePayload
+
+  """
   Create a canonical artist
   """
   createCanonicalArtist(
@@ -27921,6 +28032,13 @@ type Mutation {
   createPartnerListFromShow(
     input: CreatePartnerListFromShowMutationInput!
   ): CreatePartnerListFromShowMutationPayload
+
+  """
+  Adds a viewing room to a collection or event and publishes it. A list can have several rooms, each with its own link.
+  """
+  createPartnerListPublication(
+    input: CreatePartnerListPublicationMutationInput!
+  ): CreatePartnerListPublicationMutationPayload
 
   """
   Creates a new location for a partner
@@ -28173,6 +28291,11 @@ type Mutation {
   ): DeleteCRMEmailIgnoreRulePayload
 
   """
+  Delete a purchase and its timeline entry. Does not change the artwork’s availability.
+  """
+  deleteCRMPurchase(input: DeleteCRMPurchaseInput!): DeleteCRMPurchasePayload
+
+  """
   Delete an artist career highlight
   """
   deleteCareerHighlight(
@@ -28340,7 +28463,14 @@ type Mutation {
   ): DeletePartnerListMutationPayload
 
   """
-  Removes a private viewing room's cover image.
+  Deletes one viewing room of a collection or event. Its link stops working; the list and its artworks stay.
+  """
+  deletePartnerListPublication(
+    input: DeletePartnerListPublicationMutationInput!
+  ): DeletePartnerListPublicationMutationPayload
+
+  """
+  Removes a viewing room's cover image.
   """
   deletePartnerListPublicationCoverImage(
     input: DeletePartnerListPublicationCoverImageMutationInput!
@@ -28485,6 +28615,13 @@ type Mutation {
   Add (or remove) an artwork to (from) a users dislikes.
   """
   dislikeArtwork(input: DislikeArtworkInput!): DislikeArtworkPayload
+
+  """
+  Dismisses an Artnet push issue so it is no longer listed as open. Nothing is pushed to Artnet. Dismissing an issue that is already closed does nothing.
+  """
+  dismissArtnetPushIssue(
+    input: DismissArtnetPushIssueMutationInput!
+  ): DismissArtnetPushIssueMutationPayload
 
   """
   Dismiss an artwork duplicate pair
@@ -28654,7 +28791,7 @@ type Mutation {
   ): PublishNavigationDraftPayload
 
   """
-  Publishes (or updates and republishes) a private viewing room for a partner list.
+  Publishes (or updates and republishes) a viewing room for a partner list.
   """
   publishPartnerListPublication(
     input: PublishPartnerListPublicationMutationInput!
@@ -28835,6 +28972,13 @@ type Mutation {
   ): RequestPriceEstimatePayload
 
   """
+  Pushes again what an Artnet push issue is about: the field from inventory, the image, the publish state, the Delete, or the Create for an artwork Artnet never made. The issue is closed as retried, and the new push raises its own issue if it fails too. Fails when the issue is closed, is not `isRetryable`, or there turned out to be nothing to send. Requires the `X-Artnet-Token` and `X-Artnet-User-Id` headers.
+  """
+  retryArtnetPushIssue(
+    input: RetryArtnetPushIssueMutationInput!
+  ): RetryArtnetPushIssueMutationPayload
+
+  """
   Save (or remove) an artwork to (from) a users default collection.
   """
   saveArtwork(input: SaveArtworkInput!): SaveArtworkPayload
@@ -28966,7 +29110,7 @@ type Mutation {
   unpublishItinerary(input: unpublishItineraryInput!): unpublishItineraryPayload
 
   """
-  Unpublishes a partner list's private viewing room. Does not delete the publication.
+  Unpublishes one of a partner list's viewing rooms. Does not delete the publication.
   """
   unpublishPartnerListPublication(
     input: UnpublishPartnerListPublicationMutationInput!
@@ -29113,6 +29257,11 @@ type Mutation {
   updateCRMContactLocation(
     input: UpdateCRMContactLocationInput!
   ): UpdateCRMContactLocationPayload
+
+  """
+  Change a purchase and its timeline entry. Does not change the artwork’s availability.
+  """
+  updateCRMPurchase(input: UpdateCRMPurchaseInput!): UpdateCRMPurchasePayload
 
   """
   Updates Artist Career Highlight.
@@ -29340,7 +29489,7 @@ type Mutation {
   ): UpdatePartnerListArtworkPositionMutationPayload
 
   """
-  Uploads or replaces a private viewing room's cover image. Doesn't publish the room.
+  Uploads or replaces a viewing room's cover image. Doesn't publish the room.
   """
   updatePartnerListPublicationCoverImage(
     input: UpdatePartnerListPublicationCoverImageMutationInput!
@@ -31047,14 +31196,14 @@ type Partner implements Node {
   ): ArtistsWithAlertCountsConnection
 
   """
-  The partner's artworks whose pushes to Artnet did not land. Computed from Gravity's push ledger on every request rather than stored, so an entry drops off as soon as a later push carrying the same field comes back cleanly — there is no flag to acknowledge. `totalCount` is the number of artworks outstanding, not the number of issues.
+  The partner's artworks with open Artnet push issues, most recently affected first. `totalCount` is the number of artworks, not the number of issues.
   """
-  artnetArtworkDriftsConnection(
+  artnetPushIssuesConnection(
     after: String
     before: String
     first: Int
     last: Int
-  ): ArtnetArtworkDriftConnection
+  ): ArtnetArtworkPushIssuesConnection
 
   """
   Whether ArtOS uses this partner’s grants. Only for a single partner: null anywhere under a list, such as artworks { partner }. Requires access to the partner’s grants; null with an error when that’s refused.
@@ -33051,22 +33200,27 @@ type PartnerList {
   partnerShowID: String
 
   """
-  Whether this list's private viewing room publication is gated by a passcode. Null if no publication exists yet.
+  Whether this list's first viewing room is gated by a passcode. Null if no publication exists yet.
   """
   passcodeProtected: Boolean
 
   """
-  The private viewing room publication for this list, if one exists (only applies to private_viewing_room lists). Not resolvable through partnerListsConnection.
+  The first viewing room of this list, if one exists. Use `publications` for all of them. Not resolvable through partnerListsConnection.
   """
   publication: PartnerListPublication
 
   """
-  Public-facing path of this list's private viewing room, from the same inline key as published. Null if no publication exists yet.
+  Public-facing path of this list's first viewing room, from the same inline key as published. Null if no publication exists yet.
   """
   publicationHref: String
 
   """
-  Whether this list's private viewing room publication is live. Null if no publication exists yet.
+  Every viewing room of this collection or event, oldest first. Not resolvable through partnerListsConnection.
+  """
+  publications: [PartnerListPublication!]
+
+  """
+  Whether this list's first viewing room is live. Null if no publication exists yet.
   """
   published: Boolean
   startAt(
@@ -33245,7 +33399,7 @@ type PartnerListPublication {
   heroStyle: ViewingRoomHeroStyle
 
   """
-  Public-facing path for this private viewing room.
+  Public-facing path for this viewing room.
   """
   href: String
 
@@ -34749,6 +34903,11 @@ input PublishPartnerListPublicationMutationInput {
   passcode: String
 
   """
+  The room to update and republish. Omit it to publish the list's first room, creating it if the list has none. Use createPartnerListPublication to add another room.
+  """
+  publicationID: String
+
+  """
   Whether to show the gallery name on the public page.
   """
   showGalleryName: Boolean
@@ -35869,6 +36028,41 @@ type Query {
     first: Int
     last: Int
   ): CRMEmailIgnoreRuleConnection
+
+  """
+  A purchase logged for a CRM contact
+  """
+  crmPurchase(
+    """
+    The internal ID of the purchase
+    """
+    id: String!
+  ): CRMPurchase
+
+  """
+  A connection of the purchases of a CRM contact
+  """
+  crmPurchasesConnection(
+    after: String
+
+    """
+    Only purchases of this artwork
+    """
+    artworkID: String
+    before: String
+
+    """
+    The internal ID of the CRM contact
+    """
+    crmContactID: String!
+    first: Int
+    last: Int
+
+    """
+    Defaults to SOLD_ON_DESC (newest first)
+    """
+    sort: CRMPurchaseSort
+  ): CRMPurchaseConnection
 
   """
   Curated Marketing Collections
@@ -38644,6 +38838,38 @@ type ResizedImageUrl {
   srcSet: String!
   url: String!
   width: Int
+}
+
+type RetryArtnetPushIssueFailure {
+  mutationError: GravityMutationError
+}
+
+input RetryArtnetPushIssueMutationInput {
+  clientMutationId: String
+
+  """
+  The ID of the ArtnetPushIssue.
+  """
+  id: String!
+}
+
+type RetryArtnetPushIssueMutationPayload {
+  """
+  On success: the ArtnetArtwork with its remaining open issues. On error: the error that occurred.
+  """
+  artnetArtworkOrError: RetryArtnetPushIssueResponseOrError
+  clientMutationId: String
+}
+
+union RetryArtnetPushIssueResponseOrError =
+  | RetryArtnetPushIssueFailure
+  | RetryArtnetPushIssueSuccess
+
+type RetryArtnetPushIssueSuccess {
+  """
+  The ArtnetArtwork the retry was pushed for. After a failed Create this is a new ArtnetArtwork replacing the old one.
+  """
+  artnetArtwork: ArtnetArtwork
 }
 
 input S3LocationInput {
@@ -41837,6 +42063,11 @@ input UnpublishPartnerListPublicationMutationInput {
   The ID of the partner list to unpublish.
   """
   partnerListID: String!
+
+  """
+  The room to unpublish. Omit it to unpublish the list's first room.
+  """
+  publicationID: String
 }
 
 type UnpublishPartnerListPublicationMutationPayload {
@@ -43030,6 +43261,71 @@ union UpdateCRMContactResponseOrError =
 
 type UpdateCRMContactSuccess {
   crmContact: CRMContact
+}
+
+type UpdateCRMPurchaseFailure {
+  mutationError: GravityMutationError
+}
+
+input UpdateCRMPurchaseInput {
+  """
+  The internal ID of the partner’s artwork that was bought
+  """
+  artworkID: String
+  clientMutationId: String
+
+  """
+  ISO 4217 currency code the work sold in, e.g. USD
+  """
+  currency: String
+
+  """
+  The edition of the artwork that was bought. null clears it.
+  """
+  editionSetID: String
+
+  """
+  The internal ID of the purchase
+  """
+  id: String!
+
+  """
+  List price in minor units (e.g. cents) of the currency. null clears it.
+  """
+  listPriceMinor: Float
+  notes: String
+
+  """
+  Sale price in minor units (e.g. cents) of the currency
+  """
+  salePriceMinor: Float
+
+  """
+  null clears it
+  """
+  soldBy: String
+
+  """
+  Date of the sale, as YYYY-MM-DD
+  """
+  soldOn: String
+}
+
+type UpdateCRMPurchasePayload {
+  clientMutationId: String
+
+  """
+  On success: the updated purchase
+  """
+  crmPurchaseOrError: UpdateCRMPurchaseResponseOrError
+}
+
+union UpdateCRMPurchaseResponseOrError =
+  | UpdateCRMPurchaseFailure
+  | UpdateCRMPurchaseSuccess
+
+type UpdateCRMPurchaseSuccess {
+  crmPurchase: CRMPurchase
 }
 
 type UpdateCareerHighlightFailure {
@@ -44270,9 +44566,14 @@ input UpdatePartnerListPublicationCoverImageMutationInput {
   clientMutationId: String
 
   """
-  The ID of the private viewing room's partner list.
+  The ID of the viewing room's partner list (a collection, event or viewing room).
   """
   partnerListID: String!
+
+  """
+  The room to give the cover to. Omit it to act on the list's first room.
+  """
+  publicationID: String
 
   """
   S3 bucket containing the uploaded cover image.
@@ -47285,6 +47586,41 @@ type Viewer {
     first: Int
     last: Int
   ): CRMEmailIgnoreRuleConnection
+
+  """
+  A purchase logged for a CRM contact
+  """
+  crmPurchase(
+    """
+    The internal ID of the purchase
+    """
+    id: String!
+  ): CRMPurchase
+
+  """
+  A connection of the purchases of a CRM contact
+  """
+  crmPurchasesConnection(
+    after: String
+
+    """
+    Only purchases of this artwork
+    """
+    artworkID: String
+    before: String
+
+    """
+    The internal ID of the CRM contact
+    """
+    crmContactID: String!
+    first: Int
+    last: Int
+
+    """
+    Defaults to SOLD_ON_DESC (newest first)
+    """
+    sort: CRMPurchaseSort
+  ): CRMPurchaseConnection
 
   """
   Curated Marketing Collections
