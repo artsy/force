@@ -4,13 +4,9 @@ import { Flex, Text } from "@artsy/palette"
 export const WireTransferDetails = ({
   responsive = true,
   textColor = "mono100",
-  withDescription = true,
-  orderSource = null,
 }: {
   responsive?: boolean
   textColor?: string
-  withDescription?: boolean
-  orderSource?: string | null
 }) => (
   <Flex flexDirection="column">
     <Flex alignItems="center">
@@ -23,25 +19,16 @@ export const WireTransferDetails = ({
         Wire transfer
       </Text>
     </Flex>
-    {withDescription && (
-      <Flex flexDirection="column" mt={0.5} ml={4}>
-        {orderSource === "private_sale" ? (
-          <Text color="mono60" fontSize={13}>
-            • To pay by wire transfer, complete checkout to view banking details
-            and wire transfer instructions.
-          </Text>
-        ) : (
-          <Text color="mono60" fontSize={13}>
-            • To pay by wire transfer, complete checkout and a member of the
-            Artsy team will contact you with next steps by email.
-          </Text>
-        )}
+    <Flex flexDirection="column" mt={0.5} ml={4}>
+      <Text color="mono60" fontSize={13}>
+        • To pay by wire transfer, complete checkout and a member of the Artsy
+        team will contact you with next steps by email.
+      </Text>
 
-        <Text color="mono60" fontSize={13}>
-          • Please inform your bank that you will be responsible for all wire
-          transfer fees.
-        </Text>
-      </Flex>
-    )}
+      <Text color="mono60" fontSize={13}>
+        • Please inform your bank that you will be responsible for all wire
+        transfer fees.
+      </Text>
+    </Flex>
   </Flex>
 )

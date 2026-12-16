@@ -11,14 +11,12 @@ import { WireTransferDetails } from "./WireTransferDetails"
 import { GooglePayDetails } from "Apps/Order/Components/GooglePayDetails"
 
 export const PaymentMethodSummaryItem = ({
-  order: { creditCardWalletType, source, paymentMethodDetails },
+  order: { creditCardWalletType, paymentMethodDetails },
   textColor = "mono100",
-  withDescription = true,
   ...others
 }: {
   order: PaymentMethodSummaryItem_order$data
   textColor?: string
-  withDescription?: boolean
 } & StepSummaryItemProps) => {
   const renderPaymentMethodSummary = () => {
     if (!!creditCardWalletType) {
@@ -41,12 +39,7 @@ export const PaymentMethodSummaryItem = ({
       case "BankAccount":
         return <BankDebitDetails {...paymentMethodDetails} />
       case "WireTransfer":
-        return (
-          <WireTransferDetails
-            withDescription={withDescription}
-            orderSource={source}
-          />
-        )
+        return <WireTransferDetails />
       default:
         null
     }
@@ -63,7 +56,6 @@ export const PaymentMethodSummaryItemFragmentContainer =
   createFragmentContainer(PaymentMethodSummaryItem, {
     order: graphql`
       fragment PaymentMethodSummaryItem_order on CommerceOrder {
-        source
         creditCardWalletType
         paymentMethodDetails {
           __typename

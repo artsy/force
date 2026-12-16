@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5303f69e799befe038ec93e224fa70f1>>
+ * @generated SignedSource<<a09fcefd256a11409885b32909209c6b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,7 +9,6 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
-export type CommerceOrderSourceEnum = "artwork_page" | "inquiry" | "partner_offer" | "private_sale" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type PaymentMethodSummaryItem_order$data = {
   readonly creditCardWalletType: string | null | undefined;
@@ -30,7 +29,6 @@ export type PaymentMethodSummaryItem_order$data = {
     // value in case none of the concrete values match.
     readonly __typename: "%other";
   } | null | undefined;
-  readonly source: CommerceOrderSourceEnum;
   readonly " $fragmentType": "PaymentMethodSummaryItem_order";
 };
 export type PaymentMethodSummaryItem_order$key = {
@@ -44,13 +42,6 @@ const node: ReaderFragment = {
   "metadata": null,
   "name": "PaymentMethodSummaryItem_order",
   "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "source",
-      "storageKey": null
-    },
     {
       "alias": null,
       "args": null,
@@ -144,6 +135,6 @@ const node: ReaderFragment = {
   "abstractKey": "__isCommerceOrder"
 };
 
-(node as any).hash = "8987f37346c6bfd1cd5119cf83e190a8";
+(node as any).hash = "69bae94497f7428daeee52c287d626e3";
 
 export default node;
