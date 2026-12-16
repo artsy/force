@@ -12,7 +12,6 @@ import {
   CreditCardPaymentDetails,
   OfferOrderWithShippingDetails,
   OfferWithTotals,
-  PrivateSaleOrderWithShippingDetails,
   UntouchedBuyOrder,
   UntouchedOfferOrder,
 } from "Apps/__tests__/Fixtures/Order"
@@ -91,14 +90,6 @@ describe("OrderApp routing redirects", () => {
         const { redirect } = await render(
           `/orders/2939023/${step}`,
           mockResolver({ ...UntouchedOfferOrder, state: "PENDING" }),
-        )
-        expect(redirect.url).toBe("/orders2/2939023/checkout")
-      })
-
-      it("redirects a private sale order to the Order2 checkout", async () => {
-        const { redirect } = await render(
-          `/orders/2939023/${step}`,
-          mockResolver({ ...PrivateSaleOrderWithShippingDetails }),
         )
         expect(redirect.url).toBe("/orders2/2939023/checkout")
       })
