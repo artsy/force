@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<08accecafa41f1431b07f0308c70ac54>>
+ * @generated SignedSource<<01394093c6725f0e6301871bb2816acf>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,7 +10,6 @@
 
 import { ReaderFragment } from 'relay-runtime';
 export type CommerceOrderModeEnum = "BUY" | "OFFER" | "%future added value";
-export type CommerceOrderSourceEnum = "artwork_page" | "inquiry" | "partner_offer" | "private_sale" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type OrderApp_order$data = {
   readonly currencyCode: string;
@@ -28,7 +27,6 @@ export type OrderApp_order$data = {
     } | null | undefined> | null | undefined;
   } | null | undefined;
   readonly mode: CommerceOrderModeEnum | null | undefined;
-  readonly source: CommerceOrderSourceEnum;
   readonly " $fragmentType": "OrderApp_order";
 };
 export type OrderApp_order$key = {
@@ -47,13 +45,6 @@ const node: ReaderFragment = {
       "args": null,
       "kind": "ScalarField",
       "name": "mode",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "source",
       "storageKey": null
     },
     {
@@ -147,6 +138,6 @@ const node: ReaderFragment = {
   "abstractKey": "__isCommerceOrder"
 };
 
-(node as any).hash = "2c498a2448d0c260a4ef509cc1b4548d";
+(node as any).hash = "44860aea11d75dca20feda64a964481d";
 
 export default node;
