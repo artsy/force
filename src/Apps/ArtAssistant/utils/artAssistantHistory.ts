@@ -4,8 +4,8 @@ import {
 } from "Apps/ArtAssistant/types"
 import type { AIAgentMessageInput } from "__generated__/useArtAssistantConversationSubscription.graphql"
 
-export const MAX_HISTORY_MESSAGES = 40
-export const MAX_INPUT_BYTES = 100_000
+const MAX_HISTORY_MESSAGES = 40
+const MAX_INPUT_BYTES = 100_000
 
 const bytes = (text: string): number => new TextEncoder().encode(text).length
 

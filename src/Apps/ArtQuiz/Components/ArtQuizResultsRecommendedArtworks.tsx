@@ -39,7 +39,7 @@ const ArtQuizResultsRecommendedArtworks: FC<
   )
 }
 
-export const ArtQuizResultsRecommendedArtworksFragmentContainer =
+const ArtQuizResultsRecommendedArtworksFragmentContainer =
   createFragmentContainer(ArtQuizResultsRecommendedArtworks, {
     me: graphql`
       fragment ArtQuizResultsRecommendedArtworks_me on Me {

@@ -15,7 +15,7 @@ import {
 } from "react"
 import { useTracking } from "react-tracking"
 
-export const SECTIONS = [
+const SECTIONS = [
   { id: "mission-and-vision", label: "Mission and Vision", offset: 0 },
   { id: "our-story", label: "Our Story", offset: 0 },
   { id: "what-we-do", label: "What We Do", offset: 20 },
@@ -24,7 +24,7 @@ export const SECTIONS = [
   { id: "contact", label: "Contact", offset: 20 },
 ] as const
 
-export const INDEXED_SECTIONS = SECTIONS.reduce(
+const INDEXED_SECTIONS = SECTIONS.reduce(
   (acc, section) => {
     acc[section.id] = section
     return acc
@@ -165,7 +165,7 @@ export const AboutNav = () => {
   )
 }
 
-export const AboutNavContext = createContext<{
+const AboutNavContext = createContext<{
   active: Section | null
   activate: (section: Section | null) => void
   hide: () => void

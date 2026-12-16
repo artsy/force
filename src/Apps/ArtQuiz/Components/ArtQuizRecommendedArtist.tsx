@@ -24,7 +24,7 @@ interface ArtQuizRecommendedArtistProps {
   artist: ArtQuizRecommendedArtist_artist$data
 }
 
-export const ArtQuizRecommendedArtist: FC<
+const ArtQuizRecommendedArtist: FC<
   React.PropsWithChildren<ArtQuizRecommendedArtistProps>
 > = ({ artist }) => {
   const artworks = extractNodes(artist.artworksConnection)

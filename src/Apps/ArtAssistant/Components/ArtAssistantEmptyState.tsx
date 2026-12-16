@@ -2,7 +2,7 @@ import SparklesMessageIcon from "@artsy/icons/SparklesMessageIcon"
 import { Button, Flex, Text } from "@artsy/palette"
 import type { FC } from "react"
 
-export const ART_ASSISTANT_SUGGESTIONS = [
+const ART_ASSISTANT_SUGGESTIONS = [
   "Something similar to my taste, check out my saves for inspiration",
   "Large black and white paintings under $5K",
   "What’s trending right now",

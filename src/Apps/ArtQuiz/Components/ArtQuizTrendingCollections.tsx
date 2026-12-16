@@ -34,7 +34,7 @@ const ArtQuizTrendingCollections: FC<
   )
 }
 
-export const ArtQuizTrendingCollectionsFragmentContainer =
+const ArtQuizTrendingCollectionsFragmentContainer =
   createFragmentContainer(ArtQuizTrendingCollections, {
     viewer: graphql`
       fragment ArtQuizTrendingCollections_viewer on Viewer {

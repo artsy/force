@@ -39,7 +39,7 @@ const ACTIVITY_COPY: Record<string, string> = {
   SEARCHING_ARTSY: "Searching Artsy…",
 }
 
-export const reduceArtAssistantEvent = ({
+const reduceArtAssistantEvent = ({
   message,
   event,
   elapsedMs = 0,

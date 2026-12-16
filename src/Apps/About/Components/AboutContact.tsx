@@ -86,7 +86,7 @@ interface AboutContactDefinitionListProps {
   }[]
 }
 
-export const AboutContactDefinitionList = ({
+const AboutContactDefinitionList = ({
   definitions,
 }: AboutContactDefinitionListProps) => {
   return (
