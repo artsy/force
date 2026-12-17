@@ -71,13 +71,6 @@ const DeclineRoute = loadable(
   },
 )
 
-const StatusRoute = loadable(
-  () => import(/* webpackChunkName: "orderBundle" */ "./Routes/Status"),
-  {
-    resolveComponent: component => component.StatusFragmentContainer,
-  },
-)
-
 const DetailsRoute = loadable(
   () => import(/* webpackChunkName: "orderBundle" */ "./Routes/Details"),
   {
@@ -177,6 +170,8 @@ export const orderRoutes: RouteProps[] = [
       { path: "shipping" },
       { path: "payment" },
       { path: "review" },
+      // Legacy status URL; the parent's redirects send it to details
+      { path: "status" },
       {
         path: "respond",
         Component: RespondRoute,
@@ -258,22 +253,6 @@ export const orderRoutes: RouteProps[] = [
             }
           }
         `,
-        render: renderWithErrorHandling,
-      },
-      {
-        path: "status",
-        Component: StatusRoute,
-        layout: "LogoOnly",
-        query: graphql`
-          query orderRoutes_StatusQuery($orderID: ID!) {
-            order: commerceOrder(id: $orderID) {
-              ...Status_order
-            }
-          }
-        `,
-        cacheConfig: {
-          force: true,
-        },
         render: renderWithErrorHandling,
       },
       {

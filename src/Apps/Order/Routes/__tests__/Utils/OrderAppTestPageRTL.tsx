@@ -285,30 +285,6 @@ export class OrderAppTestPageRTL {
     }
   }
 
-  get priceOptions() {
-    // Check if price options exist by looking for radio buttons (typical price option indicators)
-    const radioButtons = screen.queryAllByRole("radio")
-    const priceOptionsContainer =
-      screen.queryByTestId("priceOptions") ||
-      document.querySelector("[data-testid='priceOptions']") ||
-      document.querySelector("[class*='priceOptions']") ||
-      document.querySelector("[class*='PriceOptions']")
-
-    // If we have radio buttons, assume price options exist
-    if (radioButtons.length > 0 || priceOptionsContainer) {
-      return {
-        length: radioButtons.length > 0 ? 1 : 0, // Return 1 if any radio buttons exist (meaning price options exist)
-        find: (selector: string) => {
-          if (selector === "BorderedRadio") {
-            return radioButtons
-          }
-          return []
-        },
-      }
-    }
-    return null
-  }
-
   isLoading() {
     const submitBtn = this.submitButton
     // Check if the button shows loading state by various means
@@ -351,27 +327,6 @@ export class OrderAppTestPageRTL {
       await this.user.click(submitBtn)
       await this.update()
     }
-  }
-
-  async selectCustomAmount() {
-    const radioButtons = screen.queryAllByRole("radio")
-    const lastRadio = radioButtons[radioButtons.length - 1]
-    if (lastRadio) {
-      await this.user.click(lastRadio)
-      await this.update()
-    }
-  }
-
-  async selectPriceOption(option: number) {
-    const radioButtons = screen.queryAllByRole("radio")
-    if (radioButtons[option]) {
-      await this.user.click(radioButtons[option])
-      await this.update()
-    }
-  }
-
-  async selectRandomPriceOption() {
-    await this.selectPriceOption(Math.floor(Math.random() * 3))
   }
 
   async dismissModal() {
@@ -451,11 +406,6 @@ export class OrderAppTestPageRTL {
   }
 
   async setOfferAmount(amount: number) {
-    const priceOptions = this.priceOptions
-    if (priceOptions) {
-      await this.selectCustomAmount()
-    }
-
     // Find the offer input specifically (not the note textarea)
     const inputElement =
       screen.queryByTitle("Your offer") ||
@@ -522,12 +472,6 @@ export class OrderAppTestPageRTL {
     }
 
     // For compatibility with enzyme-style tests
-    if (selector === "PriceOptions") {
-      const element = screen.queryByTestId("priceOptions")
-      return {
-        exists: () => element !== null,
-      }
-    }
     if (selector === "OfferNote") {
       // Look for OfferNote components in various ways
       const elements =
