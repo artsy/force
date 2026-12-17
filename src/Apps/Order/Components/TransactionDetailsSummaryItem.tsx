@@ -1,15 +1,11 @@
-import { ContextModule } from "@artsy/cohesion"
-import { Flex, Message, Spacer, Stack, Sup, Text } from "@artsy/palette"
+import { Flex, Spacer, Sup, Text } from "@artsy/palette"
 import { shippingQuoteDisplayNames } from "Apps/Order/Utils/shippingQuoteDisplayNames"
 import { appendCurrencySymbol } from "Apps/Order/Utils/currencyUtils"
-import { DownloadAppBadges } from "Components/DownloadAppBadges/DownloadAppBadges"
 import {
   StepSummaryItem,
   type StepSummaryItemProps,
 } from "Components/StepSummaryItem"
 import { RouterLink } from "System/Components/RouterLink"
-import { withSystemContext } from "System/Contexts/SystemContext"
-import { Device, useDeviceDetection } from "Utils/Hooks/useDeviceDetection"
 import { extractNodes } from "Utils/extractNodes"
 import type { TransactionDetailsSummaryItem_order$data } from "__generated__/TransactionDetailsSummaryItem_order.graphql"
 import type { Omit } from "lodash"
@@ -24,8 +20,6 @@ export interface TransactionDetailsSummaryItemProps
   offerContextPrice?: "LIST_PRICE" | "LAST_OFFER"
   showOfferNote?: boolean
   transactionStep?: string | null
-  showCongratulationMessage?: boolean
-  isEigen?: boolean
   showOrderNumberHeader?: boolean
 }
 
@@ -36,14 +30,10 @@ export const TransactionDetailsSummaryItem: FC<
   offerOverride,
   order,
   transactionStep,
-  isEigen,
-  showCongratulationMessage = false,
   offerContextPrice = "LIST_PRICE",
   useLastSubmittedOffer,
   ...others
 }) => {
-  const { device } = useDeviceDetection()
-
   const renderPriceEntry = () => {
     const currency = order.currencyCode
 
@@ -304,38 +294,6 @@ export const TransactionDetailsSummaryItem: FC<
         .
       </Text>
       {showOfferNote && order.mode === "OFFER" && renderNoteEntry()}
-      {showCongratulationMessage && (
-        <>
-          <Spacer y={1} />
-
-          <Message
-            variant="info"
-            title="Congratulations! This artwork will be added to your Collection
-              once the gallery confirms the order."
-          >
-            {isEigen ? (
-              <>
-                View and manage all artworks in your Collection through your{" "}
-                {device === Device.iPhone ? (
-                  <RouterLink inline to={"/my-collection"}>
-                    profile.
-                  </RouterLink>
-                ) : (
-                  "profile."
-                )}
-              </>
-            ) : (
-              <Stack gap={1}>
-                View and manage all artworks in your Collection on the Artsy
-                app.
-                <DownloadAppBadges
-                  contextModule={ContextModule.ordersSubmitted}
-                />
-              </Stack>
-            )}
-          </Message>
-        </>
-      )}
     </StepSummaryItem>
   )
 }
@@ -416,7 +374,7 @@ graphql`
 `
 
 export const TransactionDetailsSummaryItemFragmentContainer =
-  createFragmentContainer(withSystemContext(TransactionDetailsSummaryItem), {
+  createFragmentContainer(TransactionDetailsSummaryItem, {
     order: graphql`
       fragment TransactionDetailsSummaryItem_order on CommerceOrder {
         __typename

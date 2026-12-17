@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<51018b9a0e97fa72c40bc726e2f42e13>>
+ * @generated SignedSource<<e2e19fc28fd632cd696f2e40d33d0002>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,7 +13,6 @@ import { FragmentRefs } from "relay-runtime";
 export type CommerceOrderDisplayStateEnum = "ABANDONED" | "APPROVED" | "CANCELED" | "FULFILLED" | "IN_TRANSIT" | "PAYMENT_FAILED" | "PENDING" | "PROCESSING" | "PROCESSING_APPROVAL" | "REFUNDED" | "SUBMITTED" | "%future added value";
 export type CommerceOrderModeEnum = "BUY" | "OFFER" | "%future added value";
 export type CommerceOrderParticipantEnum = "BUYER" | "SELLER" | "%future added value";
-export type CommerceOrderSourceEnum = "artwork_page" | "inquiry" | "partner_offer" | "private_sale" | "%future added value";
 export type CommerceOrderStateEnum = "ABANDONED" | "APPROVED" | "CANCELED" | "FULFILLED" | "IN_REVIEW" | "PENDING" | "PROCESSING_APPROVAL" | "REFUNDED" | "SUBMITTED" | "%future added value";
 export type CommercePaymentMethodEnum = "CREDIT_CARD" | "SEPA_DEBIT" | "US_BANK_ACCOUNT" | "WIRE_TRANSFER" | "%future added value";
 export type orderRoutes_OrderQuery$variables = {
@@ -92,7 +91,6 @@ export type orderRoutes_OrderQuery$rawResponse = {
       readonly internalID: string;
     } | null | undefined;
     readonly paymentMethod: CommercePaymentMethodEnum | null | undefined;
-    readonly source: CommerceOrderSourceEnum;
     readonly state: CommerceOrderStateEnum;
   } | {
     readonly __typename: string;
@@ -119,7 +117,6 @@ export type orderRoutes_OrderQuery$rawResponse = {
     } | null | undefined;
     readonly mode: CommerceOrderModeEnum | null | undefined;
     readonly paymentMethod: CommercePaymentMethodEnum | null | undefined;
-    readonly source: CommerceOrderSourceEnum;
     readonly state: CommerceOrderStateEnum;
   } | null | undefined;
 };
@@ -492,13 +489,6 @@ return {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "source",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
             "name": "currencyCode",
             "storageKey": null
           },
@@ -516,12 +506,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "b1c895d9b935752d77f8f4498daaa0aa",
+    "cacheID": "b609fe3dfdc1f692fd7732e7457ee200",
     "id": null,
     "metadata": {},
     "name": "orderRoutes_OrderQuery",
     "operationKind": "query",
-    "text": "query orderRoutes_OrderQuery(\n  $orderID: ID!\n) {\n  me {\n    name\n    id\n  }\n  order: commerceOrder(id: $orderID) {\n    __typename\n    __isCommerceOrder: __typename\n    internalID\n    mode\n    state\n    displayState\n    lastTransactionFailed\n    paymentMethod\n    ... on CommerceOfferOrder {\n      myLastOffer {\n        internalID\n        createdAt\n        id\n      }\n      lastOffer {\n        internalID\n        createdAt\n        id\n      }\n      awaitingResponseFrom\n    }\n    lineItems {\n      edges {\n        node {\n          artwork {\n            slug\n            id\n          }\n          id\n        }\n      }\n    }\n    ...OrderApp_order\n    id\n  }\n}\n\nfragment OrderApp_order on CommerceOrder {\n  __isCommerceOrder: __typename\n  mode\n  source\n  currencyCode\n  itemsTotalCents\n  lineItems {\n    edges {\n      node {\n        artwork {\n          href\n          slug\n          is_acquireable: isAcquireable\n          is_offerable: isOfferable\n          id\n        }\n        id\n      }\n    }\n  }\n}\n"
+    "text": "query orderRoutes_OrderQuery(\n  $orderID: ID!\n) {\n  me {\n    name\n    id\n  }\n  order: commerceOrder(id: $orderID) {\n    __typename\n    __isCommerceOrder: __typename\n    internalID\n    mode\n    state\n    displayState\n    lastTransactionFailed\n    paymentMethod\n    ... on CommerceOfferOrder {\n      myLastOffer {\n        internalID\n        createdAt\n        id\n      }\n      lastOffer {\n        internalID\n        createdAt\n        id\n      }\n      awaitingResponseFrom\n    }\n    lineItems {\n      edges {\n        node {\n          artwork {\n            slug\n            id\n          }\n          id\n        }\n      }\n    }\n    ...OrderApp_order\n    id\n  }\n}\n\nfragment OrderApp_order on CommerceOrder {\n  __isCommerceOrder: __typename\n  mode\n  currencyCode\n  itemsTotalCents\n  lineItems {\n    edges {\n      node {\n        artwork {\n          href\n          slug\n          is_acquireable: isAcquireable\n          is_offerable: isOfferable\n          id\n        }\n        id\n      }\n    }\n  }\n}\n"
   }
 };
 })();

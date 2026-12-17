@@ -12,14 +12,12 @@ import styled from "styled-components"
 interface StickyFooterProps extends WithInquiryProps {
   artworkID: string
   orderType: string | null | undefined
-  orderSource: string | null | undefined
 }
 
 export const StickyFooter: FC<React.PropsWithChildren<StickyFooterProps>> = ({
   showInquiry,
   inquiryComponent,
   orderType,
-  orderSource,
 }) => {
   const { trackEvent } = useTracking()
 
@@ -53,38 +51,22 @@ export const StickyFooter: FC<React.PropsWithChildren<StickyFooterProps>> = ({
       <FooterContainer>
         <Text variant="xs" color="mono60">
           Need help?{" "}
-          {orderSource === "private_sale" ? (
-            <>
-              {" "}
-              Email{" "}
-              <Clickable
-                data-test="private-sales-email-link"
-                textDecoration="underline"
-              >
-                <Text variant="xs">privatesales@artsy.net</Text>
-              </Clickable>
-              .
-            </>
-          ) : (
-            <>
-              <Clickable
-                data-test="help-center-link"
-                textDecoration="underline"
-                onClick={onClickReadFAQ}
-              >
-                <Text variant="xs">Visit our help center</Text>
-              </Clickable>{" "}
-              or{" "}
-              <Clickable
-                data-test="ask-question-link"
-                textDecoration="underline"
-                onClick={onClickAskSpecialist}
-              >
-                <Text variant="xs">ask a question.</Text>
-              </Clickable>
-              .
-            </>
-          )}
+          <Clickable
+            data-test="help-center-link"
+            textDecoration="underline"
+            onClick={onClickReadFAQ}
+          >
+            <Text variant="xs">Visit our help center</Text>
+          </Clickable>{" "}
+          or{" "}
+          <Clickable
+            data-test="ask-question-link"
+            textDecoration="underline"
+            onClick={onClickAskSpecialist}
+          >
+            <Text variant="xs">ask a question.</Text>
+          </Clickable>
+          .
         </Text>
         <Spacer y={2} />
       </FooterContainer>

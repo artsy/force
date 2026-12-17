@@ -24,11 +24,7 @@ describe("Sticky footer", () => {
   it("handles FAQ modal", () => {
     render(
       <MockBoot>
-        <StickyFooterWithInquiry
-          orderType="OFFER"
-          artworkID="whatever"
-          orderSource="artwork_page"
-        />
+        <StickyFooterWithInquiry orderType="OFFER" artworkID="whatever" />
       </MockBoot>,
     )
 
@@ -50,7 +46,6 @@ describe("Sticky footer", () => {
       <MockBoot>
         <SystemContextProvider>
           <StickyFooter
-            orderSource="artwork_page"
             orderType="OFFER"
             artworkID="whatever"
             showInquiry={showInquiry}
@@ -73,11 +68,7 @@ describe("Sticky footer", () => {
   it("displays the 'Need help?' message", () => {
     render(
       <MockBoot>
-        <StickyFooterWithInquiry
-          orderSource="artwork_page"
-          orderType="OFFER"
-          artworkID="whatever"
-        />
+        <StickyFooterWithInquiry orderType="OFFER" artworkID="whatever" />
       </MockBoot>,
     )
     expect(screen.getByText(/Need help/)).toBeInTheDocument()
@@ -85,35 +76,12 @@ describe("Sticky footer", () => {
     expect(screen.getByText("ask a question.")).toBeInTheDocument()
   })
 
-  describe("for private sale orders", () => {
-    it("renders private sale email link", () => {
-      render(
-        <MockBoot>
-          <StickyFooterWithInquiry
-            orderSource="private_sale"
-            orderType="BUY"
-            artworkID="whatever"
-          />
-        </MockBoot>,
-      )
-      const privateSalesEmail = screen.getByRole("button", {
-        name: "privatesales@artsy.net",
-      })
-
-      expect(privateSalesEmail).toBeInTheDocument()
-    })
-  })
-
   describe("Analytics", () => {
     describe("on a make offer page", () => {
       it("tracks click on 'Read our FAQ'", () => {
         render(
           <MockBoot>
-            <StickyFooterWithInquiry
-              orderSource="artwork_page"
-              orderType="OFFER"
-              artworkID="whatever"
-            />
+            <StickyFooterWithInquiry orderType="OFFER" artworkID="whatever" />
           </MockBoot>,
         )
         const helpCenterLink = screen.getByRole("button", {
@@ -133,11 +101,7 @@ describe("Sticky footer", () => {
         render(
           <MockBoot>
             <SystemContextProvider>
-              <StickyFooterWithInquiry
-                orderSource="artwork_page"
-                orderType="OFFER"
-                artworkID="whatever"
-              />
+              <StickyFooterWithInquiry orderType="OFFER" artworkID="whatever" />
             </SystemContextProvider>
           </MockBoot>,
         )
@@ -159,11 +123,7 @@ describe("Sticky footer", () => {
       it("tracks click on 'Read our FAQ'", () => {
         render(
           <MockBoot>
-            <StickyFooterWithInquiry
-              orderSource="artwork_page"
-              orderType="BUY"
-              artworkID="whatever"
-            />
+            <StickyFooterWithInquiry orderType="BUY" artworkID="whatever" />
           </MockBoot>,
         )
         const helpCenterLink = screen.getByRole("button", {
@@ -183,11 +143,7 @@ describe("Sticky footer", () => {
         render(
           <MockBoot>
             <SystemContextProvider>
-              <StickyFooterWithInquiry
-                orderSource="artwork_page"
-                orderType="BUY"
-                artworkID="whatever"
-              />
+              <StickyFooterWithInquiry orderType="BUY" artworkID="whatever" />
             </SystemContextProvider>
           </MockBoot>,
         )

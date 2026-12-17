@@ -43,7 +43,6 @@ const ArtworkSummaryItem: React.FC<
 
   const artworkPrice = getOfferItemFromOrder(lineItems)
 
-  const isPrivateSale = source === "private_sale"
   const isPartnerOffer = source === "partner_offer"
 
   const priceLabel = mode === "OFFER" || isPartnerOffer ? "List price" : "Price"
@@ -55,19 +54,20 @@ const ArtworkSummaryItem: React.FC<
       data-testid="artworkSummary"
     >
       <Box height="auto">
-        {imageURL &&
-          (isPrivateSale ? (
+        {imageURL && (
+          <Link href={`/artwork/${artwork?.slug}`} target="_blank">
             <Image src={imageURL} alt={title || ""} width="55px" mr={1} />
-          ) : (
-            <Link href={`/artwork/${artwork?.slug}`} target="_blank">
-              <Image src={imageURL} alt={title || ""} width="55px" mr={1} />
-            </Link>
-          ))}
+          </Link>
+        )}
       </Box>
       <Flex flexDirection="column" overflow="hidden">
         <Text variant="sm">{artistNames}</Text>
         <Box style={{ lineHeight: "1", ...truncateTextStyle }}>
-          {isPrivateSale ? (
+          <Link
+            href={`/artwork/${artwork?.slug}`}
+            target="_blank"
+            textDecoration={"none"}
+          >
             <Text
               fontStyle="italic"
               variant="sm"
@@ -77,37 +77,17 @@ const ArtworkSummaryItem: React.FC<
               {title}
               {date && `, ${date}`}
             </Text>
-          ) : (
-            <Link
-              href={`/artwork/${artwork?.slug}`}
-              target="_blank"
-              textDecoration={"none"}
-            >
-              <Text
-                fontStyle="italic"
-                variant="sm"
-                color="mono60"
-                display="inline"
-              >
-                {title}
-                {date && `, ${date}`}
-              </Text>
-            </Link>
-          )}
+          </Link>
         </Box>
-        {!isPrivateSale && (
-          <>
-            {name && (
-              <Text variant="sm" overflowEllipsis color="mono60">
-                {name}
-              </Text>
-            )}
-            <Text variant="sm" color="mono60">
-              {shippingOrigin}
-            </Text>
-          </>
+        {name && (
+          <Text variant="sm" overflowEllipsis color="mono60">
+            {name}
+          </Text>
         )}
-        {!isPrivateSale && artworkPrice?.price && (
+        <Text variant="sm" color="mono60">
+          {shippingOrigin}
+        </Text>
+        {artworkPrice?.price && (
           <Text variant="sm">
             {`${priceLabel}: ${appendCurrencySymbol(
               artworkPrice.price,
