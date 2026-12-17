@@ -75,7 +75,7 @@ describe("FramedAppLinks", () => {
     expect(screen.queryByText("Artist page")).not.toBeInTheDocument()
   })
 
-  it("in the app, leaves new-tab, in-page and outside links alone", async () => {
+  it("leaves new-tab, in-page and outside links alone", async () => {
     renderPage({ isEigen: true })
 
     fireEvent.click(await screen.findByText("Banksy in a new tab"))
@@ -85,12 +85,14 @@ describe("FramedAppLinks", () => {
     expect(assign).not.toHaveBeenCalled()
   })
 
-  it("on the web, leaves links to the router", async () => {
+  it("on the web, loads Artsy links as pages too", async () => {
     renderPage({ isEigen: false })
 
     fireEvent.click(await screen.findByText("Banksy"))
 
-    expect(assign).not.toHaveBeenCalled()
-    expect(await screen.findByText("Artist page")).toBeInTheDocument()
+    expect(assign).toHaveBeenCalledWith(
+      `${originalLocation.origin}/artist/banksy`,
+    )
+    expect(screen.queryByText("Artist page")).not.toBeInTheDocument()
   })
 })

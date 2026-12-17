@@ -1,21 +1,17 @@
 import { Box } from "@artsy/palette"
-import { useSystemContext } from "System/Hooks/useSystemContext"
 import type * as React from "react"
 
 /**
- * The Artsy app only sees full page loads in its web view, not client-side
- * route changes. A routed link would open the next page inside the web view
- * instead of the app's own screen, so in the app, Artsy links on Framed load
- * the page instead of routing to it.
+ * Artsy links on Framed load the page instead of routing to it client-side.
+ * The Artsy app only sees full page loads in its web view, so a routed link
+ * would open the next page inside the web view instead of the app's own
+ * screen, and skip any server redirect. The web does the same, to keep one
+ * behaviour.
  */
 export const FramedAppLinks: React.FC<React.PropsWithChildren> = ({
   children,
 }) => {
-  const { isEigen } = useSystemContext()
-
   const handleClickCapture = (event: React.MouseEvent<HTMLElement>) => {
-    if (!isEigen) return
-
     const href = getFullPageHref(event)
     if (!href) return
 
