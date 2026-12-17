@@ -3,7 +3,15 @@ import {
   FRAMED_STORY_WIDTH,
 } from "Apps/Framed/Components/Stories/FramedStoryFrame"
 
-export type ShareFramedSlideResult = "shared" | "downloaded" | "cancelled"
+/**
+ * `blocked`: the browser refused to open the share sheet (Safari, when the
+ * tap was too long ago) and there was no download to fall back on
+ */
+export type ShareFramedSlideResult =
+  | "shared"
+  | "downloaded"
+  | "cancelled"
+  | "blocked"
 export type ShareFramedSlideMethod = "share" | "download"
 
 const PIXEL_RATIO = 2
@@ -64,6 +72,11 @@ interface DeliverFramedSlideFileParams {
   file: File
   /** The share sheet (where the browser supports it) or a download */
   method: ShareFramedSlideMethod
+  /**
+   * False in the Artsy app, whose web view has nowhere to put a download:
+   * a refused share is then `blocked`, and no share sheet is an error
+   */
+  canDownload?: boolean
 }
 
 /**
@@ -73,6 +86,7 @@ interface DeliverFramedSlideFileParams {
 export const deliverFramedSlideFile = async ({
   file,
   method,
+  canDownload = true,
 }: DeliverFramedSlideFileParams): Promise<ShareFramedSlideResult> => {
   if (method === "share" && navigator.canShare?.({ files: [file] })) {
     try {
@@ -82,7 +96,12 @@ export const deliverFramedSlideFile = async ({
       if (!(error instanceof DOMException)) throw error
       if (error.name === "AbortError") return "cancelled"
       if (error.name !== "NotAllowedError") throw error
+      if (!canDownload) return "blocked"
     }
+  }
+
+  if (!canDownload) {
+    throw new Error("This browser can’t share the Framed picture")
   }
 
   download(file)

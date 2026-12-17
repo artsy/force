@@ -192,6 +192,37 @@ describe("deliverFramedSlideFile", () => {
     expect(click).toHaveBeenCalled()
   })
 
+  describe("where downloading isn't possible (the Artsy app)", () => {
+    it("reports a refused share as blocked, without downloading", async () => {
+      setNavigator({
+        canShare: () => true,
+        share: jest
+          .fn()
+          .mockRejectedValue(new DOMException("", "NotAllowedError")),
+      })
+
+      const result = await deliverFramedSlideFile({
+        file: pngFile(),
+        method: "share",
+        canDownload: false,
+      })
+
+      expect(result).toBe("blocked")
+      expect(click).not.toHaveBeenCalled()
+    })
+
+    it("throws when files can't be shared at all", async () => {
+      await expect(
+        deliverFramedSlideFile({
+          file: pngFile(),
+          method: "share",
+          canDownload: false,
+        }),
+      ).rejects.toThrow()
+      expect(click).not.toHaveBeenCalled()
+    })
+  })
+
   it("keeps the download's file around long enough for Safari", async () => {
     await deliverFramedSlideFile({ file: pngFile(), method: "download" })
 

@@ -58,6 +58,14 @@ describe("useFramedTracking", () => {
     )
   })
 
+  it("tracks nothing when the share sheet couldn’t open", () => {
+    const { result } = renderHook(() => useFramedTracking())
+
+    result.current.trackSharedSlide("blocked")
+
+    expect(trackEvent).not.toHaveBeenCalled()
+  })
+
   it("tracks nothing when the share sheet was dismissed", () => {
     const { result } = renderHook(() => useFramedTracking())
 
