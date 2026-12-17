@@ -76,17 +76,15 @@ const transactionSummaryOfferOrderPounds: TestOfferOrder = {
 
 describe("TransactionDetailsSummaryItem", () => {
   let transactionStep
-  let showCongratulationMessage
   let useLastSubmittedOffer
   let offerOverride
   let offerContextPrice
 
   const { renderWithRelay } = setupTestWrapperTL({
-    Component: props => (
+    Component: (props: any) => (
       <TransactionDetailsSummaryItemFragmentContainer
         {...props}
         transactionStep={transactionStep}
-        showCongratulationMessage={showCongratulationMessage}
         useLastSubmittedOffer={useLastSubmittedOffer}
         offerOverride={offerOverride}
         offerContextPrice={offerContextPrice}
@@ -105,7 +103,6 @@ describe("TransactionDetailsSummaryItem", () => {
 
   beforeEach(() => {
     transactionStep = undefined
-    showCongratulationMessage = undefined
     useLastSubmittedOffer = undefined
     offerOverride = undefined
     offerContextPrice = undefined
@@ -297,24 +294,6 @@ describe("TransactionDetailsSummaryItem", () => {
         ).toBeInTheDocument()
         expect(screen.getByText(/may apply at import/)).toBeInTheDocument()
       })
-    })
-
-    it("shows the congratulations message when order gets submmited", async () => {
-      showCongratulationMessage = true
-      renderWithRelay({
-        CommerceOrder: () => transactionSummaryBuyOrder,
-      })
-
-      expect(
-        screen.getByText(
-          "Congratulations! This artwork will be added to your Collection once the gallery confirms the order.",
-        ),
-      ).toBeInTheDocument()
-      expect(
-        screen.getByText(
-          "View and manage all artworks in your Collection on the Artsy app.",
-        ),
-      ).toBeInTheDocument()
     })
   })
 

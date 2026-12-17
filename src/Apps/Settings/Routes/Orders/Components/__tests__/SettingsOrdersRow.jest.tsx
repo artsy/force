@@ -35,22 +35,6 @@ describe("SettingsOrdersRow", () => {
     expect(screen.getByText("Contact Us.")).toBeInTheDocument()
   })
 
-  describe("private sale orders", () => {
-    it("renders correct help email address for private sale orders", () => {
-      renderWithRelay({
-        Order: () => ({
-          source: "PRIVATE_SALE",
-          displayTexts: {
-            stateName: "Confirmed",
-            actionPrompt: null,
-          },
-        }),
-      })
-
-      expect(screen.getByText("privatesales@artsy.net")).toBeInTheDocument()
-    })
-  })
-
   describe("order payment failed", () => {
     it("renders payment failed status from displayTexts", () => {
       renderWithRelay({

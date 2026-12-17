@@ -136,7 +136,6 @@ const OrderApp: FC<React.PropsWithChildren<OrderAppProps>> = props => {
         {!isOrderDetails && !isModal && (
           <StickyFooterWithInquiry
             orderType={order.mode}
-            orderSource={order.source}
             artworkID={artwork?.slug as string}
           />
         )}
@@ -151,7 +150,6 @@ export const OrderAppFragmentContainer = createFragmentContainer(OrderApp, {
   order: graphql`
     fragment OrderApp_order on CommerceOrder {
       mode
-      source
       currencyCode
       itemsTotalCents
       lineItems {

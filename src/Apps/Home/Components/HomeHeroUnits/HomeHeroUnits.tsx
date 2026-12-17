@@ -24,6 +24,8 @@ export const HomeHeroUnits: React.FC<
   const { isLoggedIn } = useSystemContext()
   const nodes = extractNodes(heroUnits)
   const isFramedShowing = isLoggedIn && hasFramed
+  // Only one of these leads, so the other slides move along by one at most
+  const isLeadSlideShowing = !isLoggedIn || isFramedShowing
   const { railImpressionRef } = useRailImpressionTracking({
     contextModule: ContextModule.heroUnitsRail,
     positionY: railPositionY,
@@ -33,18 +35,16 @@ export const HomeHeroUnits: React.FC<
     <Box ref={railImpressionRef} width="100%">
       <HeroCarousel>
         {!isLoggedIn && <HomeHeroUnitLoggedOut index={0} />}
+        {isFramedShowing && <HomeHeroUnitFramed index={0} />}
         {nodes.map((heroUnit, index) => {
           return (
             <HomeHeroUnitFragmentContainer
               heroUnit={heroUnit}
-              // Increment index if we inserted the logged out unit
-              index={!isLoggedIn ? index + 1 : index}
+              index={isLeadSlideShowing ? index + 1 : index}
               key={index}
             />
           )
         })}
-        {/* Only logged-in users have one, so no logged-out unit is before it */}
-        {isFramedShowing && <HomeHeroUnitFramed index={nodes.length} />}
       </HeroCarousel>
     </Box>
   )

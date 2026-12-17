@@ -57,7 +57,7 @@ describe("HomeHeroUnits", () => {
     ;(useTracking as jest.Mock).mockImplementation(() => ({ trackEvent }))
   })
 
-  it("ends with “Your 2026, Framed” for users who have one", () => {
+  it("starts with “Your 2026, Framed” for users who have one", () => {
     renderHeroUnits({ hasFramed: true, heroUnits: TWO_HERO_UNITS })
 
     const slides = screen
@@ -65,9 +65,9 @@ describe("HomeHeroUnits", () => {
       .filter(link => link.getAttribute("href") !== "#")
       .map(link => link.getAttribute("aria-label"))
     expect(slides.slice(-3)).toEqual([
+      expect.stringMatching(/^Your Year in Art/),
       "First",
       "Second",
-      expect.stringMatching(/^Your Year in Art/),
     ])
     expect(
       screen.getByRole("link", {
@@ -86,7 +86,29 @@ describe("HomeHeroUnits", () => {
     ).not.toBeInTheDocument()
   })
 
-  it("tracks the Framed slide's position after the other slides", () => {
+  it("moves the other slides one position along after Framed", () => {
+    renderHeroUnits({ hasFramed: true, heroUnits: TWO_HERO_UNITS })
+
+    expect(screen.getByRole("link", { name: "First" })).toHaveAttribute(
+      "href",
+      "/hero/1",
+    )
+    expect(screen.getByRole("link", { name: "Second" })).toHaveAttribute(
+      "href",
+      "/hero/2",
+    )
+  })
+
+  it("keeps the other slides' positions when there's no Framed slide", () => {
+    renderHeroUnits({ hasFramed: false, heroUnits: TWO_HERO_UNITS })
+
+    expect(screen.getByRole("link", { name: "First" })).toHaveAttribute(
+      "href",
+      "/hero/0",
+    )
+  })
+
+  it("tracks the Framed slide as the first position", () => {
     renderHeroUnits({ hasFramed: true, heroUnits: TWO_HERO_UNITS })
 
     fireEvent.click(screen.getByRole("link", { name: FRAMED_LINK_NAME }))
@@ -94,7 +116,7 @@ describe("HomeHeroUnits", () => {
     expect(trackEvent).toHaveBeenCalledWith(
       expect.objectContaining({
         destination_path: "/framed/2026",
-        horizontal_slide_position: 2,
+        horizontal_slide_position: 0,
       }),
     )
   })

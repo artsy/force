@@ -324,28 +324,6 @@ export const UntouchedBuyOrder = {
   artworkDetails: null,
 } as const
 
-export const UntouchedPrivateSaleOrder = {
-  ...UntouchedOrder,
-  __typename: "CommerceBuyOrder",
-  __isCommerceOrder: "CommerceBuyOrder",
-  mode: "BUY",
-  source: "private_sale",
-  conditionsOfSale: "conditions of sale provided by admin",
-  artworkDetails: "additional artwork details provided by admin",
-  lineItems: {
-    edges: [
-      {
-        node: {
-          artworkVersion: {
-            provenance: "Artwork acquired via an auction in 2000",
-            condition_description: "Artwork is in perfect condition",
-          },
-        },
-      },
-    ],
-  },
-} as const
-
 export const UntouchedBuyOrderWithArtsyShippingDomesticFromUS = {
   ...UntouchedBuyOrder,
   __typename: "CommerceBuyOrder",
@@ -971,11 +949,6 @@ export const WireTransferPaymentDetails = {
     __typename: "WireTransfer",
     isManualPayment: true,
   },
-} as const
-
-export const PrivateSaleOrderWithShippingDetails = {
-  ...UntouchedPrivateSaleOrder,
-  ...ShippingDetails,
 } as const
 
 export const BuyOrderWithShippingDetails = {

@@ -212,8 +212,6 @@ const SettingsOrdersRow: FC<
   const artworkVersion = lineItem?.artworkVersion
   const image = artworkVersion?.image?.cropped
 
-  const isPrivateSale = order.source === "PRIVATE_SALE"
-
   const buyerState = order.buyerState || "UNKNOWN"
 
   const orderCreatedAt = DateTime.fromISO(order.createdAt || "")
@@ -295,18 +293,14 @@ const SettingsOrdersRow: FC<
             </Text>
 
             <Text variant="xs" color="mono60">
-              {isPrivateSale ? (
-                artwork?.title
-              ) : (
-                <RouterLink
-                  to={artwork?.href || "#"}
-                  display="block"
-                  color="mono60"
-                  textDecoration="none"
-                >
-                  {artwork?.title}
-                </RouterLink>
-              )}
+              <RouterLink
+                to={artwork?.href || "#"}
+                display="block"
+                color="mono60"
+                textDecoration="none"
+              >
+                {artwork?.title}
+              </RouterLink>
             </Text>
           </Box>
         </Column>
@@ -390,15 +384,9 @@ const SettingsOrdersRow: FC<
 
         <Text variant="xs" color="mono60">
           Need Help?{" "}
-          {isPrivateSale ? (
-            <RouterLink inline to="mailto:privatesales@artsy.net">
-              privatesales@artsy.net
-            </RouterLink>
-          ) : (
-            <RouterLink inline to="mailto:support@artsy.net">
-              Contact Us.
-            </RouterLink>
-          )}
+          <RouterLink inline to="mailto:support@artsy.net">
+            Contact Us.
+          </RouterLink>
         </Text>
       </Flex>
     </Box>
@@ -410,7 +398,6 @@ export const SettingsOrdersRowFragmentContainer = createFragmentContainer(
   {
     order: graphql`
       fragment SettingsOrdersRow_order on Order {
-        source
         internalID
         code
         buyerState

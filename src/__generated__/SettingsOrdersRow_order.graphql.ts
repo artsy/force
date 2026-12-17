@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<047016e7543812bb67cd00eb106c9259>>
+ * @generated SignedSource<<5ed32eb4799e765ae2b357434c7cfc73>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,7 +12,6 @@ import { ReaderFragment } from 'relay-runtime';
 export type FulfillmentOptionTypeEnum = "ARTSY_EXPRESS" | "ARTSY_STANDARD" | "ARTSY_WHITE_GLOVE" | "DOMESTIC_FLAT" | "INTERNATIONAL_FLAT" | "PICKUP" | "SHIPPING_TBD" | "%future added value";
 export type OrderBuyerStateEnum = "APPROVED" | "CANCELED" | "COMPLETED" | "COUNTEROFFER_SENT" | "DECLINED_BY_BUYER" | "DECLINED_BY_SELLER" | "INCOMPLETE" | "OFFER_RECEIVED" | "PAYMENT_FAILED" | "PROCESSING_OFFLINE_PAYMENT" | "PROCESSING_PAYMENT" | "REFUNDED" | "SHIPPED" | "SUBMITTED" | "UNKNOWN" | "%future added value";
 export type OrderCreditCardWalletTypeEnum = "APPLE_PAY" | "GOOGLE_PAY" | "%future added value";
-export type OrderSourceEnum = "ARTWORK_PAGE" | "INQUIRY" | "PARTNER_OFFER" | "PRIVATE_SALE" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type SettingsOrdersRow_order$data = {
   readonly buyerState: OrderBuyerStateEnum | null | undefined;
@@ -87,7 +86,6 @@ export type SettingsOrdersRow_order$data = {
   readonly selectedFulfillmentOption: {
     readonly type: FulfillmentOptionTypeEnum;
   } | null | undefined;
-  readonly source: OrderSourceEnum;
   readonly " $fragmentType": "SettingsOrdersRow_order";
 };
 export type SettingsOrdersRow_order$key = {
@@ -154,13 +152,6 @@ return {
   "metadata": null,
   "name": "SettingsOrdersRow_order",
   "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "source",
-      "storageKey": null
-    },
     {
       "alias": null,
       "args": null,
@@ -477,6 +468,6 @@ return {
 };
 })();
 
-(node as any).hash = "bbd32673317b8450fb4eebd49cac0e4f";
+(node as any).hash = "98dd5663670a5173c130feffaca4b6d3";
 
 export default node;
