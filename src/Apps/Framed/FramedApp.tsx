@@ -1,3 +1,4 @@
+import { FramedAppLinks } from "Apps/Framed/Components/FramedAppLinks"
 import { FramedLightTheme } from "Apps/Framed/Components/FramedLightTheme"
 import { FramedPage } from "Apps/Framed/Components/FramedPage"
 import { FramedStories } from "Apps/Framed/Components/Stories/FramedStories"
@@ -30,11 +31,13 @@ export const FramedApp: React.FC<FramedAppProps> = ({
       />
 
       <FramedLightTheme>
-        {isStoriesView ? (
-          <FramedStories data={data} />
-        ) : (
-          <FramedPage data={data} />
-        )}
+        <FramedAppLinks>
+          {isStoriesView ? (
+            <FramedStories data={data} />
+          ) : (
+            <FramedPage data={data} />
+          )}
+        </FramedAppLinks>
       </FramedLightTheme>
     </>
   )
