@@ -14,8 +14,8 @@ const ViewingRoomCard: React.FC<
   const { coverImage, title, href, exhibitionPeriod } = viewingRoom
 
   const coverImageURL = cropped(coverImage?.imageURLs?.normalized ?? "", {
-    height: 222,
-    width: 263,
+    height: 380,
+    width: 450,
   })
 
   return (
