@@ -270,13 +270,18 @@ describe("ArtworkSidebarDetails", () => {
 
     describe("show dates", () => {
       const { toLocaleDateString } = Date.prototype
+      let spy: jest.SpyInstance
+
+      afterEach(() => {
+        spy.mockRestore()
+      })
 
       it.each(["America/Los_Angeles", "UTC", "Asia/Tokyo"])(
         "renders the same calendar dates as the show page in %s",
         viewerTimeZone => {
           // Changing `process.env.TZ` has no effect inside Jest, so simulate
           // the viewer’s timezone as the default for date formatting
-          const spy = jest
+          spy = jest
             .spyOn(Date.prototype, "toLocaleDateString")
             .mockImplementation(function (this: Date, locales, options) {
               return toLocaleDateString.call(this, locales, {
@@ -302,8 +307,6 @@ describe("ArtworkSidebarDetails", () => {
           expect(
             screen.getByText("Showing now • Nov 5–Jan 9"),
           ).toBeInTheDocument()
-
-          spy.mockRestore()
         },
       )
     })
