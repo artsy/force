@@ -59,6 +59,9 @@ export const ArtworkSidebarCollectorSignal: React.FC<
       return new Date(dateString).toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
+        // Show dates are calendar days at the venue, so don’t shift them to the
+        // viewer’s timezone. Matches the dates on the show page.
+        timeZone: "UTC",
       })
     }
 
