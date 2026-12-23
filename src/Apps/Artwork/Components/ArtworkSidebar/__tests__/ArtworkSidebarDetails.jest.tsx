@@ -268,6 +268,49 @@ describe("ArtworkSidebarDetails", () => {
       expect(screen.queryByText(/Evergreen Fair/)).toBeInTheDocument()
     })
 
+    describe("show dates", () => {
+      const { toLocaleDateString } = Date.prototype
+      let spy: jest.SpyInstance
+
+      afterEach(() => {
+        spy.mockRestore()
+      })
+
+      it.each(["America/Los_Angeles", "UTC", "Asia/Tokyo"])(
+        "renders the same calendar dates as the show page in %s",
+        viewerTimeZone => {
+          // Changing `process.env.TZ` has no effect inside Jest, so simulate
+          // the viewer’s timezone as the default for date formatting
+          spy = jest
+            .spyOn(Date.prototype, "toLocaleDateString")
+            .mockImplementation(function (this: Date, locales, options) {
+              return toLocaleDateString.call(this, locales, {
+                timeZone: viewerTimeZone,
+                ...options,
+              })
+            })
+
+          renderWithRelay({
+            Artwork: () => ({
+              collectorSignals: {
+                primaryLabel: null,
+                runningShow: {
+                  name: "Boiled",
+                  href: "/show/casey-kaplan-boiled",
+                  startAt: "2026-11-05T00:00:00+00:00",
+                  endAt: "2027-01-09T23:00:00+00:00",
+                },
+              },
+            }),
+          })
+
+          expect(
+            screen.getByText("Showing now • Nov 5–Jan 9"),
+          ).toBeInTheDocument()
+        },
+      )
+    })
+
     it("doesn't render showing now info when the artwork is not in a show", () => {
       renderWithRelay({
         Artwork: () => ({
