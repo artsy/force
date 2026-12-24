@@ -1,4 +1,4 @@
-FROM node:22.14.0-alpine as builder-base
+FROM node:22.14.0-alpine AS deps
 
 WORKDIR /app
 
@@ -15,9 +15,9 @@ COPY patches ./patches
 
 # Install packages
 RUN yarn install --immutable && \
-  mv node_modules /opt/node_modules.prod && \
-  yarn install --immutable && \
   yarn cache clean
+
+FROM deps AS builder-base
 
 # Copy application code
 COPY  . ./
@@ -32,10 +32,10 @@ RUN --mount=type=secret,id=SENTRY_AUTH_TOKEN,env=SENTRY_AUTH_TOKEN,required=fals
 # Release image
 # ---------------------------------------------------------
 #
-# Release stage. This stage creates the final docker iamge that will be
-# released. It contains only production dependencies and artifacts.
+# Release stage. This stage creates the final docker image that will be
+# released.
 #
-FROM node:22.14.0-alpine as production
+FROM node:22.14.0-alpine AS production
 
 RUN apk --no-cache --quiet add \
   bash \
@@ -47,8 +47,8 @@ RUN chown deploy:deploy $(pwd)
 
 USER deploy
 
-# Production node modules.
-COPY --chown=deploy:deploy --from=builder-base /opt/node_modules.prod ./node_modules
+# Node modules from deps, installed before the build.
+COPY --chown=deploy:deploy --from=deps /app/node_modules ./node_modules
 
 # Base code
 COPY --chown=deploy:deploy --from=builder-base /app/data ./data
