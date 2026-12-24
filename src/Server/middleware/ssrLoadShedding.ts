@@ -9,7 +9,6 @@ export interface SsrLoadSheddingOptions {
   maxConcurrentTotal?: number
   maxLagAnonMs?: number
   maxLagTotalMs?: number
-  shedStatus?: number
   getEventLoopLagMs?: () => number
 }
 
@@ -41,9 +40,6 @@ export function createSsrLoadSheddingMiddleware(
   const maxLagTotalMs =
     options.maxLagTotalMs ??
     parsePositiveInt(process.env.SSR_MAX_EVENT_LOOP_LAG_TOTAL_MS, 500)
-  const shedStatus =
-    options.shedStatus ??
-    parsePositiveInt(process.env.SSR_LOAD_SHED_STATUS, 429)
 
   let inFlight = 0
   let recentP90LagMs = 0
@@ -82,7 +78,7 @@ export function createSsrLoadSheddingMiddleware(
           : null
 
     if (reason) {
-      if (dryRun && !enabled) {
+      if (dryRun) {
         console.warn(
           `[ssrLoadShedding] dry-run would shed (${reason}) path=${req.path} inFlight=${inFlight} lagMs=${Math.round(lagMs)}`,
         )
@@ -90,7 +86,7 @@ export function createSsrLoadSheddingMiddleware(
       }
 
       res
-        .status(shedStatus)
+        .status(429)
         .set({
           "Cache-Control": "no-store",
           "Retry-After": "5",

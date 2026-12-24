@@ -92,6 +92,10 @@ app.get(
         context: featureFlags.context,
       })
 
+      if (res.writableEnded || res.destroyed) {
+        return
+      }
+
       if (redirect) {
         res.redirect(status ?? 302, redirect.url)
         return

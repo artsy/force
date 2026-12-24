@@ -301,7 +301,7 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/whitelist-source-range: {{ externalIngressAllowSourceIP|join(',') }}
     nginx.ingress.kubernetes.io/proxy-read-timeout: "35"
-    nginx.ingress.kubernetes.io/proxy-next-upstream: "error timeout"
+    nginx.ingress.kubernetes.io/proxy-next-upstream: "error"
 spec:
   ingressClassName: external-nginx
   rules:

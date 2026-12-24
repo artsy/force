@@ -148,10 +148,10 @@ describe("ssrLoadSheddingMiddleware", () => {
     expect(resAuthOver.status).toHaveBeenCalledWith(429)
   })
 
-  it("logs without shedding in dry-run mode", () => {
+  it("logs without shedding in dry-run mode, even when enabled", () => {
     const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {})
     const middleware = createSsrLoadSheddingMiddleware({
-      enabled: false,
+      enabled: true,
       dryRun: true,
       maxConcurrentAnon: 1,
       getEventLoopLagMs: () => 0,

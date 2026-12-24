@@ -191,6 +191,16 @@ describe("serverRouter", () => {
     })
   })
 
+  it("skips rendering when the response already ended", async () => {
+    // @ts-ignore
+    options.res.writableEnded = true
+    const result = await setupServerRouter({
+      routes: [{ path: "/", Component: defaultComponent }],
+      ...options,
+    })
+    expect(result).toEqual({})
+  })
+
   it("resolves with a 200 status if url matches request", async () => {
     const { status } = await getWrapper()
     expect(status).toEqual(200)
@@ -289,7 +299,6 @@ describe("serverRouter", () => {
       expect(texts).toEqual(["xs", "notHover"])
     })
   })
-
 
   it("invokes onServerSideRender hook", async () => {
     const spy = jest.fn()
