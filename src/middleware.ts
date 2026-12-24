@@ -53,6 +53,17 @@ import { userRequiredMiddleware } from "./Server/middleware/userRequiredMiddlewa
 bootstrapSharify()
 
 export function initializeMiddleware(app) {
+  /**
+   * Mount health/readiness routes first so kubelet probes bypass session,
+   * CSRF, SSL redirect, body parsing, and logging middleware.
+   */
+  app.get("/system/time", (_req, res) =>
+    res.status(200).send({ time: Date.now() }),
+  )
+  app.get("/system/up", (_req, res) => {
+    res.status(200).send({ nodejs: true })
+  })
+
   app.use(serverTimingHeaders)
 
   app.set("trust proxy", true)
@@ -171,16 +182,6 @@ export function initializeMiddleware(app) {
   // Add CSRF to the cookie and remove it from the page. This allows the caching
   // on the html and is used by the Login Modal to make secure requests.
   app.use(csrfTokenMiddleware)
-
-  /**
-   * Routes for pinging system time and up
-   */
-  app.get("/system/time", (req, res) =>
-    res.status(200).send({ time: Date.now() }),
-  )
-  app.get("/system/up", (req, res) => {
-    res.status(200).send({ nodejs: true })
-  })
 
   // Mount static assets from root public folder
   app.use(express.static("dist"))

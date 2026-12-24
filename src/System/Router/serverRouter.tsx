@@ -129,6 +129,11 @@ export const setupServerRouter = async ({
   const ServerRouter = makeServerRouter(elementResult.element)
   const status = elementResult.status
 
+  // Timed out or client gone: skip renderToString nobody will receive.
+  if (res.writableEnded || res.destroyed) {
+    return {}
+  }
+
   const assetsResult = await collectAssets({
     ServerRouter,
     relayEnvironment,
