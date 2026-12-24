@@ -71,6 +71,13 @@ Time: ${new Date().toUTCString()}`
     logger.error(code, detail)
   }
 
+  if (req.timedout) {
+    if (!res.headersSent) {
+      res.status(504).set("Cache-Control", "no-store").send("Gateway Timeout")
+    }
+    return
+  }
+
   try {
     const sheet = new ServerStyleSheet()
 

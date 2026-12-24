@@ -259,7 +259,7 @@ spec:
     kind: Deployment
     name: force-web-spotty
   minReplicas: 12
-  maxReplicas: 28
+  maxReplicas: 40
   behavior:
     scaleDown:
       stabilizationWindowSeconds: 1800
@@ -300,6 +300,8 @@ metadata:
   name: force-2025
   annotations:
     nginx.ingress.kubernetes.io/whitelist-source-range: {{ externalIngressAllowSourceIP|join(',') }}
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "35"
+    nginx.ingress.kubernetes.io/proxy-next-upstream: "error timeout"
 spec:
   ingressClassName: external-nginx
   rules:
