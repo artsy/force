@@ -1,4 +1,10 @@
-import { EventEmitter } from "events"
+/**
+ * @jest-environment node
+ */
+import { EventEmitter, once } from "events"
+import http from "http"
+import type { AddressInfo } from "net"
+import express from "express"
 import { createSsrLoadSheddingMiddleware } from "Server/middleware/ssrLoadShedding"
 
 const createMockRes = (currentUser?: Record<string, unknown>) => {
@@ -67,6 +73,54 @@ describe("ssrLoadSheddingMiddleware", () => {
     const next4 = jest.fn()
     middleware({ path: "/artist/d" } as any, res4, next4)
     expect(next4).toHaveBeenCalledTimes(1)
+
+    const res5 = createMockRes()
+    const next5 = jest.fn()
+    middleware({ path: "/artist/e" } as any, res5, next5)
+    expect(next5).not.toHaveBeenCalled()
+    expect(res5.status).toHaveBeenCalledWith(429)
+  })
+
+  it("does not leak a slot when the client disconnects before the middleware runs", async () => {
+    const app = express()
+    const handler = jest.fn((_req, res) => res.send("ok"))
+    let clientRequest: http.ClientRequest | undefined
+
+    app.get(
+      "*",
+      async (_req, res, next) => {
+        if (clientRequest) {
+          const closed = once(res, "close")
+          clientRequest.destroy()
+          clientRequest = undefined
+          await closed
+        }
+        next()
+      },
+      createSsrLoadSheddingMiddleware({
+        enabled: true,
+        maxConcurrentAnon: 1,
+        getEventLoopLagMs: () => 0,
+      }) as any,
+      handler,
+    )
+
+    const server = app.listen(0)
+    await once(server, "listening")
+    const url = `http://localhost:${(server.address() as AddressInfo).port}/artist/a`
+
+    try {
+      clientRequest = http.get(url, { agent: false })
+      await once(clientRequest, "error")
+
+      const [response] = await once(http.get(url, { agent: false }), "response")
+      response.resume()
+
+      expect(response.statusCode).toBe(200)
+      expect(handler).toHaveBeenCalledTimes(1)
+    } finally {
+      server.close()
+    }
   })
 
   it("reserves headroom for authenticated users and the homepage", () => {

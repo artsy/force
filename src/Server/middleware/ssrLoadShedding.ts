@@ -13,7 +13,7 @@ export interface SsrLoadSheddingOptions {
 }
 
 const OVERLOADED_BODY =
-  "<!doctype html><html><head><title>Busy</title></head>" +
+  '<!doctype html><html lang="en"><head><title>Busy</title></head>' +
   "<body><h1>Artsy is temporarily busy</h1><p>Please try again in a few seconds.</p></body></html>"
 
 const parsePositiveInt = (value: string | undefined, fallback: number) => {
@@ -64,18 +64,27 @@ export function createSsrLoadSheddingMiddleware(
       return next()
     }
 
+    // Client already gone: `close` has fired, so a slot taken now would never be released.
+    if (res.writableEnded || res.destroyed) {
+      return
+    }
+
     const isAuthenticated = Boolean(req.user || res.locals?.sd?.CURRENT_USER)
     const isPriority = req.path === "/" || isAuthenticated
     const maxConcurrent = isPriority ? maxConcurrentTotal : maxConcurrentAnon
     const maxLagMs = isPriority ? maxLagTotalMs : maxLagAnonMs
     const lagMs = getLagMs()
 
-    const reason =
-      inFlight >= maxConcurrent
-        ? "concurrency"
-        : lagMs >= maxLagMs
-          ? "event_loop_lag"
-          : null
+    const getShedReason = () => {
+      if (inFlight >= maxConcurrent) {
+        return "concurrency"
+      }
+      if (lagMs >= maxLagMs) {
+        return "event_loop_lag"
+      }
+      return null
+    }
+    const reason = getShedReason()
 
     if (reason) {
       if (dryRun) {
