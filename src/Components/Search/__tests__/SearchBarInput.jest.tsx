@@ -21,8 +21,10 @@ jest.mock("@artsy/palette", () => ({
     onPaste,
     onSubmit,
     renderOption,
+    header,
   }) => (
     <div>
+      {header}
       <input
         aria-label={placeholder}
         value={value}
@@ -45,6 +47,19 @@ jest.mock("@artsy/palette", () => ({
     </div>
   ),
   useDidMount: () => true,
+}))
+
+jest.mock("../SearchInputPills", () => ({
+  SearchInputPillsFragmentContainer: ({ onPillClick }) => (
+    <button
+      type="button"
+      onClick={() =>
+        onPillClick(jest.requireActual("../constants").ARTWORKS_PILL)
+      }
+    >
+      Artworks
+    </button>
+  ),
 }))
 
 jest.mock("System/Hooks/useRouter", () => ({ useRouter: jest.fn() }))
@@ -208,6 +223,18 @@ describe("SearchBarInput", () => {
       item_id: "andy-warhol",
       item_number: 0,
       item_type: "Artist",
+    })
+  })
+
+  it("tracks clickedNavigationTab on pill click", async () => {
+    render(<SearchBarInput searchTerm="andy" />)
+    await userEvent.click(screen.getByRole("button", { name: "Artworks" }))
+    expect(mockTrackEvent).toHaveBeenCalledWith({
+      action: ActionType.clickedNavigationTab,
+      context_module: ContextModule.artworksTab,
+      destination_path: "/search",
+      query: "andy",
+      subject: "Artworks",
     })
   })
 

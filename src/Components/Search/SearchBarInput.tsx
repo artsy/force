@@ -15,6 +15,7 @@ import styled from "styled-components"
 
 import {
   ActionType,
+  type ClickedNavigationTab,
   ContextModule,
   type SearchedWithNoResults,
   type SearchedWithResults,
@@ -282,11 +283,17 @@ export const SearchBarInput: FC<
     searchRequest(value, pill.searchEntityName as SearchEntity | undefined)
 
     // Use the pill value directly to avoid stale selectedPill in tracking
-    tracking.trackEvent({
-      action_type: ActionType.tappedNavigationTab,
+    const event: ClickedNavigationTab & { query: string } = {
+      action: ActionType.clickedNavigationTab,
       context_module: pill.analyticsContextModule,
+      context_page_owner_type: contextPageOwnerType,
+      context_page_owner_id: contextPageOwnerId,
+      context_page_owner_slug: contextPageOwnerSlug,
+      destination_path: match.location.pathname,
       query: value,
-    })
+      subject: pill.displayName,
+    }
+    tracking.trackEvent(event)
   }
 
   const suppressFocusUntilRef = useRef(0)
