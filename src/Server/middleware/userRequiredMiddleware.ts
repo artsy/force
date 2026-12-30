@@ -11,10 +11,10 @@ const USER_REQUIRED_ROUTES = [
   "/user/conversations(.*)",
 ]
 
+const USER_REQUIRED_MATCHERS = USER_REQUIRED_ROUTES.map(route => match(route))
+
 const isRequestRequiringUser = req => {
-  return USER_REQUIRED_ROUTES.map(route => match(route)).some(matcher =>
-    matcher(req),
-  )
+  return USER_REQUIRED_MATCHERS.some(matcher => matcher(req))
 }
 
 export const userRequiredMiddleware = (req, res, next) => {

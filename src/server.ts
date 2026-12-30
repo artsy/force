@@ -14,6 +14,7 @@ import type {
 } from "Server/middleware/artsyExpress"
 import { ENABLE_SSR_STREAMING } from "Server/config"
 import { errorHandlerMiddleware } from "Server/middleware/errorHandler"
+import { ssrLoadSheddingMiddleware } from "Server/middleware/ssrLoadShedding"
 import { getUnleashContext } from "System/FeatureFlags/unleashContext"
 import {
   createSSRFeatureFlags,
@@ -71,6 +72,7 @@ app.get(
 // React app routes
 app.get(
   routePaths,
+  ssrLoadSheddingMiddleware,
   async (req: ArtsyRequest, res: ArtsyResponse, next: NextFunction) => {
     try {
       // Inside the `try` so a failure building the client reaches the error
@@ -89,6 +91,10 @@ app.get(
         routes,
         context: featureFlags.context,
       })
+
+      if (res.writableEnded || res.destroyed) {
+        return
+      }
 
       if (redirect) {
         res.redirect(status ?? 302, redirect.url)

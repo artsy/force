@@ -21,11 +21,12 @@ describe("errorHandler", () => {
     })
 
     testContext = {
-      renderStub: { send: jest.fn() },
+      renderStub: { send: jest.fn(), set: jest.fn().mockReturnThis() },
       next: jest.fn(),
       res: {
         status: jest.fn().mockImplementation(() => testContext.renderStub),
         locals: { sharify: { data: {} } },
+        headersSent: false,
       },
       err: {
         status: 500,
@@ -92,5 +93,24 @@ describe("errorHandler", () => {
     const renderArgs = testContext.renderStub.send.mock.calls[0]
     expect(renderArgs[0]).toContain("401")
     expect(renderArgs[0]).toContain("Unauthorized")
+  })
+
+  it("returns a plain 504 without SSR when the request timed out", () => {
+    testContext.req.timedout = true
+
+    errorHandlerMiddleware(
+      testContext.err,
+      testContext.req,
+      testContext.res,
+      testContext.next,
+    )
+
+    expect(renderServerAppMock).not.toHaveBeenCalled()
+    expect(testContext.res.status).toHaveBeenCalledWith(504)
+    expect(testContext.renderStub.set).toHaveBeenCalledWith(
+      "Cache-Control",
+      "no-store",
+    )
+    expect(testContext.renderStub.send).toHaveBeenCalledWith("Gateway Timeout")
   })
 })
