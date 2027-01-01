@@ -5,12 +5,10 @@ import { FramedBand } from "Apps/Framed/Components/FramedBand"
 import { FRAMED_COLORS, FRAMED_PATHS } from "Apps/Framed/Utils/framedConstants"
 import { RouterLink } from "System/Components/RouterLink"
 import type * as React from "react"
-import { useFramedStoriesLink } from "Apps/Framed/hooks/useFramedStoriesLink"
 import { useFramedTracking } from "Apps/Framed/hooks/useFramedTracking"
 
 export const FramedClosing: React.FC = () => {
   const { trackClickedShareButton } = useFramedTracking()
-  const { handleStoriesLinkClick } = useFramedStoriesLink()
 
   return (
     <FramedBand band={FRAMED_COLORS.ink} p={4} textAlign="center">
@@ -27,9 +25,8 @@ export const FramedClosing: React.FC = () => {
           // @ts-ignore -- Palette's Button doesn't type polymorphic `as` props
           as={RouterLink}
           to={FRAMED_PATHS.stories}
-          onClick={(event: React.MouseEvent) => {
+          onClick={() => {
             trackClickedShareButton(ContextModule.framedClosing)
-            handleStoriesLinkClick(event)
           }}
           variant="primaryWhite"
           size="large"
