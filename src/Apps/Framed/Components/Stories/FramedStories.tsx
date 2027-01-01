@@ -29,6 +29,17 @@ import styled from "styled-components"
 import { useFramedTracking } from "Apps/Framed/hooks/useFramedTracking"
 
 const SHARE_ERROR = "Sorry, we couldn’t make your picture. Please try again."
+const APP_SHARE_AGAIN = "Your picture is ready. Tap share again."
+/** Past the slide's animations (the count-up takes 1.2s) */
+const APP_PICTURE_DELAY_MS = 1500
+
+/** A slide's picture, made ahead of the tap that shares it */
+interface PreparedPicture {
+  index: number
+  picture: Promise<File>
+  /** Set once the picture is made */
+  file: File | null
+}
 const ICON_SIZE = 24
 
 type ShareStatus = "idle" | "choosing" | "sharing"
@@ -56,6 +67,83 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
   useEffect(() => {
     setCanShare(canShareFramedFiles())
   }, [])
+
+  // In the app the share button opens the share sheet straight from the tap,
+  // which only works with the picture already made. So each slide's picture
+  // is made once its animations have finished.
+  const preparedRef = useRef<PreparedPicture | null>(null)
+
+  const preparePicture = (slideIndex: number) => {
+    const node = slideRef.current
+    if (!node) return null
+
+    const prepared: PreparedPicture = {
+      index: slideIndex,
+      picture: makeFramedSlideFile({ node, position: slideIndex + 1 }),
+      file: null,
+    }
+    prepared.picture
+      .then(file => {
+        prepared.file = file
+      })
+      // Reported if someone taps share; until then keep quiet
+      .catch(() => {})
+    preparedRef.current = prepared
+
+    return prepared
+  }
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs per slide
+  useEffect(() => {
+    if (!isEigen) return
+
+    preparedRef.current = null
+    const timer = setTimeout(() => {
+      preparePicture(index)
+    }, APP_PICTURE_DELAY_MS)
+
+    return () => {
+      clearTimeout(timer)
+    }
+  }, [index, isEigen])
+
+  const handleAppShare = async () => {
+    if (isSharingRef.current) return
+
+    const prepared =
+      preparedRef.current?.index === index
+        ? preparedRef.current
+        : preparePicture(index)
+    if (!prepared) return
+
+    isSharingRef.current = true
+    setShareStatus("sharing")
+    pause()
+
+    try {
+      // No await when the picture is ready, so the share sheet opens while
+      // the tap still counts
+      const file = prepared.file ?? (await prepared.picture)
+      const result = await deliverFramedSlideFile({
+        file,
+        method: "share",
+        canDownload: false,
+      })
+      trackSharedSlide(result)
+
+      // The picture is ready now, so the next tap opens the sheet
+      if (result === "blocked") {
+        sendToast({ variant: "message", message: APP_SHARE_AGAIN })
+      }
+    } catch (error) {
+      console.error("[framed] sharing a slide failed", error)
+      sendToast({ variant: "error", message: SHARE_ERROR })
+    } finally {
+      isSharingRef.current = false
+      setShareStatus("idle")
+      resume()
+    }
+  }
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -210,12 +298,16 @@ export const FramedStories: React.FC<FramedStoriesProps> = ({ data }) => {
             >
               <PauseGlyph isHeld={isHeld} color={controlsColor} />
             </Clickable>
+            {/* In the app there's nowhere for a download to go, so the
+                button goes straight to the share sheet */}
             <Clickable
-              aria-label="Share or download this slide"
-              aria-expanded={shareStatus === "choosing"}
+              aria-label={
+                isEigen ? "Share this slide" : "Share or download this slide"
+              }
+              aria-expanded={isEigen ? undefined : shareStatus === "choosing"}
               disabled={isSharing}
               p={0.5}
-              onClick={handleShareButton}
+              onClick={isEigen ? handleAppShare : handleShareButton}
             >
               {isSharing ? (
                 <Box position="relative" width={ICON_SIZE} height={ICON_SIZE}>

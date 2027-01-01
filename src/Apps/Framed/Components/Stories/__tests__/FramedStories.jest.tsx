@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { FramedStories } from "Apps/Framed/Components/Stories/FramedStories"
 import {
   canShareFramedFiles,
@@ -110,6 +110,92 @@ describe("FramedStories", () => {
 
     fireEvent.keyDown(window, { key: "ArrowLeft" })
     expect(currentPosition()).toBe("2")
+  })
+
+  describe("in the Artsy app", () => {
+    const APP_SHARE_BUTTON = { name: "Share this slide" }
+
+    const renderInApp = () => {
+      return render(
+        <SystemContextProvider isEigen>
+          <FramedStories data={framed2026} />
+        </SystemContextProvider>,
+      )
+    }
+
+    // Long enough for the slide's animations to finish and the picture to be made
+    const letTheSlideSettle = async () => {
+      await act(async () => {
+        jest.advanceTimersByTime(1500)
+      })
+      await act(async () => {})
+    }
+
+    beforeEach(() => {
+      jest.useFakeTimers()
+    })
+
+    afterEach(() => {
+      jest.useRealTimers()
+    })
+
+    it("makes the slide’s picture once its animations have finished", async () => {
+      renderInApp()
+
+      expect(mockMake).not.toHaveBeenCalled()
+      await letTheSlideSettle()
+      expect(mockMake).toHaveBeenCalledTimes(1)
+    })
+
+    it("opens the share sheet straight from the tap, with no menu", async () => {
+      renderInApp()
+      await letTheSlideSettle()
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", APP_SHARE_BUTTON))
+      })
+
+      expect(mockDeliver).toHaveBeenCalledWith({
+        file: PICTURE,
+        method: "share",
+        canDownload: false,
+      })
+      expect(
+        screen.queryByRole("button", { name: "Download image" }),
+      ).not.toBeInTheDocument()
+      expect(mockTrackSharedSlide).toHaveBeenCalledWith("shared")
+    })
+
+    it("shares as soon as the picture is ready when tapped early", async () => {
+      renderInApp()
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", APP_SHARE_BUTTON))
+      })
+
+      await waitFor(() => {
+        expect(mockDeliver).toHaveBeenCalledWith({
+          file: PICTURE,
+          method: "share",
+          canDownload: false,
+        })
+      })
+    })
+
+    it("asks for a second tap when the share sheet couldn’t open", async () => {
+      mockDeliver.mockResolvedValue("blocked")
+      renderInApp()
+      await letTheSlideSettle()
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", APP_SHARE_BUTTON))
+      })
+
+      expect(mockSendToast).toHaveBeenCalledWith({
+        variant: "message",
+        message: "Your picture is ready. Tap share again.",
+      })
+    })
   })
 
   it("a pause button stops the slides until it is pressed again", () => {

@@ -14,7 +14,7 @@ type FramedShareButtonModule =
   | ContextModule.framedClosing
 
 const SHARE_SERVICES: Record<
-  Exclude<ShareFramedSlideResult, "cancelled">,
+  Exclude<ShareFramedSlideResult, "cancelled" | "blocked">,
   string
 > = {
   shared: "share_sheet",
@@ -43,7 +43,7 @@ export const useFramedTracking = () => {
 
   /** A slide's picture was handed to the share sheet or downloaded */
   const trackSharedSlide = (result: ShareFramedSlideResult) => {
-    if (result === "cancelled") return
+    if (result === "cancelled" || result === "blocked") return
 
     const event: Share = {
       action: ActionType.share,
